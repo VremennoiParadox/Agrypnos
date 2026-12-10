@@ -9,6 +9,12 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
+# The app installs the bundled copy of the privileged grant script; it must match the reviewed one.
+cmp -s "$ROOT/Scripts/grant.sh" "$ROOT/Apps/Agrypnos/Resources/grant.sh" || {
+  echo "Scripts/grant.sh and Apps/Agrypnos/Resources/grant.sh differ." >&2
+  exit 1
+}
+
 DEST="${ROOT}/dist"
 mkdir -p "$DEST"
 

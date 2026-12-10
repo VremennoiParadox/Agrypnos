@@ -38,4 +38,11 @@ final class GrantLaunchTests: XCTestCase {
         XCTAssertNil(GrantLaunch.osascriptSource(username: "ada", scriptPath: "/tmp/gra'nt.sh"))
         XCTAssertNil(GrantLaunch.osascriptSource(username: "ada", scriptPath: "/tmp/gra\"nt.sh"))
     }
+
+    /// Matches grant.sh: an ASCII short name. "ALL" would grant every user.
+    func testSudoersKeywordAndNonASCIINamesAreRefused() {
+        XCTAssertFalse(SudoersGrant.isSafeUsername("ALL"))
+        XCTAssertFalse(SudoersGrant.isSafeUsername("jöran"))
+        XCTAssertTrue(SudoersGrant.isSafeUsername("ada.l-ovelace_2"))
+    }
 }
