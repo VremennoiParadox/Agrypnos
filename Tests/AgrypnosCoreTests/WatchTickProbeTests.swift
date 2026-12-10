@@ -3,27 +3,15 @@ import XCTest
 
 final class WatchTickProbeTests: XCTestCase {
     func testWatchOffSkipsSafetyAndAgentWalks() {
-        XCTAssertEqual(
-            WatchTickProbe.needed(engaged: false, mode: .idle),
-            .none
-        )
-        XCTAssertFalse(WatchTickProbe.needed(engaged: false, mode: .indefinite).probesSafety)
-        XCTAssertFalse(WatchTickProbe.needed(engaged: false, mode: .untilAgentsSettle).probesAgents)
-        XCTAssertFalse(WatchTickProbe.needed(engaged: false, mode: .idle).probesKernelHold)
-    }
-
-    func testArmedNonAgentsProbesSafetyAndKernelNotSessionTrees() {
-        let probe = WatchTickProbe.needed(engaged: true, mode: .indefinite)
-        XCTAssertEqual(probe, .safety)
-        XCTAssertTrue(probe.probesSafety)
-        XCTAssertTrue(probe.probesKernelHold)
+        let probe = WatchTickProbe.needed(engaged: false)
+        XCTAssertEqual(probe, .none)
+        XCTAssertFalse(probe.probesSafety)
         XCTAssertFalse(probe.probesAgents)
-
-        XCTAssertEqual(WatchTickProbe.needed(engaged: true, mode: .timed), .safety)
+        XCTAssertFalse(probe.probesKernelHold)
     }
 
-    func testAgentsModeWalksLocalBusySignals() {
-        let probe = WatchTickProbe.needed(engaged: true, mode: .untilAgentsSettle)
+    func testArmedWalksLocalBusySignals() {
+        let probe = WatchTickProbe.needed(engaged: true)
         XCTAssertEqual(probe, .safetyAndAgents)
         XCTAssertTrue(probe.probesAgents)
         XCTAssertTrue(probe.probesSafety)

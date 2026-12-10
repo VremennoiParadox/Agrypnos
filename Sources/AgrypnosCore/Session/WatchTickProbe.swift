@@ -5,9 +5,8 @@ import Foundation
 public enum WatchTickProbe: Equatable, Sendable {
     /// Watch off. Auto-off and Agents settle cannot fire. Kernel leftover is separate.
     case none
-    /// Armed. Safety + kernel hold. Skip process and session-tree walks.
-    case safety
-    /// Agents mode. Safety plus local busy signals.
+    /// Armed, or Auto-on watching. Safety, kernel hold, and local busy signals. Every armed mode
+    /// walks them so busy seen this arm still counts after a switch to Agents.
     case safetyAndAgents
 
     /// Off-watch leftover `SleepDisabled` check. 5s tick × this many idle polls.
@@ -26,14 +25,7 @@ public enum WatchTickProbe: Equatable, Sendable {
     public var probesAgents: Bool { self == .safetyAndAgents }
 
     /// `autoArmWatching`: Auto-on needs safety + busy signals while Keep awake is off.
-    public static func needed(
-        engaged: Bool,
-        mode: WatchMode,
-        questionTimeoutPending: Bool = false,
-        autoArmWatching: Bool = false
-    ) -> WatchTickProbe {
-        guard engaged else { return autoArmWatching ? .safetyAndAgents : .none }
-        if mode == .untilAgentsSettle || questionTimeoutPending { return .safetyAndAgents }
-        return .safety
+    public static func needed(engaged: Bool, autoArmWatching: Bool = false) -> WatchTickProbe {
+        engaged || autoArmWatching ? .safetyAndAgents : .none
     }
 }

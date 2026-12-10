@@ -118,6 +118,36 @@ final class WatchEngineTests: XCTestCase {
         XCTAssertEqual(engine.preferences.duration, .untilAgentsSettle)
     }
 
+    /// Human decision 2026-12-10: busy seen earlier this arm still counts after a switch to Agents.
+    func testSwitchingToAgentsAfterBusyUnderInfinityStartsTheWaitAndEnds() {
+        var engine = WatchEngine(preferences: .default)
+        _ = engine.userSetDuration(.indefinite, now: t0)
+        _ = engine.userSetEngaged(true, now: t0)
+        let busy = AgentSnapshot(reports: [
+            AgentReport(kind: .claudeCode, processRunning: true, cpuBusy: true, recentSessionWrite: true, isBusy: true)
+        ])
+        XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(5), safety: .acPower, agents: busy).isEmpty)
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(1800))
+        XCTAssertTrue(engine.engaged, "∞ never ends from the wait")
+
+        let switchAt = t0.addingTimeInterval(1800)
+        _ = engine.userSetDuration(.untilAgentsSettle, now: switchAt)
+        XCTAssertTrue(engine.settle.sawBusy)
+        var ended: [WatchCommand] = []
+        var now = switchAt
+        while ended.isEmpty, now < switchAt.addingTimeInterval(3600) {
+            now += 5
+            ended = engine.tick(now: now, safety: .acPower, agents: .idle)
+        }
+        XCTAssertEqual(ended, [.disengage(.agentsSettled)])
+        XCTAssertGreaterThanOrEqual(now.timeIntervalSince(switchAt), engine.preferences.agentSettleGrace,
+                                    "the full wait runs from the switch")
+    }
+
+    func testArmedTimedAndInfinityWatchesStillWalkAgentsSoBusyCanBeSeen() {
+        XCTAssertEqual(WatchTickProbe.needed(engaged: true), .safetyAndAgents)
+    }
+
     func testReselectingAgentsKeepsBusyAndStillSettles() {
         var prefs = UserPreferences.default
         prefs.duration = .untilAgentsSettle

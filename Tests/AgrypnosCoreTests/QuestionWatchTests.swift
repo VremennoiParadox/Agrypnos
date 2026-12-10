@@ -94,8 +94,7 @@ final class QuestionWatchTests: XCTestCase {
     }
 
     func testExtraAgentProbeOnlyWhileQuestionDecisionNeedsIt() {
-        XCTAssertEqual(WatchTickProbe.needed(engaged: true, mode: .indefinite, questionTimeoutPending: false), .safety)
-        XCTAssertEqual(WatchTickProbe.needed(engaged: true, mode: .indefinite, questionTimeoutPending: true), .safetyAndAgents)
-        XCTAssertEqual(WatchTickProbe.needed(engaged: false, mode: .idle, questionTimeoutPending: true), .none)
+        XCTAssertEqual(WatchTickProbe.needed(engaged: true), .safetyAndAgents)
+        XCTAssertEqual(WatchTickProbe.needed(engaged: false), .none)
     }
 }

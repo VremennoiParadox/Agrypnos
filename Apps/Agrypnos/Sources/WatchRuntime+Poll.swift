@@ -6,8 +6,7 @@ import AgrypnosCore
 
 extension WatchRuntime {
     func poll() {
-        let probe = WatchTickProbe.needed(engaged: engine.engaged, mode: engine.mode,
-            questionTimeoutPending: !questionUnansweredKeys.isEmpty, autoArmWatching: engine.autoArmWatching)
+        let probe = WatchTickProbe.needed(engaged: engine.engaged, autoArmWatching: engine.autoArmWatching)
         if lidCadence() != .none {
             pollLid()
         } else {

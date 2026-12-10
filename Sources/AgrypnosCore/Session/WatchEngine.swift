@@ -127,7 +127,8 @@ public struct WatchEngine: Equatable, Sendable {
         guard engaged else { return [] }
         applyDuration(now: now)
         if option == .untilAgentsSettle {
-            settle.reset()
+            // Keep busy seen this arm; the full wait runs from the switch.
+            settle.interruptObservations()
         }
         return []
     }
@@ -286,12 +287,13 @@ public struct WatchEngine: Equatable, Sendable {
             } else {
                 settle.interruptObservations()
             }
-        } else if observeAgents, mode == .untilAgentsSettle {
+        } else if observeAgents {
+            // Every mode records busy; only Agents mode ends on the wait.
             let activity = settle.observe(
                 busy: agents.anyBusy(included: preferences.includedAgentKinds),
                 now: now
             )
-            if activity == .settled {
+            if mode == .untilAgentsSettle, activity == .settled {
                 return disengage(.agentsSettled, at: now)
             }
         }
