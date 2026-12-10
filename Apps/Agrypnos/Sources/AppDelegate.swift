@@ -36,6 +36,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WatchRuntimeDelegate, 
         }
         AppEditMenu.install()
         PopoverCopyLayout.measureLines = PopoverTextMeasure.lines
+        HotkeyChord.layoutLabel = KeyboardLayoutLabel.label
         hotkey.onTrigger = { [weak self] in
             self?.runtime.toggle()
         }

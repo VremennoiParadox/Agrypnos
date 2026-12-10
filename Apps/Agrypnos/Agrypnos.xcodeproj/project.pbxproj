@@ -61,6 +61,7 @@
 		FDA8F52147E7338E922F9CA6 /* WatchRuntime+OpenCodeQuestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C77F1225166AE837C6FEEE7 /* WatchRuntime+OpenCodeQuestions.swift */; };
 		DC26D17267A407DFB2705C3E /* WatchRuntime+Questions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C325B421A7E2C074D618543 /* WatchRuntime+Questions.swift */; };
 		436DA0943AEB42FDD30C5580 /* GrantAndNotify.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7C3F5A1565378FE3CC9B8A /* GrantAndNotify.swift */; };
+		8CA876A85DC0B88A8687F59D /* KeyboardLayoutLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A8ED2D52DA948487345A1F /* KeyboardLayoutLabel.swift */; };
 		E62F9714A04AB0D4F946A4FE /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D433AFEE00C6137709B3A3C /* ProcessRunner.swift */; };
 		66D3B1D5907FD0E006894BA9 /* WatchDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DDF74CDCF0EF7E7F8CCA9C /* WatchDiagnostics.swift */; };
 		EB078F6A179E932B0CD776D1 /* WatchRuntime+AutoArm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94EC0A66F6579B8788724E95 /* WatchRuntime+AutoArm.swift */; };
@@ -132,6 +133,7 @@
 		4C77F1225166AE837C6FEEE7 /* WatchRuntime+OpenCodeQuestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+OpenCodeQuestions.swift"; sourceTree = "<group>"; };
 		1C325B421A7E2C074D618543 /* WatchRuntime+Questions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Questions.swift"; sourceTree = "<group>"; };
 		BD7C3F5A1565378FE3CC9B8A /* GrantAndNotify.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrantAndNotify.swift; sourceTree = "<group>"; };
+		42A8ED2D52DA948487345A1F /* KeyboardLayoutLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLayoutLabel.swift; sourceTree = "<group>"; };
 		1D433AFEE00C6137709B3A3C /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
 		22DDF74CDCF0EF7E7F8CCA9C /* WatchDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDiagnostics.swift; sourceTree = "<group>"; };
 		94EC0A66F6579B8788724E95 /* WatchRuntime+AutoArm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+AutoArm.swift"; sourceTree = "<group>"; };
@@ -297,6 +299,7 @@
 			isa = PBXGroup;
 			children = (
 				BD7C3F5A1565378FE3CC9B8A /* GrantAndNotify.swift */,
+				42A8ED2D52DA948487345A1F /* KeyboardLayoutLabel.swift */,
 				1D433AFEE00C6137709B3A3C /* ProcessRunner.swift */,
 			);
 			path = Support;
@@ -457,6 +460,7 @@
 				FDA8F52147E7338E922F9CA6 /* WatchRuntime+OpenCodeQuestions.swift in Sources */,
 				DC26D17267A407DFB2705C3E /* WatchRuntime+Questions.swift in Sources */,
 				436DA0943AEB42FDD30C5580 /* GrantAndNotify.swift in Sources */,
+				8CA876A85DC0B88A8687F59D /* KeyboardLayoutLabel.swift in Sources */,
 				E62F9714A04AB0D4F946A4FE /* ProcessRunner.swift in Sources */,
 				66D3B1D5907FD0E006894BA9 /* WatchDiagnostics.swift in Sources */,
 				EB078F6A179E932B0CD776D1 /* WatchRuntime+AutoArm.swift in Sources */,
