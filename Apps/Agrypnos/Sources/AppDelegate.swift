@@ -69,6 +69,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WatchRuntimeDelegate, 
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        UserNotify.waitsForDelivery = true
         runtime.prepareForTermination()
         hotkey.unregister()
     }

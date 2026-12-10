@@ -12,17 +12,20 @@ enum UserNotify {
         center?.requestAuthorization(options: [.alert, .sound]) { _, _ in }
     }
 
+    /// Set while quitting: wait briefly so a last banner reaches the system before the process exits.
+    /// Otherwise posting never blocks the main thread, where the safety checks run.
+    nonisolated(unsafe) static var waitsForDelivery = false
+
     static func post(_ message: String) {
         guard let center else { return }
         let content = UNMutableNotificationContent()
         content.title = AgrypnosCopy.appName
         content.body = message
         content.sound = .default
-        // Wait briefly so a banner posted right before quit still reaches the system.
+        let request = UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)
+        guard waitsForDelivery else { center.add(request); return }
         let delivered = DispatchSemaphore(value: 0)
-        center.add(UNNotificationRequest(identifier: UUID().uuidString, content: content, trigger: nil)) { _ in
-            delivered.signal()
-        }
+        center.add(request) { _ in delivered.signal() }
         _ = delivered.wait(timeout: .now() + 1)
     }
 
