@@ -63,4 +63,50 @@ final class WatchDisarmRollbackTests: XCTestCase {
             [.disengage(.lowPowerMode)]
         )
     }
+
+    private let safe = SafetyInputs(batteryPercent: 80, onBatteryDischarging: false,
+                                    thermalSerious: false, lowPowerMode: false)
+
+    private func agents(busy: Bool) -> AgentSnapshot {
+        AgentSnapshot(reports: [AgentReport(kind: .claudeCode, processRunning: true, cpuBusy: busy,
+                                            recentSessionWrite: false, isBusy: busy)])
+    }
+
+    /// Ticks every 5 s with idle agents until the watch ends. Nil when it never ends.
+    private func ticksUntilEnd(_ engine: inout WatchEngine, from start: Date, limit: TimeInterval) -> DisengageReason? {
+        var now = start
+        while now.timeIntervalSince(start) < limit {
+            now += 5
+            for case .disengage(let reason) in engine.tick(now: now, safety: safe, agents: agents(busy: false)) {
+                return reason
+            }
+        }
+        return nil
+    }
+
+    func testAgentsWatchEndsAgainAfterAFailedClearRollsBack() {
+        var prefs = UserPreferences.default
+        prefs.duration = .untilAgentsSettle
+        var engine = WatchEngine(preferences: prefs)
+        _ = engine.userSetEngaged(true, now: t0)
+        _ = engine.tick(now: t0, safety: safe, agents: agents(busy: true))
+        XCTAssertEqual(ticksUntilEnd(&engine, from: t0, limit: 3600), .agentsSettled)
+
+        _ = engine.rollbackDisarmFailure(now: t0.addingTimeInterval(400))
+        XCTAssertTrue(engine.settle.sawBusy, "busy seen this arm survives the rollback")
+        XCTAssertEqual(ticksUntilEnd(&engine, from: t0.addingTimeInterval(400), limit: 3600), .agentsSettled)
+    }
+
+    func testRolledBackAutoOnWatchStillEndsQuietly() {
+        var prefs = UserPreferences.default
+        prefs.duration = .untilAgentsSettle
+        prefs.autoArmWhenBusy = true
+        var engine = WatchEngine(preferences: prefs)
+        _ = engine.autoArm(now: t0)
+        XCTAssertEqual(ticksUntilEnd(&engine, from: t0, limit: 3600), .agentsSettled)
+        _ = engine.rollbackDisarmFailure(now: t0.addingTimeInterval(400))
+        XCTAssertTrue(engine.autoArmed)
+        XCTAssertEqual(ticksUntilEnd(&engine, from: t0.addingTimeInterval(400), limit: 3600), .agentsSettled)
+        XCTAssertTrue(engine.lastEndQuiet)
+    }
 }
