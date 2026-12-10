@@ -43,4 +43,18 @@ final class BotCommandSenderTests: XCTestCase {
                                                   "data": ["name": "status"], "user": ["id": "10"]])
         XCTAssertEqual(dm?.senderId, "10")
     }
+
+    /// In a group, a command addressed to another bot (`/disarm@OtherBot`) is not for Agrypnos.
+    func testTelegramCommandForAnotherBotIsIgnored() {
+        XCTAssertNil(TelegramInboundCommand.parse("/disarm@OtherBot", botUsername: "MyAgrypnosBot"))
+        XCTAssertEqual(TelegramInboundCommand.parse("/disarm@myagrypnosbot", botUsername: "MyAgrypnosBot"), .disarm)
+        XCTAssertEqual(TelegramInboundCommand.parse("/disarm", botUsername: "MyAgrypnosBot"), .disarm)
+        XCTAssertEqual(TelegramInboundCommand.parse("/disarm@OtherBot", botUsername: nil), .disarm, "name not known yet")
+    }
+
+    func testGetMeUsernameIsRead() {
+        let data = Data(#"{"ok":true,"result":{"id":1,"is_bot":true,"username":"MyAgrypnosBot"}}"#.utf8)
+        XCTAssertEqual(TelegramGetUpdatesParser.botUsername(data), "MyAgrypnosBot")
+        XCTAssertNotNil(NotifOutboundRequestFactory.telegramGetMe(botToken: "123:abc"))
+    }
 }

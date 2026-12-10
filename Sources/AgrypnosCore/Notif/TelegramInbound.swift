@@ -26,12 +26,15 @@ public enum TelegramInboundCommand: Equatable, Sendable {
     case status
     case help
 
-    public static func parse(_ text: String) -> TelegramInboundCommand? {
+    /// `botUsername` from `getMe`: a command addressed to another bot (`/disarm@OtherBot`) is not ours.
+    public static func parse(_ text: String, botUsername: String? = nil) -> TelegramInboundCommand? {
         var trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.hasPrefix("/") {
             trimmed.removeFirst()
         }
         if let at = trimmed.firstIndex(of: "@") {
+            let addressee = trimmed[trimmed.index(after: at)...]
+            if let botUsername, addressee.lowercased() != botUsername.lowercased() { return nil }
             trimmed = String(trimmed[..<at])
         }
         switch trimmed.lowercased() {
@@ -89,6 +92,7 @@ public enum TelegramInboundPolicy: Sendable {
         botToken: String?,
         savedChatId: String?,
         savedUserId: String? = nil,
+        botUsername: String? = nil,
         update: TelegramInboundUpdate
     ) -> TelegramInboundIntent {
         guard !update.isCallback, shouldPoll(enabled: enabled, botToken: botToken, chatId: savedChatId) else {
@@ -99,7 +103,7 @@ public enum TelegramInboundPolicy: Sendable {
             return .ignore
         }
         guard let text = update.text else { return .ignore }
-        return TelegramInboundCommand.parse(text)?.intent ?? .ignore
+        return TelegramInboundCommand.parse(text, botUsername: botUsername)?.intent ?? .ignore
     }
 
     public static func sameBot(fetchedToken: String?, currentToken: String?) -> Bool {
@@ -273,6 +277,13 @@ public enum TelegramGetUpdatesParser: Sendable {
             return false
         }
         return true
+    }
+
+    /// `getMe`'s `result.username`.
+    public static func botUsername(_ data: Data) -> String? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              object["ok"] as? Bool == true else { return nil }
+        return NotifSecretsPayload.present((object["result"] as? [String: Any])?["username"] as? String)
     }
 
     public static func parse(_ data: Data) -> [TelegramInboundUpdate] {

@@ -104,6 +104,8 @@ final class WatchRuntime {
     var systemPoweringOff = false
     /// Uptime of the latest question that ran out unanswered on the bot.
     var questionExpiredAt: TimeInterval?
+    /// This Telegram bot's name, from `getMe`, so commands addressed to another bot are skipped.
+    var telegramBotUsername: String?
 
     init(
         store: PreferencesStore = PreferencesStore(),

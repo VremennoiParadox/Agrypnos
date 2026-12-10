@@ -32,6 +32,11 @@ public enum NotifOutboundRequestFactory: Sendable {
         )
     }
 
+    public static func telegramGetMe(botToken: String) -> NotifOutboundRequest? {
+        guard let url = telegramAPIURL(botToken: botToken, method: "getMe") else { return nil }
+        return NotifOutboundRequest(url: url, httpMethod: "GET", headers: [:], body: Data())
+    }
+
     public static func telegramSetMyCommands(botToken: String) -> NotifOutboundRequest? {
         guard let url = telegramAPIURL(botToken: botToken, method: "setMyCommands") else { return nil }
         let commands = TelegramBotCommandMenu.commands.map {

@@ -15,6 +15,7 @@ extension WatchRuntime {
         questionRelay.invalidateAll()
         store.resetTelegramInboundCursor()
         inboundPoller.invalidate()
+        telegramBotUsername = nil
         let saved = NotifSecretsStore.setTelegramBotToken(value)
         inboundPoller.sync()
         clearQuestionWatch()
