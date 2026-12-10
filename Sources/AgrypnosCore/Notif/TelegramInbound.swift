@@ -26,12 +26,15 @@ public enum TelegramInboundCommand: Equatable, Sendable {
     case status
     case help
 
-    public static func parse(_ text: String) -> TelegramInboundCommand? {
+    /// `botUsername` from `getMe`: a command addressed to another bot (`/disarm@OtherBot`) is not ours.
+    public static func parse(_ text: String, botUsername: String? = nil) -> TelegramInboundCommand? {
         var trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
         if trimmed.hasPrefix("/") {
             trimmed.removeFirst()
         }
         if let at = trimmed.firstIndex(of: "@") {
+            let addressee = trimmed[trimmed.index(after: at)...]
+            if let botUsername, addressee.lowercased() != botUsername.lowercased() { return nil }
             trimmed = String(trimmed[..<at])
         }
         switch trimmed.lowercased() {
@@ -59,13 +62,17 @@ public struct TelegramInboundUpdate: Equatable, Sendable {
     public var text: String?
     public var callback: TelegramQuestionCallback?
     public var isCallback: Bool
+    /// `message.from.id`. With a saved user id, only that person's commands run.
+    public var senderId: String?
 
-    public init(updateId: Int64, chatId: String, text: String?, callback: TelegramQuestionCallback? = nil, isCallback: Bool = false) {
+    public init(updateId: Int64, chatId: String, text: String?, callback: TelegramQuestionCallback? = nil,
+                isCallback: Bool = false, senderId: String? = nil) {
         self.updateId = updateId
         self.chatId = chatId
         self.text = text
         self.callback = callback
         self.isCallback = isCallback || callback != nil
+        self.senderId = senderId
     }
 }
 
@@ -84,16 +91,19 @@ public enum TelegramInboundPolicy: Sendable {
         enabled: Bool,
         botToken: String?,
         savedChatId: String?,
+        savedUserId: String? = nil,
+        botUsername: String? = nil,
         update: TelegramInboundUpdate
     ) -> TelegramInboundIntent {
         guard !update.isCallback, shouldPoll(enabled: enabled, botToken: botToken, chatId: savedChatId) else {
             return .ignore
         }
-        guard chatMatches(saved: savedChatId, incoming: update.chatId) else {
+        guard chatMatches(saved: savedChatId, incoming: update.chatId),
+              BotCommandSender.allowed(savedUserId: savedUserId, senderId: update.senderId) else {
             return .ignore
         }
         guard let text = update.text else { return .ignore }
-        return TelegramInboundCommand.parse(text)?.intent ?? .ignore
+        return TelegramInboundCommand.parse(text, botUsername: botUsername)?.intent ?? .ignore
     }
 
     public static func sameBot(fetchedToken: String?, currentToken: String?) -> Bool {
@@ -120,6 +130,8 @@ public enum TelegramInboundOffset: Sendable {
 public enum TelegramInboundPoll: Sendable {
     public static let drainSeconds = 0
     public static let longPollSeconds = 25
+    /// Telegram's most updates per call. A drain batch this full may have more behind it.
+    public static let batchLimit = 100
 }
 
 /// `getUpdates` offset plus a one-shot backlog drain. Unseeded first poll acks without running commands.
@@ -168,7 +180,9 @@ public struct TelegramInboundCursor: Equatable, Sendable {
         if wakeMiss {
             return TelegramInboundCursor(offset: next, seeded: false, wakeMiss: true)
         }
-        return TelegramInboundCursor(offset: next, seeded: true, wakeMiss: false)
+        // A full drain batch: keep draining, or the queue past it would run live.
+        let drainedAll = seeded || updates.count < TelegramInboundPoll.batchLimit
+        return TelegramInboundCursor(offset: next, seeded: drainedAll, wakeMiss: false)
     }
 
     /// After the wake-miss drain has been acked, the next poll is live.
@@ -265,6 +279,13 @@ public enum TelegramGetUpdatesParser: Sendable {
         return true
     }
 
+    /// `getMe`'s `result.username`.
+    public static func botUsername(_ data: Data) -> String? {
+        guard let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
+              object["ok"] as? Bool == true else { return nil }
+        return NotifSecretsPayload.present((object["result"] as? [String: Any])?["username"] as? String)
+    }
+
     public static func parse(_ data: Data) -> [TelegramInboundUpdate] {
         guard
             let object = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
@@ -288,7 +309,8 @@ public enum TelegramGetUpdatesParser: Sendable {
             updateId: updateId,
             chatId: chatId,
             text: message?["text"] as? String,
-            callback: callback, isCallback: isCallback
+            callback: callback, isCallback: isCallback,
+            senderId: self.chatId(from: (message?["from"] as? [String: Any])?["id"])
         )
     }
 
@@ -312,5 +334,14 @@ public enum TelegramGetUpdatesParser: Sendable {
         case let s as String: return Int64(s)
         default: return nil
         }
+    }
+}
+
+/// Human decision 2026-12-10: with a saved Telegram or Discord user id, only that person's commands run.
+/// Without one, the saved chat or channel alone decides, as before.
+public enum BotCommandSender: Sendable {
+    public static func allowed(savedUserId: String?, senderId: String?) -> Bool {
+        guard let saved = NotifSecretsPayload.present(savedUserId) else { return true }
+        return senderId?.trimmingCharacters(in: .whitespacesAndNewlines) == saved
     }
 }

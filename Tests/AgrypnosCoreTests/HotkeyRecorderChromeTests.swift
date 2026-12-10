@@ -35,7 +35,8 @@ final class HotkeyRecorderChromeTests: XCTestCase {
         XCTAssertEqual(chrome.buttonTitle, "⌥⌘A")
         XCTAssertTrue(chrome.hint.contains("⌥⌘S"))
         XCTAssertFalse(chrome.hint.lowercased().contains("toggles keep awake"))
-        XCTAssertEqual(chrome.hint, AgrypnosCopy.hotkeyHint(attempted, registered: false))
+        XCTAssertEqual(chrome.hint, AgrypnosCopy.hotkeyRemapFailed(attempted, kept: .defaultToggle))
+        XCTAssertTrue(chrome.hint.contains("⌥⌘A still works"), "the previous chord was re-registered")
     }
 
     func testFailedPlanAlwaysRebindsPreviousAndUsesHotkeyHintRegisteredFalse() {
@@ -49,7 +50,7 @@ final class HotkeyRecorderChromeTests: XCTestCase {
         XCTAssertFalse(nakedPlan.persist)
         XCTAssertEqual(nakedPlan.chordToRegister, previous)
         XCTAssertEqual(nakedPlan.failedAttempt, naked)
-        XCTAssertEqual(nakedPlan.hint, AgrypnosCopy.hotkeyHint(naked, registered: false))
+        XCTAssertEqual(nakedPlan.hint, AgrypnosCopy.hotkeyNeedsTwoModifiers)
 
         let taken = HotkeyChord(keyCode: 1, option: true, command: true)
         let osFail = HotkeyRemapPlan.make(
@@ -60,7 +61,7 @@ final class HotkeyRecorderChromeTests: XCTestCase {
         XCTAssertFalse(osFail.persist)
         XCTAssertEqual(osFail.chordToRegister, previous)
         XCTAssertEqual(osFail.failedAttempt, taken)
-        XCTAssertEqual(osFail.hint, AgrypnosCopy.hotkeyHint(taken, registered: false))
+        XCTAssertEqual(osFail.hint, AgrypnosCopy.hotkeyRemapFailed(taken, kept: previous))
 
         let ok = HotkeyRemapPlan.make(
             attempted: taken,
@@ -148,5 +149,27 @@ final class HotkeyRecorderChromeTests: XCTestCase {
                 )
             }
         }
+    }
+
+    /// ⌘C, ⌘V, ⌘Q, or an ⌥-letter that types a character would take over Copy, Paste, Quit, or typing
+    /// in every app. A new shortcut needs two of Option, Command, and Control.
+    func testRecorderRefusesSingleModifierChordsThatStealShortcuts() {
+        let copy = HotkeyChord(keyCode: 8, option: false, command: true)
+        let optionL = HotkeyChord(keyCode: 37, option: true, command: false)
+        for chord in [copy, optionL] {
+            XCTAssertFalse(chord.isConflictSafe)
+            let plan = HotkeyRemapPlan.make(attempted: chord, previous: .defaultToggle, osRegistered: true)
+            XCTAssertFalse(plan.persist)
+            XCTAssertEqual(plan.chordToRegister, .defaultToggle)
+            XCTAssertEqual(plan.hint, AgrypnosCopy.hotkeyNeedsTwoModifiers)
+        }
+        XCTAssertTrue(HotkeyChord(keyCode: 40, option: false, command: true, control: true).isConflictSafe)
+        XCTAssertTrue(HotkeyChord.defaultToggle.isConflictSafe)
+    }
+
+    /// A shortcut someone already saved keeps loading, even with one modifier.
+    func testSavedSingleModifierShortcutStillLoads() {
+        let saved = HotkeyChord(keyCode: 40, option: false, command: false, control: true)
+        XCTAssertEqual(UserPreferences(hotkey: saved).hotkey, saved)
     }
 }

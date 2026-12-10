@@ -15,6 +15,9 @@ public struct BatteryReading: Equatable, Sendable {
 public enum BatteryStatusParser: Sendable {
     public static func parse(pmsetBatt: String) -> BatteryReading {
         let onBattery = pmsetBatt.contains("Battery Power")
+        // A UPS can be listed too, even first. The Mac's own battery decides low-battery auto-off.
+        let ownBattery = pmsetBatt.split(whereSeparator: \.isNewline).first { $0.contains("InternalBattery") }
+        let pmsetBatt = ownBattery.map(String.init) ?? pmsetBatt
         let discharging = pmsetBatt.range(of: "discharging", options: .caseInsensitive) != nil
         var percent: Int?
         for token in pmsetBatt.split(whereSeparator: { " \t\n%;".contains($0) }) {
@@ -56,13 +59,4 @@ public enum SleepDisabledParser: Sendable {
         return result
     }
 
-    public static func parse(pmsetG: String) -> Bool {
-        for line in pmsetG.split(whereSeparator: \.isNewline) {
-            if line.range(of: "SleepDisabled", options: .caseInsensitive) != nil {
-                let tokens = line.split(whereSeparator: { $0 == " " || $0 == "\t" })
-                return tokens.last.map(String.init) == "1"
-            }
-        }
-        return false
-    }
 }

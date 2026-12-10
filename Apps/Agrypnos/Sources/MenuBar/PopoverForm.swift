@@ -77,7 +77,7 @@ enum PopoverForm {
         let labelH = CGFloat(PopoverStackLayout.switchRowLabelHeight)
         label.frame = NSRect(x: ci, y: y, width: cw - swW - 8 - trailing, height: labelH)
         card.addSubview(label)
-        return switchControl(
+        let toggle = switchControl(
             in: card,
             y: y,
             contentW: contentW,
@@ -87,6 +87,9 @@ enum PopoverForm {
             target: target,
             action: action
         )
+        // VoiceOver reads the row's title, not just "switch".
+        toggle.setAccessibilityLabel(title)
+        return toggle
     }
 
     static func help(

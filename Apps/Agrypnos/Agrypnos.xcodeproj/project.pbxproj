@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F4BE753F9231A57CF7300F1A /* AgentEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF361B41C7B48FA1FA6280A7 /* AgentEnvironment.swift */; };
 		45A1276B1F4DD217A323DE4F /* AgentProbeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF2CB7D5165F5AC6740623A /* AgentProbeService.swift */; };
 		514C76ED0DB9CC93ED528F15 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A43E56C10CD6D41E834FFE /* AppDelegate.swift */; };
 		E7745E8B7473D56F15599102 /* AppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5204D1B4D62DE6D2D8B414 /* AppMain.swift */; };
@@ -15,6 +16,7 @@
 		6A127293227361B149E1B62A /* BotGuideWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCDCFD91BC90B6276207D28E /* BotGuideWindow.swift */; };
 		31713455EC90405270582CED /* HotkeyRecorderControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71AB415778ADE64BF7D1B20 /* HotkeyRecorderControl.swift */; };
 		EE4DE2012E8891D5E35D9C27 /* PopoverChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = F94178055CD17CB0C1E4EBE4 /* PopoverChrome.swift */; };
+		D56B6607B8EDF744629D8AA3 /* PopoverController+Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF0BACBD6ED010E6B88357A /* PopoverController+Actions.swift */; };
 		F67343A6324193501D6C2EF8 /* PopoverController+AutoArm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCEA11DB55C430770F44D62 /* PopoverController+AutoArm.swift */; };
 		87299C24812BC138E73D77BC /* PopoverController+Canvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D9BE7A9730D85A15B6E96E /* PopoverController+Canvas.swift */; };
 		83E9538CE09AAA2166595788 /* PopoverController+Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9704B117A23E378C79A3883 /* PopoverController+Cards.swift */; };
@@ -32,6 +34,7 @@
 		8DA2AF8DFDB960B9DF98724A /* NotifSecretsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECD41C9A6FD60A6E47BE3AFC /* NotifSecretsStore.swift */; };
 		74189A8A7BDBD266D792FCE0 /* TelegramInboundPoller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 013219EDBCB9C28115D79007 /* TelegramInboundPoller.swift */; };
 		D3AFC913CE5D2778E0FD4327 /* WatchRuntime+DiscordInbound.swift in Sources */ = {isa = PBXBuildFile; fileRef = D985ED4DEFB9BD742BCA8ADE /* WatchRuntime+DiscordInbound.swift */; };
+		9C6429E9497178C8563BD2F4 /* WatchRuntime+NotifSecrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1FCED8CCD05C7218734BEED /* WatchRuntime+NotifSecrets.swift */; };
 		FACF7AB4E66AFD37CCE4A152 /* WatchRuntime+TelegramInbound.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C149123F4E7CCF53624D71 /* WatchRuntime+TelegramInbound.swift */; };
 		B54A11BE04F7B909BA1DAA45 /* BrightnessFloorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 664053E9C3461C2FA95B19F5 /* BrightnessFloorController.swift */; };
 		B90D244D2FCD3BF4C0C2FA52 /* BrightnessRampController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AEA59356C52ACE1D2FD1C57 /* BrightnessRampController.swift */; };
@@ -44,9 +47,9 @@
 		04C7778A0C73432F88195BEB /* ClaudeQuestionHookSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC5D2452EB7A687AEBD102F /* ClaudeQuestionHookSource.swift */; };
 		EC07AB0FC4B919E42C1A6E55 /* CodexAlertHookProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66360EE08998F484E04F9FCF /* CodexAlertHookProcess.swift */; };
 		DB89363AB61C5D33E241619D /* CodexAlertHookSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE539762165D711B0059620F /* CodexAlertHookSource.swift */; };
+		5C756819C3B0F7CE175C5FA0 /* HookInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4807476BDF489EE5780F462 /* HookInstall.swift */; };
 		8278BF1D0B9AD22BCC0C25A5 /* LocalHookSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10602194F3225CED49EAD687 /* LocalHookSocket.swift */; };
 		DC9A7A9AB93F0083BE28150F /* OpenCodeBridgeSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC474EA636B5349E22D92E4 /* OpenCodeBridgeSocket.swift */; };
-		C13AF58296A206B4C6CB98D7 /* OpenCodeEventFrames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B758FA4AA59BA763C06F474 /* OpenCodeEventFrames.swift */; };
 		D62103D186BB34D00D643A04 /* OpenCodePluginInstaller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7E311482565640C0F477A20C /* OpenCodePluginInstaller.swift */; };
 		230D18B8311BC41365F49726 /* OpenCodePluginQuestionSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0BD93DE23DBB038F87577B05 /* OpenCodePluginQuestionSource.swift */; };
 		7924D04765B767DBABA8CBD3 /* OpenCodePrivateFiles.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78BB415D96548BD2FF5D530E /* OpenCodePrivateFiles.swift */; };
@@ -58,9 +61,11 @@
 		FDA8F52147E7338E922F9CA6 /* WatchRuntime+OpenCodeQuestions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4C77F1225166AE837C6FEEE7 /* WatchRuntime+OpenCodeQuestions.swift */; };
 		DC26D17267A407DFB2705C3E /* WatchRuntime+Questions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C325B421A7E2C074D618543 /* WatchRuntime+Questions.swift */; };
 		436DA0943AEB42FDD30C5580 /* GrantAndNotify.swift in Sources */ = {isa = PBXBuildFile; fileRef = BD7C3F5A1565378FE3CC9B8A /* GrantAndNotify.swift */; };
+		8CA876A85DC0B88A8687F59D /* KeyboardLayoutLabel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 42A8ED2D52DA948487345A1F /* KeyboardLayoutLabel.swift */; };
 		E62F9714A04AB0D4F946A4FE /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D433AFEE00C6137709B3A3C /* ProcessRunner.swift */; };
 		66D3B1D5907FD0E006894BA9 /* WatchDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DDF74CDCF0EF7E7F8CCA9C /* WatchDiagnostics.swift */; };
 		EB078F6A179E932B0CD776D1 /* WatchRuntime+AutoArm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94EC0A66F6579B8788724E95 /* WatchRuntime+AutoArm.swift */; };
+		5B6C9C1961057D6191AFD135 /* WatchRuntime+Hotkey.swift in Sources */ = {isa = PBXBuildFile; fileRef = E333665CA014503D666F8F73 /* WatchRuntime+Hotkey.swift */; };
 		EEE09B48690E2B1F79A7547C /* WatchRuntime+Kernel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED750E218B81FEF5B2711348 /* WatchRuntime+Kernel.swift */; };
 		B61701CD7A9C7B8B971BBE35 /* WatchRuntime+Lid.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE46E54106185894B8859E55 /* WatchRuntime+Lid.swift */; };
 		E3E9E97E96936C3A956AAC68 /* WatchRuntime+Poll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779C1801A09C9D65CD3D4E70 /* WatchRuntime+Poll.swift */; };
@@ -74,6 +79,7 @@
 
 /* Begin PBXFileReference section */
 		294174BE4BF2511F5691ABCD /* Agrypnos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Agrypnos.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF361B41C7B48FA1FA6280A7 /* AgentEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentEnvironment.swift; sourceTree = "<group>"; };
 		BBF2CB7D5165F5AC6740623A /* AgentProbeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentProbeService.swift; sourceTree = "<group>"; };
 		83A43E56C10CD6D41E834FFE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AD5204D1B4D62DE6D2D8B414 /* AppMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMain.swift; sourceTree = "<group>"; };
@@ -82,6 +88,7 @@
 		FCDCFD91BC90B6276207D28E /* BotGuideWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotGuideWindow.swift; sourceTree = "<group>"; };
 		A71AB415778ADE64BF7D1B20 /* HotkeyRecorderControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyRecorderControl.swift; sourceTree = "<group>"; };
 		F94178055CD17CB0C1E4EBE4 /* PopoverChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverChrome.swift; sourceTree = "<group>"; };
+		3FF0BACBD6ED010E6B88357A /* PopoverController+Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PopoverController+Actions.swift"; sourceTree = "<group>"; };
 		9BCEA11DB55C430770F44D62 /* PopoverController+AutoArm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PopoverController+AutoArm.swift"; sourceTree = "<group>"; };
 		50D9BE7A9730D85A15B6E96E /* PopoverController+Canvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PopoverController+Canvas.swift"; sourceTree = "<group>"; };
 		C9704B117A23E378C79A3883 /* PopoverController+Cards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PopoverController+Cards.swift"; sourceTree = "<group>"; };
@@ -99,6 +106,7 @@
 		ECD41C9A6FD60A6E47BE3AFC /* NotifSecretsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifSecretsStore.swift; sourceTree = "<group>"; };
 		013219EDBCB9C28115D79007 /* TelegramInboundPoller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelegramInboundPoller.swift; sourceTree = "<group>"; };
 		D985ED4DEFB9BD742BCA8ADE /* WatchRuntime+DiscordInbound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+DiscordInbound.swift"; sourceTree = "<group>"; };
+		E1FCED8CCD05C7218734BEED /* WatchRuntime+NotifSecrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+NotifSecrets.swift"; sourceTree = "<group>"; };
 		D9C149123F4E7CCF53624D71 /* WatchRuntime+TelegramInbound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+TelegramInbound.swift"; sourceTree = "<group>"; };
 		664053E9C3461C2FA95B19F5 /* BrightnessFloorController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessFloorController.swift; sourceTree = "<group>"; };
 		2AEA59356C52ACE1D2FD1C57 /* BrightnessRampController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessRampController.swift; sourceTree = "<group>"; };
@@ -111,9 +119,9 @@
 		FDC5D2452EB7A687AEBD102F /* ClaudeQuestionHookSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeQuestionHookSource.swift; sourceTree = "<group>"; };
 		66360EE08998F484E04F9FCF /* CodexAlertHookProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAlertHookProcess.swift; sourceTree = "<group>"; };
 		BE539762165D711B0059620F /* CodexAlertHookSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAlertHookSource.swift; sourceTree = "<group>"; };
+		B4807476BDF489EE5780F462 /* HookInstall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookInstall.swift; sourceTree = "<group>"; };
 		10602194F3225CED49EAD687 /* LocalHookSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalHookSocket.swift; sourceTree = "<group>"; };
 		0DC474EA636B5349E22D92E4 /* OpenCodeBridgeSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCodeBridgeSocket.swift; sourceTree = "<group>"; };
-		1B758FA4AA59BA763C06F474 /* OpenCodeEventFrames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCodeEventFrames.swift; sourceTree = "<group>"; };
 		7E311482565640C0F477A20C /* OpenCodePluginInstaller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCodePluginInstaller.swift; sourceTree = "<group>"; };
 		0BD93DE23DBB038F87577B05 /* OpenCodePluginQuestionSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCodePluginQuestionSource.swift; sourceTree = "<group>"; };
 		78BB415D96548BD2FF5D530E /* OpenCodePrivateFiles.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCodePrivateFiles.swift; sourceTree = "<group>"; };
@@ -125,9 +133,11 @@
 		4C77F1225166AE837C6FEEE7 /* WatchRuntime+OpenCodeQuestions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+OpenCodeQuestions.swift"; sourceTree = "<group>"; };
 		1C325B421A7E2C074D618543 /* WatchRuntime+Questions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Questions.swift"; sourceTree = "<group>"; };
 		BD7C3F5A1565378FE3CC9B8A /* GrantAndNotify.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GrantAndNotify.swift; sourceTree = "<group>"; };
+		42A8ED2D52DA948487345A1F /* KeyboardLayoutLabel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = KeyboardLayoutLabel.swift; sourceTree = "<group>"; };
 		1D433AFEE00C6137709B3A3C /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
 		22DDF74CDCF0EF7E7F8CCA9C /* WatchDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDiagnostics.swift; sourceTree = "<group>"; };
 		94EC0A66F6579B8788724E95 /* WatchRuntime+AutoArm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+AutoArm.swift"; sourceTree = "<group>"; };
+		E333665CA014503D666F8F73 /* WatchRuntime+Hotkey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Hotkey.swift"; sourceTree = "<group>"; };
 		ED750E218B81FEF5B2711348 /* WatchRuntime+Kernel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Kernel.swift"; sourceTree = "<group>"; };
 		BE46E54106185894B8859E55 /* WatchRuntime+Lid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Lid.swift"; sourceTree = "<group>"; };
 		779C1801A09C9D65CD3D4E70 /* WatchRuntime+Poll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Poll.swift"; sourceTree = "<group>"; };
@@ -159,6 +169,7 @@
 				AD5204D1B4D62DE6D2D8B414 /* AppMain.swift */,
 				22DDF74CDCF0EF7E7F8CCA9C /* WatchDiagnostics.swift */,
 				94EC0A66F6579B8788724E95 /* WatchRuntime+AutoArm.swift */,
+				E333665CA014503D666F8F73 /* WatchRuntime+Hotkey.swift */,
 				ED750E218B81FEF5B2711348 /* WatchRuntime+Kernel.swift */,
 				BE46E54106185894B8859E55 /* WatchRuntime+Lid.swift */,
 				779C1801A09C9D65CD3D4E70 /* WatchRuntime+Poll.swift */,
@@ -180,6 +191,7 @@
 		7BC2CAB9094C6A3F6E6AF09E /* Agent */ = {
 			isa = PBXGroup;
 			children = (
+				CF361B41C7B48FA1FA6280A7 /* AgentEnvironment.swift */,
 				BBF2CB7D5165F5AC6740623A /* AgentProbeService.swift */,
 			);
 			path = Agent;
@@ -207,6 +219,7 @@
 				FCDCFD91BC90B6276207D28E /* BotGuideWindow.swift */,
 				A71AB415778ADE64BF7D1B20 /* HotkeyRecorderControl.swift */,
 				F94178055CD17CB0C1E4EBE4 /* PopoverChrome.swift */,
+				3FF0BACBD6ED010E6B88357A /* PopoverController+Actions.swift */,
 				9BCEA11DB55C430770F44D62 /* PopoverController+AutoArm.swift */,
 				50D9BE7A9730D85A15B6E96E /* PopoverController+Canvas.swift */,
 				C9704B117A23E378C79A3883 /* PopoverController+Cards.swift */,
@@ -231,6 +244,7 @@
 				ECD41C9A6FD60A6E47BE3AFC /* NotifSecretsStore.swift */,
 				013219EDBCB9C28115D79007 /* TelegramInboundPoller.swift */,
 				D985ED4DEFB9BD742BCA8ADE /* WatchRuntime+DiscordInbound.swift */,
+				E1FCED8CCD05C7218734BEED /* WatchRuntime+NotifSecrets.swift */,
 				D9C149123F4E7CCF53624D71 /* WatchRuntime+TelegramInbound.swift */,
 			);
 			path = Notif;
@@ -264,9 +278,9 @@
 				FDC5D2452EB7A687AEBD102F /* ClaudeQuestionHookSource.swift */,
 				66360EE08998F484E04F9FCF /* CodexAlertHookProcess.swift */,
 				BE539762165D711B0059620F /* CodexAlertHookSource.swift */,
+				B4807476BDF489EE5780F462 /* HookInstall.swift */,
 				10602194F3225CED49EAD687 /* LocalHookSocket.swift */,
 				0DC474EA636B5349E22D92E4 /* OpenCodeBridgeSocket.swift */,
-				1B758FA4AA59BA763C06F474 /* OpenCodeEventFrames.swift */,
 				7E311482565640C0F477A20C /* OpenCodePluginInstaller.swift */,
 				0BD93DE23DBB038F87577B05 /* OpenCodePluginQuestionSource.swift */,
 				78BB415D96548BD2FF5D530E /* OpenCodePrivateFiles.swift */,
@@ -285,6 +299,7 @@
 			isa = PBXGroup;
 			children = (
 				BD7C3F5A1565378FE3CC9B8A /* GrantAndNotify.swift */,
+				42A8ED2D52DA948487345A1F /* KeyboardLayoutLabel.swift */,
 				1D433AFEE00C6137709B3A3C /* ProcessRunner.swift */,
 			);
 			path = Support;
@@ -391,6 +406,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F4BE753F9231A57CF7300F1A /* AgentEnvironment.swift in Sources */,
 				45A1276B1F4DD217A323DE4F /* AgentProbeService.swift in Sources */,
 				514C76ED0DB9CC93ED528F15 /* AppDelegate.swift in Sources */,
 				E7745E8B7473D56F15599102 /* AppMain.swift in Sources */,
@@ -399,6 +415,7 @@
 				6A127293227361B149E1B62A /* BotGuideWindow.swift in Sources */,
 				31713455EC90405270582CED /* HotkeyRecorderControl.swift in Sources */,
 				EE4DE2012E8891D5E35D9C27 /* PopoverChrome.swift in Sources */,
+				D56B6607B8EDF744629D8AA3 /* PopoverController+Actions.swift in Sources */,
 				F67343A6324193501D6C2EF8 /* PopoverController+AutoArm.swift in Sources */,
 				87299C24812BC138E73D77BC /* PopoverController+Canvas.swift in Sources */,
 				83E9538CE09AAA2166595788 /* PopoverController+Cards.swift in Sources */,
@@ -416,6 +433,7 @@
 				8DA2AF8DFDB960B9DF98724A /* NotifSecretsStore.swift in Sources */,
 				74189A8A7BDBD266D792FCE0 /* TelegramInboundPoller.swift in Sources */,
 				D3AFC913CE5D2778E0FD4327 /* WatchRuntime+DiscordInbound.swift in Sources */,
+				9C6429E9497178C8563BD2F4 /* WatchRuntime+NotifSecrets.swift in Sources */,
 				FACF7AB4E66AFD37CCE4A152 /* WatchRuntime+TelegramInbound.swift in Sources */,
 				B54A11BE04F7B909BA1DAA45 /* BrightnessFloorController.swift in Sources */,
 				B90D244D2FCD3BF4C0C2FA52 /* BrightnessRampController.swift in Sources */,
@@ -428,9 +446,9 @@
 				04C7778A0C73432F88195BEB /* ClaudeQuestionHookSource.swift in Sources */,
 				EC07AB0FC4B919E42C1A6E55 /* CodexAlertHookProcess.swift in Sources */,
 				DB89363AB61C5D33E241619D /* CodexAlertHookSource.swift in Sources */,
+				5C756819C3B0F7CE175C5FA0 /* HookInstall.swift in Sources */,
 				8278BF1D0B9AD22BCC0C25A5 /* LocalHookSocket.swift in Sources */,
 				DC9A7A9AB93F0083BE28150F /* OpenCodeBridgeSocket.swift in Sources */,
-				C13AF58296A206B4C6CB98D7 /* OpenCodeEventFrames.swift in Sources */,
 				D62103D186BB34D00D643A04 /* OpenCodePluginInstaller.swift in Sources */,
 				230D18B8311BC41365F49726 /* OpenCodePluginQuestionSource.swift in Sources */,
 				7924D04765B767DBABA8CBD3 /* OpenCodePrivateFiles.swift in Sources */,
@@ -442,9 +460,11 @@
 				FDA8F52147E7338E922F9CA6 /* WatchRuntime+OpenCodeQuestions.swift in Sources */,
 				DC26D17267A407DFB2705C3E /* WatchRuntime+Questions.swift in Sources */,
 				436DA0943AEB42FDD30C5580 /* GrantAndNotify.swift in Sources */,
+				8CA876A85DC0B88A8687F59D /* KeyboardLayoutLabel.swift in Sources */,
 				E62F9714A04AB0D4F946A4FE /* ProcessRunner.swift in Sources */,
 				66D3B1D5907FD0E006894BA9 /* WatchDiagnostics.swift in Sources */,
 				EB078F6A179E932B0CD776D1 /* WatchRuntime+AutoArm.swift in Sources */,
+				5B6C9C1961057D6191AFD135 /* WatchRuntime+Hotkey.swift in Sources */,
 				EEE09B48690E2B1F79A7547C /* WatchRuntime+Kernel.swift in Sources */,
 				B61701CD7A9C7B8B971BBE35 /* WatchRuntime+Lid.swift in Sources */,
 				E3E9E97E96936C3A956AAC68 /* WatchRuntime+Poll.swift in Sources */,

@@ -7,8 +7,7 @@ public enum ClaudeHookSettingsMerge {
         var root = try object(settingsJSON)
         var hooks = root["hooks"] as? [String: Any] ?? [:]
         if root["hooks"] != nil, root["hooks"] is [String: Any] == false { throw Error.unsupportedSettings }
-        var pre = groups(hooks["PreToolUse"])
-        pre = stripped(pre)
+        var pre = HookGroups.strippingAgrypnos(HookGroups.list(hooks["PreToolUse"]), flag: ClaudeAskUserQuestionPayload.flag)
         pre.append([
             "matcher": "AskUserQuestion",
             "hooks": [[
@@ -25,7 +24,7 @@ public enum ClaudeHookSettingsMerge {
     public static func disable(settingsJSON: Data) throws -> Data {
         var root = try object(settingsJSON)
         guard var hooks = root["hooks"] as? [String: Any] else { return settingsJSON }
-        let pre = stripped(groups(hooks["PreToolUse"]))
+        let pre = HookGroups.strippingAgrypnos(HookGroups.list(hooks["PreToolUse"]), flag: ClaudeAskUserQuestionPayload.flag)
         if pre.isEmpty { hooks.removeValue(forKey: "PreToolUse") } else { hooks["PreToolUse"] = pre }
         root["hooks"] = hooks
         return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
@@ -38,25 +37,9 @@ public enum ClaudeHookSettingsMerge {
         return parsed
     }
 
-    private static func groups(_ value: Any?) -> [[String: Any]] {
-        value as? [[String: Any]] ?? []
-    }
-
-    private static func stripped(_ groups: [[String: Any]]) -> [[String: Any]] {
-        groups.compactMap { group in
-            let hooks = (group["hooks"] as? [[String: Any]] ?? []).filter { hook in
-                !isAgrypnos(hook["command"] as? String)
-            }
-            if hooks.isEmpty { return nil }
-            var next = group
-            next["hooks"] = hooks
-            return next
-        }
-    }
-
-    private static func isAgrypnos(_ command: String?) -> Bool {
-        guard let command else { return false }
-        return command.split(whereSeparator: { $0.isWhitespace }).map(String.init)
-            .contains(ClaudeAskUserQuestionPayload.flag)
+    /// The Agrypnos hook command saved in `settings.json`, to notice a moved app.
+    public static func installedCommand(settingsJSON: Data) -> String? {
+        guard let root = try? object(settingsJSON), let hooks = root["hooks"] as? [String: Any] else { return nil }
+        return HookGroups.agrypnosCommand(in: hooks["PreToolUse"], flag: ClaudeAskUserQuestionPayload.flag)
     }
 }

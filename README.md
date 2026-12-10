@@ -43,7 +43,7 @@ The usual keep-awake tricks don't help here. Power assertions (what `caffeinate`
 ## What you get
 
 - Turn on **Keep awake** from the menu bar or with `⌥⌘A`. Nothing changes on screen until you close the lid.
-- On lid close, the keyboard backlight goes off and the panel dims to a floor you choose. If you prefer, the panel sleeps instead.
+- On lid close, the keyboard backlight goes off and the panel sleeps. If you prefer, the panel dims to a floor you choose instead.
 - Set How long to **1h**, **3h**, or custom minutes for a countdown that starts when you turn Keep awake on.
 - Set How long to **Agents** and Keep awake turns off by itself when the wait after agent signals stop ends.
 - Turn on **Auto-on** and Keep awake also turns itself on when your selected tools look busy for 30 seconds with the lid open (How long must be **Agents**). One stray file write isn't enough: it needs another write during those 30 seconds, or CPU use when they're up. After it turns off, it waits for the next run. If the lid is open when it turns off, it doesn't message your bot. It is off by default.
@@ -168,7 +168,7 @@ Keep awake also ends in these cases:
 
 When the timer, the wait after agent signals stop, an unanswered question, low battery, thermal pressure, or Low Power Mode turns Keep awake off, Agrypnos also shows a macOS notification that says why. The **Watch** section always shows when Keep awake last ended and why.
 
-When Agrypnos starts and finds `disablesleep` still on from before, it turns it off. If that fails, it takes the setting over as Keep awake and shows a notification, so you can turn it off the normal way.
+When Agrypnos starts and finds `disablesleep` still on from before, and Agrypnos turned it on, it turns it off. A `disablesleep` you or another tool turned on is left alone. If that fails, it takes the setting over as Keep awake and shows a notification, so you can turn it off the normal way.
 
 ### Turning it off yourself
 
@@ -228,7 +228,7 @@ If the bot doesn't answer, the Mac is probably asleep. Nothing relays commands w
 
    If you see `"result":[]`, the bot hasn't seen a message yet. Message it again and reload. A private chat id is a positive number. A group id is usually negative. Close the tab when you're done, since the token stays in its history.
 5. Paste the chat id into **Notif → Telegram → Chat id**.
-6. To answer agent questions from Telegram, paste your user id into **Notif → Telegram → Telegram user id**. Skip this if you only want messages and commands.
+6. Paste your user id into **Notif → Telegram → Telegram user id**. You need it to answer agent questions from Telegram, and once it is saved only you can send commands. Without it, anyone in the chat can send commands.
 7. Turn on **Watch-end POST** for messages when the timer ends or the wait after agent signals stop ends. Turn on **Telegram inbound** for commands. They stay separate.
 
 Commands only count from the chat id you saved. If that's a group, anyone in the group can send them.
@@ -250,7 +250,7 @@ This one bot messages the channel and receives commands.
 
 4. In Discord, turn on **User Settings → Advanced → Developer Mode**.
 5. Right-click the channel the bot should listen in and choose **Copy Channel ID**. Paste it into **Notif → Discord → Channel**.
-6. To answer agent questions from Discord, right-click your own name and choose **Copy User ID**. Paste it into **Notif → Discord → Discord user id**. Skip this if you only want messages and commands.
+6. Right-click your own name and choose **Copy User ID**. Paste it into **Notif → Discord → Discord user id**. You need it to answer agent questions from Discord, and once it is saved only you can send commands. Without it, anyone in the channel can send commands.
 7. Turn on **Watch-end POST**. Agrypnos messages this channel when the timer ends, when the wait after agent signals stop ends, or when it asks the Mac to sleep.
 8. Turn on **Discord inbound**, then type `/help` in that channel.
 
@@ -267,10 +267,10 @@ Commands only count from that channel, so anyone who can post there can use them
 |---|---|
 | Discord bot token | **Discord → Token** |
 | Discord channel id | **Discord → Channel** |
-| Your Discord user id (for question answers) | **Discord → Discord user id** |
+| Your Discord user id (answers and commands) | **Discord → Discord user id** |
 | Telegram bot token | **Telegram → Token** |
 | Telegram chat id | **Telegram → Chat id** |
-| Your Telegram user id (for question answers) | **Telegram → Telegram user id** |
+| Your Telegram user id (answers and commands) | **Telegram → Telegram user id** |
 
 Use either bot or both. Leave a bot's fields empty to skip it.
 

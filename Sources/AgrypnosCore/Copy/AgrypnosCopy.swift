@@ -8,7 +8,8 @@ public enum AgrypnosCopy: Sendable {
     public static let minutesPlaceholder = "33"
     public static let shortcutLabel = "Shortcut"
     public static let hotkeyRecording = "Listening…"
-    public static let hotkeyRecordingHint = "Press a chord. Esc cancels."
+    public static let hotkeyRecordingHint = "Press a chord with two of ⌥ ⌘ ⌃. Esc cancels."
+    public static let hotkeyNeedsTwoModifiers = "Use two of ⌥ ⌘ ⌃, so it can't take over another shortcut."
     public static let keyboardDark = "Keyboard backlight off"
     public static let brightnessFloor = "Brightness floor"
     public static let brightnessFloorHelp =
@@ -31,7 +32,7 @@ public enum AgrypnosCopy: Sendable {
     public static let batteryFloor = "Auto-off at low battery"
     public static let thermalAutoOff = "Thermal auto-off"
     public static let thermalAutoOffHelp =
-        "High temperature turns Keep awake off and sends the Mac to sleep."
+        "Heat turns Keep awake off. With the lid closed it also sleeps the Mac."
     public static let launchAtLogin = "Launch at login"
     public static let quit = "Quit Agrypnos"
     public static let donate = "Donate"
@@ -97,6 +98,11 @@ public enum AgrypnosCopy: Sendable {
             return "\(chord.display) toggles Keep awake"
         }
         return "\(chord.display) is not registered. Use the menu bar."
+    }
+
+    /// A remap that failed: the previous chord was registered again and still works.
+    public static func hotkeyRemapFailed(_ attempted: HotkeyChord, kept: HotkeyChord) -> String {
+        "\(attempted.display) couldn't be set. \(kept.display) still works."
     }
 
     public static func durationHint(
@@ -309,14 +315,36 @@ public enum AgrypnosCopy: Sendable {
         floor: Int,
         lidClosed: Bool,
         panelPowerMode: PanelPowerMode = .default,
-        autoArmed: Bool = false
+        autoArmed: Bool = false,
+        keyboardOff: Bool = true,
+        brightnessFloor: Bool = true
     ) -> String {
         if !engaged { return captionOff }
-        if leftover { return leftoverCaption(floor: floor, lidClosed: lidClosed, panelPowerMode: panelPowerMode) }
-        if lidClosed { return captionLidClosed(floor: floor, panelPowerMode: panelPowerMode) }
+        let lid = { honoringSwitches($0, keyboardOff: keyboardOff, brightnessFloor: brightnessFloor) }
+        if leftover { return lid(leftoverCaption(floor: floor, lidClosed: lidClosed, panelPowerMode: panelPowerMode)) }
+        if lidClosed { return lid(captionLidClosed(floor: floor, panelPowerMode: panelPowerMode)) }
         // Only the lid-open caption: that is the one someone reads in the popover.
-        let prepared = captionPrepared(floor: floor, panelPowerMode: panelPowerMode)
+        let prepared = lid(captionPrepared(floor: floor, panelPowerMode: panelPowerMode))
         return autoArmed ? "Turned on by Auto-on. " + prepared : prepared
+    }
+
+    /// The lid captions assume both Power switches are on. Say only what lid close will do.
+    static func honoringSwitches(_ text: String, keyboardOff: Bool, brightnessFloor: Bool) -> String {
+        if keyboardOff && brightnessFloor { return text }
+        var result = text
+        for floorWords in ["brightness floor", "Brightness floor"] {
+            let capital = floorWords.hasPrefix("B")
+            let kept = switch (brightnessFloor, keyboardOff) {
+            case (true, _): floorWords
+            case (false, true): capital ? "Keyboard backlight off" : "keyboard backlight off"
+            case (false, false): capital ? "Nothing changes on the panel or keyboard" : "nothing changes on the panel or keyboard"
+            }
+            for separator in [", ", " + "] {
+                result = result.replacingOccurrences(of: floorWords + separator + "keyboard backlight off", with: kept)
+            }
+        }
+        // Sleep panel: "the panel sleeps + keyboard backlight off".
+        return keyboardOff ? result : result.replacingOccurrences(of: " + keyboard backlight off", with: "")
     }
 
     public static func menuTooltip(
@@ -324,9 +352,18 @@ public enum AgrypnosCopy: Sendable {
         leftover: Bool,
         onBattery: Bool,
         lidClosed: Bool,
-        panelPowerMode: PanelPowerMode = .default
+        panelPowerMode: PanelPowerMode = .default,
+        keyboardOff: Bool = true,
+        brightnessFloor: Bool = true
     ) -> String {
         if !engaged { return menuTooltipOff }
+        return honoringSwitches(menuTooltipText(leftover: leftover, onBattery: onBattery, lidClosed: lidClosed,
+            panelPowerMode: panelPowerMode), keyboardOff: keyboardOff, brightnessFloor: brightnessFloor)
+    }
+
+    private static func menuTooltipText(
+        leftover: Bool, onBattery: Bool, lidClosed: Bool, panelPowerMode: PanelPowerMode
+    ) -> String {
         switch panelPowerMode {
         case .floor:
             if leftover {

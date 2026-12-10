@@ -4,12 +4,12 @@ public enum SudoersGrant: Sendable {
     public static let pmsetClause =
         "ALL=(root) NOPASSWD: /usr/bin/pmset -a disablesleep 0, /usr/bin/pmset -a disablesleep 1"
 
+    /// The same rule `grant.sh` enforces: an ASCII short name, and not the sudoers keyword `ALL`.
     public static func isSafeUsername(_ username: String) -> Bool {
-        let scalars = username.unicodeScalars
-        guard !scalars.isEmpty else { return false }
-        return scalars.allSatisfy { scalar in
-            CharacterSet.alphanumerics.contains(scalar)
-                || scalar == "." || scalar == "_" || scalar == "-"
+        guard !username.isEmpty, username != "ALL" else { return false }
+        return username.unicodeScalars.allSatisfy { scalar in
+            scalar.isASCII && (CharacterSet.alphanumerics.contains(scalar)
+                || scalar == "." || scalar == "_" || scalar == "-")
         }
     }
 

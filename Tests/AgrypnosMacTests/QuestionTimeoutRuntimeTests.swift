@@ -260,4 +260,21 @@ final class QuestionTimeoutRuntimeTests: XCTestCase {
         XCTAssertTrue(runtime.questionDeadlines.isEmpty)
         XCTAssertTrue(runtime.engine.engaged)
     }
+
+    /// Claude Code says nothing when its prompt is answered at the Mac. Input after the question ran
+    /// out on the bot means someone is there, so it must not end Keep awake as unanswered.
+    func testMacInputAfterAnExpiredClaudeQuestionClearsTheUnansweredEnd() {
+        let claude = QuestionKey(provider: .claudeCode, instanceID: "c", sessionID: "s", requestID: "r")
+        let fixture = RuntimeFixture()
+        fixture.beginQuestionWatch()
+        fixture.runtime.questionRelayDidChange(.observed(claude, 600))
+        fixture.questionUptime = 600
+        fixture.runtime.questionRelayDidChange(.expired(claude))
+        XCTAssertTrue(fixture.runtime.questionUnansweredKeys.contains(claude))
+
+        fixture.questionUptime = 640
+        fixture.secondsSinceInput = 10
+        fixture.runtime.returnClaudeQuestionsIfMacInUse()
+        XCTAssertFalse(fixture.runtime.questionUnansweredKeys.contains(claude))
+    }
 }

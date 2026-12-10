@@ -38,8 +38,8 @@ extension WatchRuntime {
         }
         if discordInboundIsReceiving() {
             store.saveDiscordInboundCursor(store.loadDiscordInboundCursor().startingWakeMiss())
-            discordGateway.bumpSlashEpoch()
         }
+        discordGateway.stopForSleep()
     }
 
     func noteMacDidWake() {
@@ -68,6 +68,12 @@ extension WatchRuntime {
         guard telegramInboundIsPolling(), let token = secrets.telegramBotToken else { return }
         guard let request = NotifOutboundRequestFactory.telegramSetMyCommands(botToken: token) else { return }
         Task { await TelegramInboundHTTP.send(request) }
+        guard let getMe = NotifOutboundRequestFactory.telegramGetMe(botToken: token) else { return }
+        Task { [weak self] in
+            let response = await TelegramInboundHTTP.exchangeQuestion(getMe)
+            if let name = TelegramGetUpdatesParser.botUsername(response.body),
+               self?.readNotifSecrets().telegramBotToken == token { self?.telegramBotUsername = name }
+        }
     }
 
     func finishTelegramInboundPoll(
@@ -89,7 +95,7 @@ extension WatchRuntime {
             ? TelegramInboundCursor(offset: cursor.offset, seeded: false, wakeMiss: true)
             : cursor
         let acked = basis.acknowledging(updates)
-        if acked.wakeMiss, inboundPoller.takePostWakePromotion() {
+        if acked.wakeMiss, updates.count < TelegramInboundPoll.batchLimit, inboundPoller.takePostWakePromotion() {
             store.saveTelegramInboundCursor(acked.promotedAfterWake())
         } else {
             store.saveTelegramInboundCursor(acked)
@@ -108,6 +114,8 @@ extension WatchRuntime {
                 enabled: enabled,
                 botToken: secrets.telegramBotToken,
                 savedChatId: secrets.telegramChatId,
+                savedUserId: secrets.telegramQuestionUserId,
+                botUsername: telegramBotUsername,
                 update: update
             )
             switch TelegramInboundDispatch.effect(drain: drain, intent: intent) {

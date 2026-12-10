@@ -18,6 +18,8 @@ enum LocalHookSocket {
                 }
             }
             if result == 0 { connected = true; break }
+            // No socket file: nothing is listening (forwarding is off). Retrying only stalls the agent.
+            if errno == ENOENT { break }
             usleep(50_000)
         }
         guard connected else { close(fd); throw Failure() }
@@ -36,6 +38,13 @@ enum LocalHookSocket {
                 sent += n
             }
         }
+    }
+
+    /// A hook's whole request. Gives up after 5 s without data, so a stalled client can't hold a reader.
+    static func readRequest(_ fd: Int32) -> Data? {
+        var timeout = timeval(tv_sec: 5, tv_usec: 0)
+        setsockopt(fd, SOL_SOCKET, SO_RCVTIMEO, &timeout, socklen_t(MemoryLayout<timeval>.size))
+        return try? readAll(fd)
     }
 
     static func readAll(_ fd: Int32) throws -> Data {

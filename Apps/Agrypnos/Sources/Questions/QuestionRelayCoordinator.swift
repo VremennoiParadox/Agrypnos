@@ -244,6 +244,15 @@ final class QuestionRelayCoordinator {
             default: false
             }
         })
+        // Say so on the bot before the records go, or the old buttons stay up and do nothing.
+        var finalEdits: [NotifOutboundRequest] = []
+        for handle in needsFallback where registry.state(handle: handle) != .expired {
+            registry.returnToLocal(handle: handle)
+            finalEdits += terminalEdits(handle: handle)
+        }
+        if !finalEdits.isEmpty {
+            Task { [transport] in for request in finalEdits { _ = await transport(request) } }
+        }
         registry.invalidateAll()
         records.removeAll()
         recentCallbacks.removeAll()
@@ -349,6 +358,23 @@ final class QuestionRelayCoordinator {
             }
             queueEdit(request, reference: reference, handle: handle)
         }
+    }
+
+    /// One last edit per bot message, sent outside the edit queue (which `invalidateAll` clears).
+    private func terminalEdits(handle: UUID) -> [NotifOutboundRequest] {
+        guard let record = records[handle] else { return [] }
+        var requests: [NotifOutboundRequest] = []
+        if let target = currentSettings?.telegram, let reference = record.telegramRef,
+           let view = registry.view(handle: handle, reference: reference),
+           let request = TelegramQuestionMessage.edit(view: view, botToken: target.token, reference: reference) {
+            requests.append(request)
+        }
+        if let target = currentSettings?.discord, let reference = record.discordRef,
+           let view = registry.view(handle: handle, reference: reference),
+           let request = DiscordQuestionMessage.edit(view: view, botToken: target.token, reference: reference) {
+            requests.append(request)
+        }
+        return requests
     }
 
     private func queueEdit(_ request: NotifOutboundRequest, reference: QuestionMessageRef, handle: UUID) {

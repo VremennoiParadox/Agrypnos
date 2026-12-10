@@ -19,6 +19,7 @@ final class RuntimeFixture {
     var sleepRequests = 0
     var sleepExit: Int32 = 0
     var panelSleepRequests = 0
+    var displayWakes = 0
     var secondsSinceInput: TimeInterval?
     var externalDisplay = false
     var messages: [String] = []
@@ -28,9 +29,10 @@ final class RuntimeFixture {
     var questionNoticeContinuation: CheckedContinuation<Void, Never>?
     var runtime: WatchRuntime!
     let defaults: UserDefaults
+    private let suite = TestDefaults("agrypnos-test-")
 
     init() {
-        defaults = UserDefaults(suiteName: "agrypnos-test-" + UUID().uuidString)!
+        defaults = suite.defaults
         runtime = WatchRuntime(
             store: PreferencesStore(defaults: defaults),
             readLid: { [unowned self] in self.lidUnknown ? nil : self.lidClosed },
@@ -65,7 +67,8 @@ final class RuntimeFixture {
         runtime.userPresence = UserPresence(secondsSinceInput: { [unowned self] in self.secondsSinceInput },
                                             externalDisplayOnline: { [unowned self] in self.externalDisplay })
         runtime.hygieneDevices = HygieneDevices(canSetBrightness: { true }, brightness: { nil },
-            setBrightness: { _ in }, keyboard: { nil }, setKeyboard: { _ in }, wakeDisplay: {})
+            setBrightness: { _ in }, keyboard: { nil }, setKeyboard: { _ in },
+            wakeDisplay: { [unowned self] in self.displayWakes += 1 })
         runtime.engine.preferences.notifEnabled = true
         runtime.engine.preferences.keyboardBacklightOff = false
         runtime.engine.preferences.applyBrightnessFloor = false

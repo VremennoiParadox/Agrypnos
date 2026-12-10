@@ -37,7 +37,8 @@ final class CodexAlertHookSource {
 
     private func serve(_ fd: Int32) async {
         defer { close(fd) }
-        guard let stdin = try? LocalHookSocket.readAll(fd) else { return }
+        // Off the main actor: a stalled client must not freeze the safety checks that run there.
+        guard let stdin = await Task.detached(operation: { LocalHookSocket.readRequest(fd) }).value else { return }
         receive(stdin)
     }
 

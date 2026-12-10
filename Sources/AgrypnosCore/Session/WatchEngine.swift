@@ -35,6 +35,9 @@ public struct WatchEngine: Equatable, Sendable {
     private var timerEndRollback: Date?
     private var userForcedRollback = false
     private var leftoverAdoptedRollback = false
+    /// Busy seen this arm and Auto-on survive a failed clear, so the wait can end the watch again.
+    private var settleRollback: AgentSettleTracker?
+    private var autoArmedRollback = false
     var pendingLastWatchEnd: LastWatchEnd?
     private var lidConfirm: LidCloseConfirm
 
@@ -85,6 +88,8 @@ public struct WatchEngine: Equatable, Sendable {
         let commands = engage(now: now, forcedByUser: userForcedRollback, resetPostedThisUserArm: false)
         leftoverAdopted = leftoverAdoptedRollback
         timerEnd = deadline
+        if let settleRollback { settle = settleRollback }
+        autoArmed = autoArmedRollback
         preferences.lastWatchEnd = restored
         return commands
     }
@@ -122,7 +127,8 @@ public struct WatchEngine: Equatable, Sendable {
         guard engaged else { return [] }
         applyDuration(now: now)
         if option == .untilAgentsSettle {
-            settle.reset()
+            // Keep busy seen this arm; the full wait runs from the switch.
+            settle.interruptObservations()
         }
         return []
     }
@@ -281,12 +287,13 @@ public struct WatchEngine: Equatable, Sendable {
             } else {
                 settle.interruptObservations()
             }
-        } else if observeAgents, mode == .untilAgentsSettle {
+        } else if observeAgents {
+            // Every mode records busy; only Agents mode ends on the wait.
             let activity = settle.observe(
                 busy: agents.anyBusy(included: preferences.includedAgentKinds),
                 now: now
             )
-            if activity == .settled {
+            if mode == .untilAgentsSettle, activity == .settled {
                 return disengage(.agentsSettled, at: now)
             }
         }
@@ -340,6 +347,8 @@ public struct WatchEngine: Equatable, Sendable {
         userForcedThisSession = forcedByUser
         thermalSince = nil
         holdingForIdlePost = false
+        // Re-armed while the watch-end message was still sending: that end still happened.
+        if let pending = pendingLastWatchEnd { preferences.lastWatchEnd = pending }
         pendingLastWatchEnd = nil
         if resetPostedThisUserArm {
             postedThisUserArm = false
@@ -392,6 +401,8 @@ public struct WatchEngine: Equatable, Sendable {
             timerEndRollback = timerEnd
             userForcedRollback = userForcedThisSession
             leftoverAdoptedRollback = leftoverAdopted
+            settleRollback = settle
+            autoArmedRollback = autoArmed
             autoArmGate.watchEnded()
             let end = LastWatchEnd(endedAt: now, reason: reason)
             if postWatchEnd {

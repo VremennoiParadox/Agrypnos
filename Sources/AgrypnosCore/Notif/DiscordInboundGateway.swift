@@ -137,7 +137,8 @@ public enum DiscordGatewayParser: Sendable {
         return DiscordInboundUpdate(
             channelId: channelId,
             text: data["content"] as? String,
-            source: .message
+            source: .message,
+            senderId: snowflake(dict(data["author"])?["id"])
         )
     }
 
@@ -151,7 +152,8 @@ public enum DiscordGatewayParser: Sendable {
             text: name,
             interactionId: snowflake(data["id"]),
             interactionToken: NotifSecretsPayload.present(data["token"] as? String),
-            source: .slash
+            source: .slash,
+            senderId: snowflake(dict(dict(data["member"])?["user"])?["id"]) ?? snowflake(dict(data["user"])?["id"])
         )
     }
 

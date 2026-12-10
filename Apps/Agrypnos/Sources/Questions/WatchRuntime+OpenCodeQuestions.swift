@@ -20,7 +20,9 @@ extension WatchRuntime {
                 let versions = openCodePluginSource?.connectedVersions.joined(separator: ", ") ?? ""
                 return "OpenCode \(versions): connected (\(count) terminal\(count == 1 ? "" : "s"))."
             }
-            return "OpenCode: installed, waiting. Restart OpenCode once to load forwarding."
+            // An older OpenCode is refused at the handshake, so name the version it needs.
+            let minimum = OpenCodeHostVersion.minimum.map(String.init).joined(separator: ".")
+            return "OpenCode: installed, waiting. Restart OpenCode once to load forwarding. Needs OpenCode \(minimum) or newer."
         }
         return "OpenCode: forwarding is not installed."
     }

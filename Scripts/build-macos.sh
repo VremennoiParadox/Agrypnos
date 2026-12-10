@@ -9,6 +9,12 @@ if [[ "$(uname -s)" != "Darwin" ]]; then
   exit 1
 fi
 
+# The app installs the bundled copy of the privileged grant script; it must match the reviewed one.
+cmp -s "$ROOT/Scripts/grant.sh" "$ROOT/Apps/Agrypnos/Resources/grant.sh" || {
+  echo "Scripts/grant.sh and Apps/Agrypnos/Resources/grant.sh differ." >&2
+  exit 1
+}
+
 DEST="${ROOT}/dist"
 mkdir -p "$DEST"
 
@@ -20,8 +26,9 @@ xcodebuild \
   CODE_SIGN_IDENTITY="-" \
   build
 
-APP=$(find "$ROOT/.derivedData" -name "Agrypnos.app" -type d | head -n 1)
-if [ -z "$APP" ]; then
+# The Release product this build made. `find` could return a Debug or archive copy left in .derivedData.
+APP="$ROOT/.derivedData/Build/Products/Release/Agrypnos.app"
+if [ ! -d "$APP" ]; then
   echo "xcodebuild finished but Agrypnos.app was not found." >&2
   exit 1
 fi

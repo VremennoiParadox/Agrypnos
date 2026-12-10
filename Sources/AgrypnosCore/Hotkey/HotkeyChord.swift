@@ -27,6 +27,13 @@ public struct HotkeyChord: Equatable, Sendable, Codable {
         option || command || control
     }
 
+    /// What the recorder accepts for a new shortcut: two of Option, Command, Control. One modifier
+    /// collides with app shortcuts (⌘C, ⌘Q) or, with Option, types a character on many layouts.
+    /// A shortcut saved before this rule still loads through `isBindable`.
+    public var isConflictSafe: Bool {
+        [option, command, control].filter { $0 }.count >= 2
+    }
+
     public var carbonModifiers: UInt32 {
         var value: UInt32 = 0
         if command { value |= 1 << 8 }
@@ -46,8 +53,12 @@ public struct HotkeyChord: Equatable, Sendable, Codable {
         return glyphs
     }
 
+    /// The App sets this from the current keyboard layout, so a key is labeled by what it types,
+    /// not by its US position: on AZERTY key code 0 types Q. Nil falls back to the US table.
+    nonisolated(unsafe) public static var layoutLabel: (UInt32) -> String? = { _ in nil }
+
     static func keyLabel(_ keyCode: UInt32) -> String {
-        Self.labels[keyCode] ?? "Key\(keyCode)"
+        layoutLabel(keyCode) ?? Self.labels[keyCode] ?? "Key\(keyCode)"
     }
 
     private static let labels: [UInt32: String] = [

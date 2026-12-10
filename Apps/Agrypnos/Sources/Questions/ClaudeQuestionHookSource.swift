@@ -12,10 +12,17 @@ final class ClaudeQuestionHookSource {
     private let socketURL: URL
     private let uptime: () -> TimeInterval
     private let receive: Receive
+    /// The hook process went away while its question waited on the bot (Claude Code killed it).
+    private let lost: @MainActor (QuestionKey) -> Void
+    /// An AskUserQuestion the bot can't show (too long, too many options). It stays on the Mac.
+    private let unforwardable: @MainActor () -> Void
     private var listener: DispatchSourceRead?
     private var bound = false
-    init(socketURL: URL, uptime: @escaping () -> TimeInterval, receive: @escaping Receive) {
-        self.socketURL = socketURL; self.uptime = uptime; self.receive = receive
+    init(socketURL: URL, uptime: @escaping () -> TimeInterval, receive: @escaping Receive,
+         lost: @escaping @MainActor (QuestionKey) -> Void = { _ in },
+         unforwardable: @escaping @MainActor () -> Void = {}) {
+        self.socketURL = socketURL; self.uptime = uptime; self.receive = receive; self.lost = lost
+        self.unforwardable = unforwardable
     }
     func start() throws {
         let fd: Int32
@@ -41,16 +48,10 @@ final class ClaudeQuestionHookSource {
     }
     private func serve(_ fd: Int32) async {
         defer { close(fd) }
-        var stdin = Data()
-        var buffer = [UInt8](repeating: 0, count: 8192)
-        while true {
-            let n = Darwin.read(fd, &buffer, buffer.count)
-            if n == 0 { break }
-            guard n > 0 else { return }
-            stdin.append(buffer, count: n)
-            guard stdin.count <= 256 * 1024 else { return }
-        }
+        // Off the main actor: a stalled client must not freeze the safety checks that run there.
+        guard let stdin = await Task.detached(operation: { LocalHookSocket.readRequest(fd) }).value else { return }
         guard let batch = try? ClaudeAskUserQuestionPayload.decode(stdin, receivedUptime: uptime()) else {
+            if ClaudeAskUserQuestionPayload.isAskUserQuestion(stdin) { unforwardable() }
             _ = Darwin.write(fd, (ClaudeAskUserQuestionPayload.nativeFallback as NSData).bytes,
                 ClaudeAskUserQuestionPayload.nativeFallback.count)
             return
@@ -73,8 +74,32 @@ final class ClaudeQuestionHookSource {
             })
             if !submitted {
                 finish(ClaudeAskUserQuestionPayload.nativeFallback)
+                return
+            }
+            // Claude Code can end the hook with nobody at the Mac. Take its question off the bot.
+            Task { @MainActor [lost] in
+                while !resumed {
+                    try? await Task.sleep(nanoseconds: 2_000_000_000)
+                    if !resumed, Self.peerClosed(fd) {
+                        lost(batch.key)
+                        finish(ClaudeAskUserQuestionPayload.nativeFallback)
+                    }
+                }
             }
         }
+    }
+
+    /// True once the hook has fully closed. The hook half-closes after its request, so `poll`
+    /// reports a hang-up even while it waits; the kqueue write filter's EOF does not.
+    nonisolated static func peerClosed(_ fd: Int32) -> Bool {
+        let queue = kqueue()
+        guard queue >= 0 else { return false }
+        defer { close(queue) }
+        var change = kevent(ident: UInt(fd), filter: Int16(EVFILT_WRITE), flags: UInt16(EV_ADD | EV_ENABLE),
+                            fflags: 0, data: 0, udata: nil)
+        var event = kevent()
+        var now = timespec()
+        return kevent(queue, &change, 1, &event, 1, &now) > 0 && event.flags & UInt16(EV_EOF) != 0
     }
     func stop() {
         listener?.cancel(); listener = nil

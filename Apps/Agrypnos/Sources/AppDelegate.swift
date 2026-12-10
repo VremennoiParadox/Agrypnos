@@ -28,8 +28,15 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WatchRuntimeDelegate, 
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.statusItem.showPopover() }
         }
+        // Logout, restart, and shutdown quit apps too. Quit must not ask that Mac to sleep.
+        NSWorkspace.shared.notificationCenter.addObserver(
+            forName: NSWorkspace.willPowerOffNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.runtime.systemPoweringOff = true }
+        }
         AppEditMenu.install()
         PopoverCopyLayout.measureLines = PopoverTextMeasure.lines
+        HotkeyChord.layoutLabel = KeyboardLayoutLabel.label
         hotkey.onTrigger = { [weak self] in
             self?.runtime.toggle()
         }
@@ -63,6 +70,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, WatchRuntimeDelegate, 
     }
 
     func applicationWillTerminate(_ notification: Notification) {
+        UserNotify.waitsForDelivery = true
         runtime.prepareForTermination()
         hotkey.unregister()
     }

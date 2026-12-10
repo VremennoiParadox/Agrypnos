@@ -24,6 +24,12 @@ final class DiscordInboundGatewayClient {
     private var urlSession: URLSession?
     private var socket: URLSessionWebSocketTask?
     private var reconnectSoon = false
+    /// Asleep: no connection until wake, like the Telegram poller. A reconnect during a dark
+    /// wake would otherwise mark the session live and run commands sent while the Mac was asleep.
+    private var heldForSleep = false
+    /// A non-resumable invalid session: Discord asks for 1–5 s before the next identify.
+    private var identifyDelayPending = false
+    var isReceiving: Bool { task != nil }
 
     func sync() {
         if shouldReceive() {
@@ -34,6 +40,7 @@ final class DiscordInboundGatewayClient {
     }
 
     func restartForWakeMiss() {
+        heldForSleep = false
         invalidate()
         guard shouldReceive() else { return }
         runtime?.beginDiscordInboundWakeMissSession()
@@ -44,17 +51,35 @@ final class DiscordInboundGatewayClient {
         invalidate()
     }
 
-    func invalidate() {
+    /// Close with a code that keeps the Discord session resumable, so wake can replay what was missed.
+    func stopForSleep() {
+        heldForSleep = true
+        invalidate(closeCode: URLSessionWebSocketTask.CloseCode(rawValue: 4000) ?? .goingAway)
+    }
+
+    func invalidate(closeCode: URLSessionWebSocketTask.CloseCode = .goingAway) {
         generation &+= 1
         slashEpoch &+= 1
         heartbeatTask?.cancel()
         heartbeatTask = nil
         task?.cancel()
         task = nil
-        socket?.cancel(with: .goingAway, reason: nil)
+        socket?.cancel(with: closeCode, reason: nil)
         socket = nil
         urlSession?.invalidateAndCancel()
         urlSession = nil
+    }
+
+    private func takeIdentifyDelay() -> Bool {
+        defer { identifyDelayPending = false }
+        return identifyDelayPending
+    }
+
+    private func pauseForFatalClose(_ message: String, generation captured: UInt64) {
+        guard accepts(generation: captured) else { return }
+        runtime?.notify(message)
+        task?.cancel()
+        task = nil
     }
 
     func accepts(generation captured: UInt64) -> Bool {
@@ -62,11 +87,6 @@ final class DiscordInboundGatewayClient {
     }
 
     var currentSlashEpoch: UInt64 { slashEpoch }
-
-    /// Sleep: in-flight deferred slash must not apply. Do not drop the Gateway loop.
-    func bumpSlashEpoch() {
-        slashEpoch &+= 1
-    }
 
     private func shouldReceive() -> Bool {
         guard let runtime else { return false }
@@ -84,7 +104,7 @@ final class DiscordInboundGatewayClient {
     }
 
     private func startLoop(session: SessionStart) {
-        guard task == nil else { return }
+        guard !heldForSleep, task == nil else { return }
         switch session {
         case .leftover:
             runtime?.beginDiscordInboundSession()
@@ -102,7 +122,12 @@ final class DiscordInboundGatewayClient {
                 }
                 let reconnectNow = await self?.runConnection(generation: capturedGeneration) ?? false
                 if Task.isCancelled { return }
-                if reconnectNow { continue }
+                if reconnectNow {
+                    if await MainActor.run(body: { self?.takeIdentifyDelay() ?? false }) {
+                        try? await Task.sleep(nanoseconds: UInt64.random(in: 1_000_000_000...5_000_000_000))
+                    }
+                    continue
+                }
                 try? await Task.sleep(nanoseconds: retry)
             }
         }
@@ -193,8 +218,14 @@ final class DiscordInboundGatewayClient {
         }
         heartbeatTask?.cancel()
         heartbeatTask = nil
+        let fatal = DiscordGatewayClose.fatalMessage(code: ws.closeCode.rawValue)
         ws.cancel(with: .goingAway, reason: nil)
         session.invalidateAndCancel()
+        if let fatal {
+            // Retrying fails the same way (bad token, missing intent). Say why once and wait for new settings.
+            await MainActor.run { self.pauseForFatalClose(fatal, generation: captured) }
+            return false
+        }
         await MainActor.run {
             if self.socket === ws {
                 self.socket = nil
@@ -228,7 +259,8 @@ final class DiscordInboundGatewayClient {
                 runtime.applyDiscordQuestionInteraction(click, generation: slashEpoch, socketToken: token)
             case .registerCommands(let applicationId):
                 runtime.registerDiscordBotCommands(applicationId: applicationId)
-            case .reconnect:
+            case .reconnect(let resume):
+                identifyDelayPending = !resume
                 return .reconnect
             }
         }

@@ -47,6 +47,22 @@ final class WatchIdlePostHoldTests: XCTestCase {
         XCTAssertFalse(engine.telegramWatchStatus(now: t0.addingTimeInterval(321)).engaged)
     }
 
+    func testReArmDuringTheWatchEndMessageKeepsThatEnd() {
+        var prefs = UserPreferences.default
+        prefs.duration = .untilAgentsSettle
+        prefs.notifEnabled = true
+        var engine = WatchEngine(preferences: prefs)
+        _ = engine.userSetEngaged(true, now: t0)
+        _ = engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy)
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(320))
+        _ = engine.tick(now: t0.addingTimeInterval(320), safety: .acPower, agents: .idle)
+        XCTAssertTrue(engine.holdingForIdlePost)
+
+        _ = engine.userSetEngaged(true, now: t0.addingTimeInterval(321))
+        XCTAssertEqual(engine.preferences.lastWatchEnd?.reason, .agentsSettled)
+        XCTAssertEqual(engine.preferences.lastWatchEnd?.endedAt, t0.addingTimeInterval(320))
+    }
+
     func testRollbackClearsIdlePostHoldWithoutRecordingThePendingEnd() {
         var prefs = UserPreferences.default
         prefs.duration = .untilAgentsSettle

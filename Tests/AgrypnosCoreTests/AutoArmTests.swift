@@ -232,9 +232,9 @@ final class AutoArmTests: XCTestCase {
     // MARK: Probe, copy, layout
 
     func testProbesBusySignalsWhileOffOnlyWhenWatching() {
-        XCTAssertEqual(WatchTickProbe.needed(engaged: false, mode: .idle, autoArmWatching: true), .safetyAndAgents)
-        XCTAssertEqual(WatchTickProbe.needed(engaged: false, mode: .idle, autoArmWatching: false), .none)
-        XCTAssertEqual(WatchTickProbe.needed(engaged: true, mode: .indefinite, autoArmWatching: true), .safety)
+        XCTAssertEqual(WatchTickProbe.needed(engaged: false, autoArmWatching: true), .safetyAndAgents)
+        XCTAssertEqual(WatchTickProbe.needed(engaged: false, autoArmWatching: false), .none)
+        XCTAssertEqual(WatchTickProbe.needed(engaged: true, autoArmWatching: true), .safetyAndAgents)
     }
 
     func testWatchCaptionSaysAutoOnAndFits() {

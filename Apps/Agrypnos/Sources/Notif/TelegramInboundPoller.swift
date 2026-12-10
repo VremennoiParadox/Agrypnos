@@ -43,11 +43,11 @@ enum TelegramInboundHTTP {
         }
     }
 
-    static func exchangeQuestion(_ request: NotifOutboundRequest) async -> QuestionHTTPResponse {
+    static func exchangeQuestion(_ request: NotifOutboundRequest, timeout: TimeInterval = 10) async -> QuestionHTTPResponse {
         var urlRequest = URLRequest(url: request.url)
         urlRequest.httpMethod = request.httpMethod
         urlRequest.httpBody = request.body
-        urlRequest.timeoutInterval = 10
+        urlRequest.timeoutInterval = timeout
         for (header, value) in request.headers { urlRequest.setValue(value, forHTTPHeaderField: header) }
         do {
             let (data, response) = try await session.data(for: urlRequest)
@@ -72,6 +72,8 @@ final class TelegramInboundPoller {
     private var generation: UInt64 = 0
     private var heldForSleep = false
     private var promoteNextAck = false
+    /// The failure already shown for this streak, so a lasting one is said once.
+    private var shownFailure: TelegramPollFailure?
 
     func sync() {
         if shouldPoll() {
@@ -105,6 +107,26 @@ final class TelegramInboundPoller {
         task?.cancel()
         task = nil
         promoteNextAck = false
+    }
+
+    /// How long to wait before the next poll, or nil to stop until settings change.
+    private func note(_ failure: TelegramPollFailure, generation captured: UInt64) -> UInt64? {
+        guard accepts(generation: captured) else { return nil }
+        defer { shownFailure = failure }
+        switch failure {
+        case .paused(let text):
+            if shownFailure != failure { runtime?.notify(text) }
+            task?.cancel()
+            task = nil
+            return nil
+        case .conflict(let text):
+            if shownFailure != failure { runtime?.notify(text) }
+            return Self.retryNanos
+        case .rateLimited(let seconds):
+            return UInt64(seconds) * 1_000_000_000
+        case .transient:
+            return Self.retryNanos
+        }
     }
 
     func accepts(generation captured: UInt64) -> Bool {
@@ -146,7 +168,6 @@ final class TelegramInboundPoller {
             break
         }
         runtime?.registerTelegramBotCommands()
-        let retry = Self.retryNanos
         let capturedGeneration = generation
         task = Task.detached { [weak self] in
             while !Task.isCancelled {
@@ -168,13 +189,18 @@ final class TelegramInboundPoller {
                     try? await Task.sleep(nanoseconds: 1_000_000_000)
                     continue
                 }
-                let data = await TelegramInboundHTTP.fetch(request)
+                let response = await TelegramInboundHTTP.exchangeQuestion(request, timeout: TelegramInboundHTTP.requestTimeout)
                 if Task.isCancelled { return }
-                guard let data, TelegramGetUpdatesParser.accepted(data) else {
-                    try? await Task.sleep(nanoseconds: retry)
+                guard let status = response.statusCode, (200...299).contains(status),
+                      TelegramGetUpdatesParser.accepted(response.body) else {
+                    let failure = TelegramPollFailure.classify(status: response.statusCode, body: response.body)
+                    guard let wait = await MainActor.run(body: { self?.note(failure, generation: capturedGeneration) })
+                    else { return }
+                    try? await Task.sleep(nanoseconds: wait)
                     continue
                 }
-                let updates = TelegramGetUpdatesParser.parse(data)
+                await MainActor.run { self?.shownFailure = nil }
+                let updates = TelegramGetUpdatesParser.parse(response.body)
                 await MainActor.run {
                     self?.runtime?.finishTelegramInboundPoll(
                         generation: capturedGeneration,

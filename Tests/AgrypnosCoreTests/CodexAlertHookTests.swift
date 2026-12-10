@@ -44,4 +44,14 @@ final class CodexAlertHookTests: XCTestCase {
         XCTAssertTrue(after.contains("Stop"))
         XCTAssertFalse(after.contains("--codex-alert-hook"))
     }
+
+    /// Discord rejects a message over 2,000 characters, so a long question still has to fit.
+    func testLongQuestionFitsInOneBotMessage() throws {
+        let long = String(repeating: "word ", count: 1_000)
+        let data = Data(#"{"hook_event_name":"PreToolUse","tool_name":"request_user_input","tool_input":{"questions":[{"question":"\#(long)"}]}}"#.utf8)
+        let text = try XCTUnwrap(CodexAlertHook.notice(data))
+        XCTAssertLessThanOrEqual(text.count, CodexAlertHook.maxNoticeCharacters)
+        XCTAssertTrue(text.hasPrefix("Codex is waiting on you."))
+        XCTAssertTrue(text.hasSuffix("…"))
+    }
 }

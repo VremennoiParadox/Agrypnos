@@ -23,6 +23,15 @@ final class PreferencesStore {
         }
     }
 
+    static let wakeHoldOwnedKey = "agrypnos.wakeHold.owned"
+
+    /// Agrypnos set the current `disablesleep` hold. A hold without this mark belongs to someone else
+    /// (the user's own pmset, another tool, another account's Agrypnos) and is left alone.
+    var wakeHoldOwned: Bool {
+        get { defaults.bool(forKey: Self.wakeHoldOwnedKey) }
+        set { defaults.set(newValue, forKey: Self.wakeHoldOwnedKey) }
+    }
+
     static let telegramInboundOffsetKey = "agrypnos.telegramInbound.offset"
     static let telegramInboundSeededKey = "agrypnos.telegramInbound.seeded"
     static let telegramInboundWakeMissKey = "agrypnos.telegramInbound.wakeMiss"

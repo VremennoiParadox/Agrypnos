@@ -17,7 +17,7 @@ public enum HotkeyBindPolicy: Sendable {
         previous: HotkeyChord,
         registered: Bool
     ) -> HotkeyBindResolution {
-        guard attempted.isBindable, registered else {
+        guard attempted.isConflictSafe, registered else {
             return HotkeyBindResolution(chord: previous, registered: false, shouldPersist: false)
         }
         return HotkeyBindResolution(chord: attempted, registered: true, shouldPersist: true)
@@ -65,7 +65,8 @@ public struct HotkeyRemapPlan: Equatable, Sendable {
             persist: false,
             chordToRegister: resolved.chord,
             failedAttempt: attempted,
-            hint: AgrypnosCopy.hotkeyHint(attempted, registered: false)
+            hint: attempted.isConflictSafe ? AgrypnosCopy.hotkeyRemapFailed(attempted, kept: resolved.chord)
+                : AgrypnosCopy.hotkeyNeedsTwoModifiers
         )
     }
 }

@@ -9,7 +9,9 @@ extension WatchRuntime {
     @discardableResult
     func armKernel(allowInstall: Bool = true, grantMissingNote: String = AgrypnosCopy.grantMissing) -> Bool {
         var result = setKernel(true)
-        if result == .grantMissing, allowInstall {
+        if result == .grantMissing, allowInstall, !installingGrant {
+            installingGrant = true
+            defer { installingGrant = false }
             if installGrant() {
                 result = setKernel(true)
             }
@@ -30,6 +32,7 @@ extension WatchRuntime {
             return false
         }
         WatchDiagnostics.event("kernel arm readback held=true")
+        store.wakeHoldOwned = true
         return true
     }
 
@@ -45,6 +48,7 @@ extension WatchRuntime {
         _ = setKernel(false)
         let state = readKernel()
         WatchDiagnostics.event("kernel disarm readback=\(state)")
+        if state == .clear { failedClearReason = nil; store.wakeHoldOwned = false }
         return state == .clear
     }
 
@@ -77,20 +81,23 @@ extension WatchRuntime {
             }
         }
         if engine.engaged {
-            let confirmed = cleared && engine.userOffLidCloseConfirmed(rawClosed: readLid() == true)
-            let result = apply(engine.userSetEngaged(false, now: Date(), lidClosed: confirmed))
+            let confirmed = !systemPoweringOff && cleared
+                && engine.userOffLidCloseConfirmed(rawClosed: readLid() == true)
+            let commands = engine.userSetEngaged(false, now: Date(), lidClosed: confirmed)
+            // Nothing runs at wake after a quit: put the panel and keyboard back before sleeping.
+            if commands.contains(.requestSleep) { restoreHygiene() }
+            let result = apply(commands)
             store.save(engine.preferences)
             if result.sleepnow != nil {
                 userOffSleepDecided = false
-                finishDisengageHygiene(sleepResult: result)
                 return
             }
         }
-        if userOffWillSleep, cleared,
+        if userOffWillSleep, cleared, !systemPoweringOff,
            engine.userOffLidCloseConfirmed(rawClosed: readLid() == true) {
             userOffSleepDecided = false
-            let result = apply([.requestSleep])
-            finishDisengageHygiene(sleepResult: result)
+            restoreHygiene()
+            _ = apply([.requestSleep])
             return
         }
         userOffSleepDecided = false
@@ -104,6 +111,10 @@ extension WatchRuntime {
     func reconcileKernel(preferClearLeftover: Bool) {
         let kernel = readKernel()
         guard !engine.engaged else { return }
+        // A reboot or the crash helper already cleared it.
+        if kernel == .clear { store.wakeHoldOwned = false; return }
+        // Human decision 2026-12-10: a hold Agrypnos didn't set is not a leftover to clear or adopt.
+        guard store.wakeHoldOwned else { return }
         if kernel == .unknown {
             if preferClearLeftover {
                 _ = setKernel(false)
@@ -114,7 +125,9 @@ extension WatchRuntime {
         if preferClearLeftover {
             _ = setKernel(false)
         }
-        if readKernel() == .held {
+        let after = readKernel()
+        if after == .clear { store.wakeHoldOwned = false }
+        if after == .held {
             let rawClosed = readLid() == true
             if LidCloseConfirm.shouldCaptureBeforeClosedHygiene(rawClosed: rawClosed) {
                 recaptureOpenLidHygiene()

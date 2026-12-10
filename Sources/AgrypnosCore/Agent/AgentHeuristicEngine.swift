@@ -132,12 +132,13 @@ public struct AgentHeuristicEngine: Equatable, Sendable {
         sessionWrites: [SessionFileSignal],
         now: Date
     ) -> AgentReport {
-        let matched = processes.filter { AgentKindClassifier.classify(processName: $0.name) == kind }
+        let matched = processes.filter { AgentKindClassifier.classify(processName: $0.name, executable: $0.executable) == kind }
         let processRunning = !matched.isEmpty
         let threshold = config.claudeCodexCPUBusyThreshold
         let hot = Set(matched.filter { process in
-            (AgentKindClassifier.cpuCountsTowardBusy(processName: process.name) && process.cpuPercent >= threshold)
-                || (AgentKindClassifier.commandsCountTowardBusy(processName: process.name)
+            (AgentKindClassifier.cpuCountsTowardBusy(processName: process.name, executable: process.executable)
+                && process.cpuPercent >= threshold)
+                || (AgentKindClassifier.commandsCountTowardBusy(processName: process.name, executable: process.executable)
                     && Self.commandCPU(under: [process], in: processes) >= threshold)
         }.map(\.pid))
         let cpuBusy = !hot.isEmpty

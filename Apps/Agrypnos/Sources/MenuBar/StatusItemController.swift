@@ -65,7 +65,9 @@ final class StatusItemController: NSObject {
                 leftover: runtime.adoptedLeftover,
                 onBattery: battery?.onBatteryDischarging ?? false,
                 lidClosed: runtime.engine.lidClosed,
-                panelPowerMode: runtime.preferences.panelPowerMode
+                panelPowerMode: runtime.preferences.panelPowerMode,
+                keyboardOff: runtime.preferences.keyboardBacklightOff,
+                brightnessFloor: runtime.preferences.applyBrightnessFloor
             )
             if runtime.preferences.duration == .untilAgentsSettle,
                runtime.engine.settle.sawBusy,

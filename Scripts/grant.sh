@@ -14,7 +14,8 @@ if [ -z "$USER_NAME" ] || [ "$USER_NAME" = "root" ]; then
 fi
 
 # Refuse anything that is not a macOS short name so the line cannot grow extra sudoers verbs.
-if ! printf '%s' "$USER_NAME" | grep -Eq '^[A-Za-z0-9._-]+$'; then
+# "ALL" is a sudoers keyword: it would grant every user.
+if ! printf '%s' "$USER_NAME" | grep -Eq '^[A-Za-z0-9._-]+$' || [ "$USER_NAME" = "ALL" ]; then
   echo "error: refusing unsafe username for sudoers: $USER_NAME" >&2
   exit 1
 fi
@@ -34,15 +35,16 @@ if [ "${1:-}" != "--yes" ] && [ "${1:-}" != "-y" ]; then
   case "$reply" in [yY]*) ;; *) echo "Aborted."; exit 1 ;; esac
 fi
 
-TMP="$(mktemp)"
-printf '%s\n' "$GRANT" > "$TMP"
+# Root owns the temp file, so nothing running as this user can swap it between the check and the install.
+TMP="$($SUDO mktemp)"
+printf '%s\n' "$GRANT" | $SUDO tee "$TMP" >/dev/null
 if ! $SUDO visudo -cf "$TMP" >/dev/null; then
   echo "error: generated sudoers failed validation; not installing." >&2
-  rm -f "$TMP"
+  $SUDO rm -f "$TMP"
   exit 1
 fi
 $SUDO install -m 0440 -o root -g wheel "$TMP" "$DST"
-rm -f "$TMP"
+$SUDO rm -f "$TMP"
 
 INSTALLED="$($SUDO cat "$DST")"
 if [ "$INSTALLED" != "$GRANT" ]; then

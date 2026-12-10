@@ -143,4 +143,35 @@ final class TelegramInboundWakeMissRuntimeTests: XCTestCase {
         )
         XCTAssertTrue(fixture.runtime.engine.engaged)
     }
+
+    /// Telegram returns at most 100 updates per call. A full drain batch may have more behind it,
+    /// so the next poll must still drain. Otherwise update 141 would run live on wake.
+    func testFullWakeMissBatchKeepsDrainingUntilAShortBatch() {
+        let fixture = fixture()
+        fixture.runtime.store.saveTelegramInboundCursor(
+            TelegramInboundCursor(offset: 40, seeded: false, wakeMiss: true)
+        )
+        fixture.runtime.inboundPoller.armPostWakePromotion()
+        let full = (40..<140).map { TelegramInboundUpdate(updateId: Int64($0), chatId: "1", text: "spam") }
+        let drained = fixture.runtime.store.loadTelegramInboundCursor()
+        fixture.runtime.finishTelegramInboundPoll(generation: 0, fetchedToken: "123:token", cursor: drained, updates: full)
+        let still = fixture.runtime.store.loadTelegramInboundCursor()
+        XCTAssertEqual(still.drain, .wakeMiss)
+        XCTAssertEqual(still.offset, 140)
+
+        fixture.runtime.finishTelegramInboundPoll(
+            generation: 0, fetchedToken: "123:token", cursor: still,
+            updates: [TelegramInboundUpdate(updateId: 140, chatId: "99", text: "/arm")]
+        )
+        XCTAssertFalse(fixture.runtime.engine.engaged, "a command sent while asleep never runs")
+        XCTAssertEqual(fixture.runtime.store.loadTelegramInboundCursor().drain, .live)
+    }
+
+    func testFullLeftoverBatchKeepsDraining() {
+        let full = (0..<TelegramInboundPoll.batchLimit).map { TelegramInboundUpdate(updateId: Int64($0), chatId: "1", text: "x") }
+        let acked = TelegramInboundCursor(offset: 0, seeded: false).acknowledging(full)
+        XCTAssertEqual(acked.drain, .leftover)
+        XCTAssertEqual(acked.offset, Int64(TelegramInboundPoll.batchLimit))
+        XCTAssertEqual(acked.acknowledging([]).drain, .live)
+    }
 }

@@ -1,6 +1,27 @@
 import Foundation
 
 public enum SessionFileLayout: Sendable {
+    /// The variables that move an agent's session folders. A menu-bar app doesn't get the shell's
+    /// exports, so the agents' own environments are read for these too.
+    public static let environmentKeys = ["CLAUDE_CONFIG_DIR", "CODEX_HOME", "XDG_DATA_HOME", "XDG_CONFIG_HOME"]
+
+    /// Every folder any of these environments points at, first ones first, without repeats.
+    public static func roots(
+        home: URL,
+        environments: [[String: String]],
+        included: Set<AgentKind> = Set(AgentKind.allCases)
+    ) -> [AgentKind: [URL]] {
+        var merged: [AgentKind: [URL]] = [:]
+        for env in environments.isEmpty ? [[:]] : environments {
+            for (kind, urls) in roots(home: home, env: env, included: included) {
+                for url in urls where !(merged[kind] ?? []).contains(where: { $0.path == url.path }) {
+                    merged[kind, default: []].append(url)
+                }
+            }
+        }
+        return merged
+    }
+
     public static func roots(
         home: URL,
         env: [String: String] = [:],

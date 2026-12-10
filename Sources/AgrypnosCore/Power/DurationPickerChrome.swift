@@ -70,10 +70,13 @@ public struct DurationPickerChrome: Equatable, Sendable {
         return editorText ?? fieldText
     }
 
+    /// Custom How long tops out at a week; longer is what ∞ is for.
+    public static let maxCustomMinutes = 7 * 24 * 60
+
     public static func parseMinutes(_ text: String) -> Int? {
         let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !trimmed.isEmpty, let value = Int(trimmed) else { return nil }
-        return DurationOption.customMinutes(value).minutes
+        guard !trimmed.isEmpty, let value = Int(trimmed), (1...maxCustomMinutes).contains(value) else { return nil }
+        return value
     }
 
     public static func duration(selectingSegment index: Int) -> DurationOption? {

@@ -6,8 +6,7 @@ import AgrypnosCore
 
 extension WatchRuntime {
     func poll() {
-        let probe = WatchTickProbe.needed(engaged: engine.engaged, mode: engine.mode,
-            questionTimeoutPending: !questionUnansweredKeys.isEmpty, autoArmWatching: engine.autoArmWatching)
+        let probe = WatchTickProbe.needed(engaged: engine.engaged, autoArmWatching: engine.autoArmWatching)
         if lidCadence() != .none {
             pollLid()
         } else {
@@ -238,7 +237,7 @@ extension WatchRuntime {
                 // Peek lid for the Discord sentence. SleepDisabled stays held until after the send.
                 removeSleepIfLidOpen(&applyCommands, reason: reason)
                 released = true
-                if reason != .user { notify(AgrypnosCopy.notification(for: reason)) }
+                if reason != .user, reason != failedClearReason { notify(AgrypnosCopy.notification(for: reason)) }
             }
         }
         let willSleep = applyCommands.contains(.requestSleep)
@@ -294,7 +293,8 @@ extension WatchRuntime {
                 Task { await attemptQuestionNotice("Agrypnos couldn't turn Keep awake off after an unanswered question.") }
             }
         }
-        notify("Couldn't verify the wake hold was cleared.")
+        if reason == nil || reason != failedClearReason { notify("Couldn't verify the wake hold was cleared.") }
+        failedClearReason = reason
         store.save(engine.preferences)
     }
 

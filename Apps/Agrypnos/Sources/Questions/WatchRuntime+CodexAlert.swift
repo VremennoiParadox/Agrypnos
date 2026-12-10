@@ -31,40 +31,18 @@ extension WatchRuntime {
         return false
     }
 
-    private func writeCodexHooks(_ data: Data, to url: URL) throws {
-        // A symlinked file (dotfile managers) is written through, not replaced.
-        let url = url.resolvingSymlinksInPath()
-        let directory = url.deletingLastPathComponent()
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let temp = directory.appendingPathComponent(".\(url.lastPathComponent).tmp")
-        if FileManager.default.fileExists(atPath: temp.path) {
-            try FileManager.default.removeItem(at: temp)
-        }
-        try data.write(to: temp, options: .atomic)
-        do {
-            if FileManager.default.fileExists(atPath: url.path) {
-                _ = try FileManager.default.replaceItemAt(url, withItemAt: temp)
-            } else {
-                try FileManager.default.moveItem(at: temp, to: url)
-            }
-        } catch {
-            try? FileManager.default.removeItem(at: temp)
-            throw error
-        }
-    }
-
     func enableCodexAlerts() -> Bool {
         guard codexHasDestination() else {
             return codexSetupFailed("Save a Telegram chat or Discord bot token and channel id first.")
         }
         do {
-            let executable = Bundle.main.executableURL?.path ?? CommandLine.arguments[0]
-            let quoted = executable.contains(" ") ? "\"\(executable)\"" : executable
-            let command = quoted + " " + CodexAlertHook.flag
+            guard let command = HookInstall.command(flag: CodexAlertHook.flag) else {
+                return codexSetupFailed("Codex: " + HookInstall.moveFirst)
+            }
             let url = codexHooksURLOverride ?? codexHooksURL
             let existing = (try? Data(contentsOf: url)) ?? Data()
             let merged = try CodexAlertHook.enable(hooksJSON: existing, command: command)
-            try writeCodexHooks(merged, to: url)
+            try HookInstall.write(merged, to: url)
             engine.preferences.codexAlertEnabled = true
             codexSetupFailure = nil
             store.save(engine.preferences)
@@ -76,13 +54,29 @@ extension WatchRuntime {
         }
     }
 
+    /// A moved or updated app leaves the saved hook path stale. Rewrite it only when it differs.
+    func refreshCodexHookPath() {
+        let url = codexHooksURLOverride ?? codexHooksURL
+        guard preferences.codexAlertEnabled,
+              let command = HookInstall.command(flag: CodexAlertHook.flag),
+              let data = try? Data(contentsOf: url),
+              let saved = CodexAlertHook.installedCommand(hooksJSON: data), saved != command,
+              let merged = try? CodexAlertHook.enable(hooksJSON: data, command: command) else { return }
+        try? HookInstall.write(merged, to: url)
+    }
+
+    func refreshInstalledHookPaths() {
+        refreshClaudeHookPath()
+        refreshCodexHookPath()
+    }
+
     func disableCodexAlerts() {
         let url = codexHooksURLOverride ?? codexHooksURL
         do {
             if FileManager.default.fileExists(atPath: url.path) {
                 let existing = try Data(contentsOf: url)
                 let stripped = try CodexAlertHook.disable(hooksJSON: existing)
-                try writeCodexHooks(stripped, to: url)
+                try HookInstall.write(stripped, to: url)
             }
             stopCodexAlerts()
             engine.preferences.codexAlertEnabled = false
@@ -133,9 +127,8 @@ extension WatchRuntime {
         if channels.contains(.discord),
            let token = secrets.discordBotToken,
            let channel = secrets.discordChannelId,
-           let request = DiscordInboundRequestFactory.channelMessage(
-               botToken: token, channelId: channel, content: sentence
-           ) {
+           // The agent wrote this text: no mentions or pings from it.
+           let request = DiscordQuestionMessage.notice(sentence, botToken: token, channelID: channel) {
             requests.append(request)
         }
         if channels.contains(.telegram),

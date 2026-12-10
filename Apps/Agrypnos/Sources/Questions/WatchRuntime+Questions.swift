@@ -70,6 +70,7 @@ extension WatchRuntime {
             guard questionDeadlines.removeValue(forKey: key) != nil else { return }
             questionNewlyExpired.insert(key)
             questionUnansweredKeys.insert(key)
+            questionExpiredAt = questionUptime()
         }
         if !evaluatingQuestionTick, ownsWakeHold, engine.engaged { poll() }
     }
@@ -119,7 +120,25 @@ extension WatchRuntime {
     /// question arrived means someone is at the Mac, so hand it back to Claude to answer there.
     func returnClaudeQuestionsIfMacInUse() {
         guard engine.engaged, let sinceInput = userPresence.secondsSinceInput() else { return }
-        questionRelay.returnToMac(provider: .claudeCode, arrivedBefore: questionUptime() - sinceInput)
+        let inputAt = questionUptime() - sinceInput
+        questionRelay.returnToMac(provider: .claudeCode, arrivedBefore: inputAt)
+        // Claude Code says nothing when its prompt is answered at the Mac. Input after the question ran
+        // out on the bot means someone is there, so it is not an unanswered question.
+        guard let expiredAt = questionExpiredAt, inputAt > expiredAt else { return }
+        // Same as `.cleared`, without the nested poll that event starts (this runs inside `poll`).
+        for key in questionUnansweredKeys where key.provider == .claudeCode {
+            questionUnansweredKeys.remove(key)
+            questionNewlyExpired.remove(key)
+            questionCleared.insert(key)
+        }
+    }
+
+    /// A question the bot can't show stays on the Mac. Say so on the bot, so nobody waits on it there.
+    func noticeUnforwardableQuestion(from provider: AgentKind) {
+        guard engine.engaged, preferences.forwardAgentQuestions, preferences.includedAgentKinds.contains(provider),
+              questionBotReady else { return }
+        let text = "A \(provider.displayName) question was too long or had too many options for the bot, so it stayed on your Mac."
+        Task { await attemptQuestionNotice(text) }
     }
 
     func cancelQuestionSleep() {

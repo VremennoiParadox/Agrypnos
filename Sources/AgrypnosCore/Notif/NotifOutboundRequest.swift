@@ -32,6 +32,11 @@ public enum NotifOutboundRequestFactory: Sendable {
         )
     }
 
+    public static func telegramGetMe(botToken: String) -> NotifOutboundRequest? {
+        guard let url = telegramAPIURL(botToken: botToken, method: "getMe") else { return nil }
+        return NotifOutboundRequest(url: url, httpMethod: "GET", headers: [:], body: Data())
+    }
+
     public static func telegramSetMyCommands(botToken: String) -> NotifOutboundRequest? {
         guard let url = telegramAPIURL(botToken: botToken, method: "setMyCommands") else { return nil }
         let commands = TelegramBotCommandMenu.commands.map {
@@ -60,6 +65,7 @@ public enum NotifOutboundRequestFactory: Sendable {
                 query: [
                     URLQueryItem(name: "offset", value: String(offset)),
                     URLQueryItem(name: "timeout", value: String(max(timeout, 0))),
+                    URLQueryItem(name: "limit", value: String(TelegramInboundPoll.batchLimit)),
                     URLQueryItem(name: "allowed_updates", value: "[\"message\",\"callback_query\"]"),
                 ]
             )

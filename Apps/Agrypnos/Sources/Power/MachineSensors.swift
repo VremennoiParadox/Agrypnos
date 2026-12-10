@@ -9,7 +9,6 @@ import AgrypnosCore
 enum LidStateReader {
     /// One AppleClamshellState read. Floor/hygiene goes through LidCloseConfirm —
     /// a single raw value is not lid close.
-    static func isClosed() -> Bool { closedState() == true }
 
     /// Preserve an unavailable sensor for the timer-only sleep fallback.
     static func closedState() -> Bool? {

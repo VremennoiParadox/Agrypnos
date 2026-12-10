@@ -152,11 +152,12 @@ final class ClaudeHookRuntimeTests: XCTestCase {
         await handBack?()
     }
 
-    func testMissingSocketIsNativeFallbackWithinTwoSeconds() {
+    func testMissingSocketIsNativeFallbackAtOnce() {
         let missing = FileManager.default.temporaryDirectory.appendingPathComponent("agrypnos-claude-missing.sock")
         let started = Date()
         XCTAssertThrowsError(try ClaudeQuestionHookProcess.exchange(Data("{}".utf8), socketURL: missing, connectTimeout: 2))
-        XCTAssertLessThan(Date().timeIntervalSince(started), 3)
+        // No socket file means nothing is listening (forwarding off): don't stall every question.
+        XCTAssertLessThan(Date().timeIntervalSince(started), 0.5)
         let out = ClaudeAskUserQuestionPayload.helperStdout(stdin: Data(#"""
         {"session_id":"s","cwd":"/p","hook_event_name":"PreToolUse","tool_name":"AskUserQuestion","tool_use_id":"t","tool_input":{"questions":[{"question":"Q?","header":"Q","options":[{"label":"A","description":"a"},{"label":"B","description":"b"}],"multiSelect":false}]}}
         """#.utf8)) { _ in throw ClaudeAskUserQuestionPayload.Error.invalidRequest }
@@ -168,7 +169,9 @@ final class ClaudeHookRuntimeTests: XCTestCase {
         """#.utf8)
 
     private func makeRuntime(settings: URL) -> WatchRuntime {
-        let defaults = UserDefaults(suiteName: "ag-claude-hook-" + UUID().uuidString)!
+        let suite = TestDefaults("ag-claude-hook-")
+        addTeardownBlock { withExtendedLifetime(suite) {} }
+        let defaults = suite.defaults
         let runtime = WatchRuntime(store: PreferencesStore(defaults: defaults), readLid: { false },
             readKernel: { .clear }, setKernel: { _ in XCTFail("must not arm"); return .ok },
             runCommand: { _, _ in XCTFail("must not run power command"); return (0, "", "") },
