@@ -25,7 +25,7 @@ final class DiscordInboundGatewayClient {
     private var socket: URLSessionWebSocketTask?
     private var reconnectSoon = false
     /// Asleep: no connection until wake, like the Telegram poller. A reconnect during a dark
-    /// wake would otherwise mark the session live and run commands sent while the Mac slept.
+    /// wake would otherwise mark the session live and run commands sent while the Mac was asleep.
     private var heldForSleep = false
     /// A non-resumable invalid session: Discord asks for 1–5 s before the next identify.
     private var identifyDelayPending = false

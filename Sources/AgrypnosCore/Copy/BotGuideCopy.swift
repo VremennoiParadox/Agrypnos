@@ -261,7 +261,7 @@ public enum BotGuide {
                 BotGuideStep("/help", "Lists these commands, the lid rule for /disarm, and what /status returns."),
                 BotGuideStep(
                     "Bot not replying?",
-                    "\(asleep) Commands sent while the Mac slept are not run later. On wake the bot replies “Missed while asleep.”"
+                    "\(asleep) Commands sent while the Mac was asleep are not run later. On wake the bot replies “Missed while asleep.”"
                 ),
             ]
         )

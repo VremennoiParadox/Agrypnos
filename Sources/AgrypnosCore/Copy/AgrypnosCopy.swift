@@ -31,7 +31,7 @@ public enum AgrypnosCopy: Sendable {
     public static let batteryFloor = "Auto-off at low battery"
     public static let thermalAutoOff = "Thermal auto-off"
     public static let thermalAutoOffHelp =
-        "High temperature turns Keep awake off and sends the Mac to sleep."
+        "Heat turns Keep awake off. With the lid closed it also sleeps the Mac."
     public static let launchAtLogin = "Launch at login"
     public static let quit = "Quit Agrypnos"
     public static let donate = "Donate"

@@ -217,7 +217,7 @@ final class AgrypnosCopyTests: XCTestCase {
         XCTAssertEqual(AgrypnosCopy.thermalAutoOff, "Thermal auto-off")
         XCTAssertEqual(
             AgrypnosCopy.thermalAutoOffHelp,
-            "High temperature turns Keep awake off and sends the Mac to sleep."
+            "Heat turns Keep awake off. With the lid closed it also sleeps the Mac."
         )
         let blob = allUserFacingCopy().joined(separator: "\n").lowercased()
         for banned in ["°c", "celsius", "safe temp", "health-gauge", "health gauge", "warranty"] {
