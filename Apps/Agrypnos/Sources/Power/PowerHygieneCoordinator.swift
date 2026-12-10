@@ -16,6 +16,8 @@ struct HygieneDevices {
 struct HygieneEffects {
     var floor = false
     var keyboard = false
+    /// Sleep panel ran `displaysleepnow`. Only then does a wake have anything of ours to undo.
+    var displaySleep = false
 }
 
 enum PowerHygieneCoordinator {
@@ -83,7 +85,11 @@ enum PowerHygieneCoordinator {
                       !presence.externalDisplayOnline() else { break }
                 let exit = runCommand("/usr/bin/pmset", ["displaysleepnow"]).exit
                 result.displaysleepnow = PmsetCommandOutcome.from(exit: exit)
+                if exit == 0 { effects.displaySleep = true }
             case .wakeDisplay:
+                // A display macOS idled on its own stays dark; the pulse also counts as user activity.
+                guard effects.displaySleep else { break }
+                effects.displaySleep = false
                 // Fire-and-forget user-activity pulse. Do not wait — `caffeinate -u -t 1`
                 // would stall the menu extra and fight a following `sleepnow`.
                 devices.wakeDisplay()
