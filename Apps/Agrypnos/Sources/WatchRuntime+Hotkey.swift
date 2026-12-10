@@ -22,7 +22,8 @@ extension WatchRuntime {
         } else {
             lastFailedHotkey = plan.failedAttempt
             hotkeyRegistered = bindHotkey?(plan.chordToRegister) ?? false
-            if let hint = plan.hint {
+            // The previous chord may not come back either; then say that, not that it still works.
+            if let hint = hotkeyRegistered ? plan.hint : AgrypnosCopy.hotkeyHint(plan.chordToRegister, registered: false) {
                 notify(hint)
             }
         }

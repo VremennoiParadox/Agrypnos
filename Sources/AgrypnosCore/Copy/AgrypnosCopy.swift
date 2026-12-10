@@ -99,6 +99,11 @@ public enum AgrypnosCopy: Sendable {
         return "\(chord.display) is not registered. Use the menu bar."
     }
 
+    /// A remap that failed: the previous chord was registered again and still works.
+    public static func hotkeyRemapFailed(_ attempted: HotkeyChord, kept: HotkeyChord) -> String {
+        "\(attempted.display) couldn't be set. \(kept.display) still works."
+    }
+
     public static func durationHint(
         option: DurationOption,
         engaged: Bool,

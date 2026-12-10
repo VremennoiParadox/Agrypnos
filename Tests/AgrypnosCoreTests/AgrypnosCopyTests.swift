@@ -408,6 +408,11 @@ final class AgrypnosCopyTests: XCTestCase {
         )
     }
 
+    func testRemapFailedHintFits() {
+        assertFitsHotkeyHint(AgrypnosCopy.hotkeyRemapFailed(HotkeyChord(keyCode: 1, option: true, command: true, shift: true, control: true),
+                                                            kept: .defaultToggle))
+    }
+
     func testHotkeyHintDoesNotClaimActiveWhenRegistrationFailed() {
         let failed = AgrypnosCopy.hotkeyHint(.defaultToggle, registered: false)
         XCTAssertTrue(failed.contains("⌥⌘A"))

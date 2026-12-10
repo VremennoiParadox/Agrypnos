@@ -65,7 +65,7 @@ public struct HotkeyRemapPlan: Equatable, Sendable {
             persist: false,
             chordToRegister: resolved.chord,
             failedAttempt: attempted,
-            hint: AgrypnosCopy.hotkeyHint(attempted, registered: false)
+            hint: AgrypnosCopy.hotkeyRemapFailed(attempted, kept: resolved.chord)
         )
     }
 }

@@ -35,7 +35,8 @@ final class HotkeyRecorderChromeTests: XCTestCase {
         XCTAssertEqual(chrome.buttonTitle, "⌥⌘A")
         XCTAssertTrue(chrome.hint.contains("⌥⌘S"))
         XCTAssertFalse(chrome.hint.lowercased().contains("toggles keep awake"))
-        XCTAssertEqual(chrome.hint, AgrypnosCopy.hotkeyHint(attempted, registered: false))
+        XCTAssertEqual(chrome.hint, AgrypnosCopy.hotkeyRemapFailed(attempted, kept: .defaultToggle))
+        XCTAssertTrue(chrome.hint.contains("⌥⌘A still works"), "the previous chord was re-registered")
     }
 
     func testFailedPlanAlwaysRebindsPreviousAndUsesHotkeyHintRegisteredFalse() {
@@ -49,7 +50,7 @@ final class HotkeyRecorderChromeTests: XCTestCase {
         XCTAssertFalse(nakedPlan.persist)
         XCTAssertEqual(nakedPlan.chordToRegister, previous)
         XCTAssertEqual(nakedPlan.failedAttempt, naked)
-        XCTAssertEqual(nakedPlan.hint, AgrypnosCopy.hotkeyHint(naked, registered: false))
+        XCTAssertEqual(nakedPlan.hint, AgrypnosCopy.hotkeyRemapFailed(naked, kept: previous))
 
         let taken = HotkeyChord(keyCode: 1, option: true, command: true)
         let osFail = HotkeyRemapPlan.make(
@@ -60,7 +61,7 @@ final class HotkeyRecorderChromeTests: XCTestCase {
         XCTAssertFalse(osFail.persist)
         XCTAssertEqual(osFail.chordToRegister, previous)
         XCTAssertEqual(osFail.failedAttempt, taken)
-        XCTAssertEqual(osFail.hint, AgrypnosCopy.hotkeyHint(taken, registered: false))
+        XCTAssertEqual(osFail.hint, AgrypnosCopy.hotkeyRemapFailed(taken, kept: previous))
 
         let ok = HotkeyRemapPlan.make(
             attempted: taken,

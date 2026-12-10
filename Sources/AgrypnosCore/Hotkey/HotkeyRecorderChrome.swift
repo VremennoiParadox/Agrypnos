@@ -55,7 +55,8 @@ public struct HotkeyRecorderChrome: Equatable, Sendable {
         if let failedAttempt {
             return HotkeyRecorderChrome(
                 buttonTitle: liveChord.display,
-                hint: AgrypnosCopy.hotkeyHint(failedAttempt, registered: false),
+                hint: registered ? AgrypnosCopy.hotkeyRemapFailed(failedAttempt, kept: liveChord)
+                    : AgrypnosCopy.hotkeyHint(liveChord, registered: false),
                 isRecording: false
             )
         }
