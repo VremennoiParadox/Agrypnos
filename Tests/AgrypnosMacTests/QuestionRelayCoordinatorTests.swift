@@ -342,6 +342,35 @@ final class QuestionRelayCoordinatorTests: XCTestCase {
         XCTAssertEqual(fixture.localReturns, 1)
     }
 
+    /// Claude Code can't show a question while its hook waits on the bot. Input on the Mac after the
+    /// question reached the bot hands it back so it can be answered in Claude.
+    func testMacInputAfterForwardHandsClaudeQuestionBackToTheMac() async {
+        let fixture = QuestionRelayFixture()
+        fixture.settings.includedKinds = [.claudeCode]
+        fixture.batch = QuestionBatch(key: QuestionKey(provider: .claudeCode, instanceID: "/p", sessionID: "s", requestID: "t"),
+            questions: fixture.batch.questions, receivedUptime: 10, deadlineUptime: 610)
+        XCTAssertTrue(fixture.receive())
+        await fixture.waitForEdits(1)
+        fixture.relay.returnToMac(provider: .claudeCode, arrivedBefore: 9)
+        await fixture.yieldTasks()
+        XCTAssertEqual(fixture.localReturns, 0)
+        fixture.relay.returnToMac(provider: .claudeCode, arrivedBefore: 12)
+        await fixture.waitForEdits(2)
+        XCTAssertEqual(fixture.localReturns, 1)
+        XCTAssertTrue(fixture.messages.last?.contains("waiting on your Mac now") == true)
+        XCTAssertTrue(fixture.relay.pendingDeadlines.isEmpty)
+    }
+
+    func testMacInputLeavesOtherProvidersOnTheBot() async {
+        let fixture = QuestionRelayFixture()
+        XCTAssertTrue(fixture.receive())
+        await fixture.waitForEdits(1)
+        fixture.relay.returnToMac(provider: .claudeCode, arrivedBefore: 1_000)
+        await fixture.yieldTasks()
+        XCTAssertEqual(fixture.localReturns, 0)
+        XCTAssertFalse(fixture.relay.pendingDeadlines.isEmpty)
+    }
+
     func testChangedProjectLabelReturnsOriginalQuestionLocally() async {
         let fixture = QuestionRelayFixture()
         XCTAssertTrue(fixture.receive())

@@ -115,6 +115,13 @@ extension WatchRuntime {
         return (decision, notices)
     }
 
+    /// Claude Code shows nothing while its question waits on the bot. Keyboard or mouse input after the
+    /// question arrived means someone is at the Mac, so hand it back to Claude to answer there.
+    func returnClaudeQuestionsIfMacInUse() {
+        guard engine.engaged, let sinceInput = userPresence.secondsSinceInput() else { return }
+        questionRelay.returnToMac(provider: .claudeCode, arrivedBefore: questionUptime() - sinceInput)
+    }
+
     func cancelQuestionSleep() {
         questionSleepGeneration &+= 1
         questionSleepTask?.cancel()

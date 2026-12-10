@@ -88,7 +88,7 @@ public enum BotGuide {
         case .claudeCode: return questionGuide("Claude Code", [
             savedBot,
             BotGuideStep("Enable Claude Code forwarding",
-                "Open Notif → Question notifications, then click Enable Claude Code forwarding. Agrypnos merges a PreToolUse AskUserQuestion hook into ~/.claude/settings.json and keeps your other hooks, including UserPromptSubmit / Stop / StopFailure. In an interactive session, Claude Code holds hooks until you trust the folder."),
+                "Open Notif → Question notifications, then click Enable Claude Code forwarding. Agrypnos merges a PreToolUse AskUserQuestion hook into ~/.claude/settings.json and keeps your other hooks, including UserPromptSubmit / Stop / StopFailure. In an interactive session, Claude Code holds hooks until you trust the folder. While a question is on your bot, Claude Code can't show it: use the Mac's keyboard or mouse and it comes back to Claude Code within about 5 seconds."),
             answerOnBot,
             watchAndExpiry,
         ])

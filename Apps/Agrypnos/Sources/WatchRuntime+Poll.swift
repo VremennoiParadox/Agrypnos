@@ -13,6 +13,7 @@ extension WatchRuntime {
         } else {
             stopLidPulse()
         }
+        returnClaudeQuestionsIfMacInUse()
 
         if idleOutbound.shouldSkipPoll(engineEngaged: engine.engaged) { return }
         if engine.engaged {

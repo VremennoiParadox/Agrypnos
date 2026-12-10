@@ -256,6 +256,13 @@ final class QuestionRelayCoordinator {
         }
     }
 
+    /// Someone used the Mac after these questions reached the bot: hand them back to be answered there.
+    func returnToMac(provider: AgentKind, arrivedBefore uptime: TimeInterval) {
+        for (handle, record) in records where record.batch.key.provider == provider && record.batch.receivedUptime < uptime {
+            endLocally(handle)
+        }
+    }
+
     /// Keep awake turning off hands questions already on the bot back to the agent.
     func syncWatchArmed(_ armed: Bool) {
         guard currentSettings?.watchArmed != armed else { return }

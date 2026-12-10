@@ -362,6 +362,8 @@ To try it, ask OpenCode in a terminal chat to use its native question tool to as
 
 Setup adds a `PreToolUse` hook for `AskUserQuestion` to `~/.claude/settings.json`. It merges into the file and keeps your other hooks. In an interactive session, Claude Code holds hooks until you trust the folder. If Agrypnos isn't running, the hook gives up within 2 seconds and Claude Code asks in the terminal as usual. **Disable** removes only the Agrypnos hook.
 
+While a question is on your bot, Claude Code can't show it. Use the Mac's keyboard or mouse and Agrypnos hands the question back to Claude Code within about 5 seconds, so you can answer it there. Your bot then says it's waiting on your Mac.
+
 ### Codex waiting alerts
 
 Codex alerts tell you Codex is waiting. They don't forward or answer the question. Like forwarded questions, they only arrive while Keep awake is on.
