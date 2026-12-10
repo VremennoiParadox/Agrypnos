@@ -104,7 +104,9 @@ final class CodexAlertHookProcessTests: XCTestCase {
 
     private func makeRuntime(hooks: URL, secrets: NotifSecrets? = nil) -> WatchRuntime {
         let loaded = secrets ?? NotifSecrets(telegramBotToken: "fixture", telegramChatId: "9")
-        let defaults = UserDefaults(suiteName: "ag-codex-alert-" + UUID().uuidString)!
+        let suite = TestDefaults("ag-codex-alert-")
+        addTeardownBlock { withExtendedLifetime(suite) {} }
+        let defaults = suite.defaults
         let runtime = WatchRuntime(store: PreferencesStore(defaults: defaults), readLid: { false },
             readKernel: { .clear }, setKernel: { _ in XCTFail("must not arm"); return .ok },
             runCommand: { _, _ in XCTFail("must not run power command"); return (0, "", "") },

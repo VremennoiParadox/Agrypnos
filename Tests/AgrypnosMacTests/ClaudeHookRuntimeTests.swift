@@ -169,7 +169,9 @@ final class ClaudeHookRuntimeTests: XCTestCase {
         """#.utf8)
 
     private func makeRuntime(settings: URL) -> WatchRuntime {
-        let defaults = UserDefaults(suiteName: "ag-claude-hook-" + UUID().uuidString)!
+        let suite = TestDefaults("ag-claude-hook-")
+        addTeardownBlock { withExtendedLifetime(suite) {} }
+        let defaults = suite.defaults
         let runtime = WatchRuntime(store: PreferencesStore(defaults: defaults), readLid: { false },
             readKernel: { .clear }, setKernel: { _ in XCTFail("must not arm"); return .ok },
             runCommand: { _, _ in XCTFail("must not run power command"); return (0, "", "") },

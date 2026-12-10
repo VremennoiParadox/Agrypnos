@@ -138,7 +138,8 @@ private final class Fixture {
     var secrets = NotifSecrets(telegramBotToken: "fixture", telegramChatId: "9", telegramQuestionUserId: "42")
     var notices: [String] = []
     var writeHook: ((Data, URL) throws -> Void)?
-    let defaults = UserDefaults(suiteName: "ag-plugin-runtime-" + UUID().uuidString)!
+    private let suite = TestDefaults("ag-plugin-runtime-")
+    var defaults: UserDefaults { suite.defaults }
     lazy var runtime: WatchRuntime = {
         let runtime = WatchRuntime(store: PreferencesStore(defaults: defaults), readLid: { false }, readKernel: { .clear },
             setKernel: { _ in XCTFail("must not arm"); return .ok },

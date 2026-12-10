@@ -29,9 +29,10 @@ final class RuntimeFixture {
     var questionNoticeContinuation: CheckedContinuation<Void, Never>?
     var runtime: WatchRuntime!
     let defaults: UserDefaults
+    private let suite = TestDefaults("agrypnos-test-")
 
     init() {
-        defaults = UserDefaults(suiteName: "agrypnos-test-" + UUID().uuidString)!
+        defaults = suite.defaults
         runtime = WatchRuntime(
             store: PreferencesStore(defaults: defaults),
             readLid: { [unowned self] in self.lidUnknown ? nil : self.lidClosed },

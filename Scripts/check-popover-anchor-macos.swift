@@ -42,7 +42,11 @@ struct PopoverAnchorCheck {
 
     @MainActor static func checkMotion() async throws {
         var kernelHeld = false
-        let defaults = UserDefaults(suiteName: "agrypnos-anchor-check-" + UUID().uuidString)!
+        // An absolute suite name stores the throwaway plist in tmp, not ~/Library/Preferences.
+        let suiteName = FileManager.default.temporaryDirectory
+            .appendingPathComponent("agrypnos-anchor-check-" + UUID().uuidString).path
+        let defaults = UserDefaults(suiteName: suiteName)!
+        defer { try? FileManager.default.removeItem(atPath: suiteName + ".plist") }
         let runtime = WatchRuntime(store: PreferencesStore(defaults: defaults),
             readLid: { false }, readKernel: { kernelHeld ? .held : .clear },
             setKernel: { kernelHeld = $0; return .ok },
