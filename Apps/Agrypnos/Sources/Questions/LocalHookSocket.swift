@@ -18,6 +18,8 @@ enum LocalHookSocket {
                 }
             }
             if result == 0 { connected = true; break }
+            // No socket file: nothing is listening (forwarding is off). Retrying only stalls the agent.
+            if errno == ENOENT { break }
             usleep(50_000)
         }
         guard connected else { close(fd); throw Failure() }
