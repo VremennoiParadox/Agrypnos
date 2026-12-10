@@ -27,6 +27,8 @@ final class DiscordInboundGatewayClient {
     /// Asleep: no connection until wake, like the Telegram poller. A reconnect during a dark
     /// wake would otherwise mark the session live and run commands sent while the Mac slept.
     private var heldForSleep = false
+    /// A non-resumable invalid session: Discord asks for 1–5 s before the next identify.
+    private var identifyDelayPending = false
     var isReceiving: Bool { task != nil }
 
     func sync() {
@@ -66,6 +68,18 @@ final class DiscordInboundGatewayClient {
         socket = nil
         urlSession?.invalidateAndCancel()
         urlSession = nil
+    }
+
+    private func takeIdentifyDelay() -> Bool {
+        defer { identifyDelayPending = false }
+        return identifyDelayPending
+    }
+
+    private func pauseForFatalClose(_ message: String, generation captured: UInt64) {
+        guard accepts(generation: captured) else { return }
+        runtime?.notify(message)
+        task?.cancel()
+        task = nil
     }
 
     func accepts(generation captured: UInt64) -> Bool {
@@ -108,7 +122,12 @@ final class DiscordInboundGatewayClient {
                 }
                 let reconnectNow = await self?.runConnection(generation: capturedGeneration) ?? false
                 if Task.isCancelled { return }
-                if reconnectNow { continue }
+                if reconnectNow {
+                    if await MainActor.run(body: { self?.takeIdentifyDelay() ?? false }) {
+                        try? await Task.sleep(nanoseconds: UInt64.random(in: 1_000_000_000...5_000_000_000))
+                    }
+                    continue
+                }
                 try? await Task.sleep(nanoseconds: retry)
             }
         }
@@ -199,8 +218,14 @@ final class DiscordInboundGatewayClient {
         }
         heartbeatTask?.cancel()
         heartbeatTask = nil
+        let fatal = DiscordGatewayClose.fatalMessage(code: ws.closeCode.rawValue)
         ws.cancel(with: .goingAway, reason: nil)
         session.invalidateAndCancel()
+        if let fatal {
+            // Retrying fails the same way (bad token, missing intent). Say why once and wait for new settings.
+            await MainActor.run { self.pauseForFatalClose(fatal, generation: captured) }
+            return false
+        }
         await MainActor.run {
             if self.socket === ws {
                 self.socket = nil
@@ -234,7 +259,8 @@ final class DiscordInboundGatewayClient {
                 runtime.applyDiscordQuestionInteraction(click, generation: slashEpoch, socketToken: token)
             case .registerCommands(let applicationId):
                 runtime.registerDiscordBotCommands(applicationId: applicationId)
-            case .reconnect:
+            case .reconnect(let resume):
+                identifyDelayPending = !resume
                 return .reconnect
             }
         }
