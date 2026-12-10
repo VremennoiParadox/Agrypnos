@@ -168,7 +168,7 @@ Keep awake also ends in these cases:
 
 When the timer, the wait after agent signals stop, an unanswered question, low battery, thermal pressure, or Low Power Mode turns Keep awake off, Agrypnos also shows a macOS notification that says why. The **Watch** section always shows when Keep awake last ended and why.
 
-When Agrypnos starts and finds `disablesleep` still on from before, it turns it off. If that fails, it takes the setting over as Keep awake and shows a notification, so you can turn it off the normal way.
+When Agrypnos starts and finds `disablesleep` still on from before, and Agrypnos turned it on, it turns it off. A `disablesleep` you or another tool turned on is left alone. If that fails, it takes the setting over as Keep awake and shows a notification, so you can turn it off the normal way.
 
 ### Turning it off yourself
 
