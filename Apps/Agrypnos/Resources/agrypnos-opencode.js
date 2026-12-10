@@ -95,7 +95,7 @@ export function createOpenCodeBridge(api, { manifestPath = join(homedir(), "Libr
           if (!ready) {
             if (message.type !== "ready" || Object.keys(message).sort().join() !== "generation,type"
               || message.generation?.toLowerCase() !== manifest.generation.toLowerCase()) throw new Error("Unauthorized peer")
-            ready = true; retryIndex = 0; clearTimeout(handshakeTimeout)
+            ready = true; clearTimeout(handshakeTimeout)
             void snapshot(peer, epoch)
           } else if (message.type === "reply") void reply(message, peer, epoch)
           else if (message.type === "local") {
@@ -137,6 +137,8 @@ export function createOpenCodeBridge(api, { manifestPath = join(homedir(), "Libr
       if (pending.size > 32) { peer.destroy(); return }
       for (const key of records.keys()) if (!pending.has(key)) records.delete(key)
       send({ type: "snapshot", originals: [...pending.values()] })
+      // Back off from scratch only once a snapshot went through: a failing list must not reconnect every second.
+      retryIndex = 0
     } catch { if (current(peer, epoch)) peer.destroy() }
     finally { if (snapshotChanges === changes) snapshotChanges = undefined }
   }
