@@ -207,6 +207,14 @@ extension PopoverController {
         telegramTokenSecrets?.stringValue = secrets.telegramBotToken ?? ""
         telegramChatSecrets?.stringValue = secrets.telegramChatId ?? ""
         telegramUserSecrets?.stringValue = secrets.telegramQuestionUserId ?? ""
+        editedSecretRows.removeAll()
+    }
+
+    /// An emptied field drops that one secret, as the README says. Only after real typing: a field
+    /// that was never loaded is empty too, and must not wipe a saved secret.
+    func clearSecretIfEdited(_ field: NSTextField, _ clear: () -> Bool?) {
+        guard editedSecretRows.remove(ObjectIdentifier(field.superview ?? field)) != nil else { return }
+        if clear() == false { UserNotify.post(AgrypnosCopy.notifSaveFailed) }
     }
 
     func commitNotifFields() {
@@ -258,7 +266,7 @@ extension PopoverController {
                 UserNotify.post(AgrypnosCopy.notifSaveFailed)
             }
         case .clear:
-            break
+            clearSecretIfEdited(sender) { runtime?.setNotifDiscordBotToken(nil) }
         case .reject:
             UserNotify.post(AgrypnosCopy.notifDiscordInboundTokenInvalid)
         }
@@ -275,7 +283,7 @@ extension PopoverController {
                 UserNotify.post(AgrypnosCopy.notifSaveFailed)
             }
         case .clear:
-            break
+            clearSecretIfEdited(sender) { runtime?.setNotifDiscordChannelId(nil) }
         case .reject:
             UserNotify.post(AgrypnosCopy.notifDiscordInboundChannelInvalid)
         }
@@ -292,7 +300,7 @@ extension PopoverController {
                 UserNotify.post(AgrypnosCopy.notifSaveFailed)
             }
         case .clear:
-            break // empty: keep the stored secret
+            clearSecretIfEdited(sender) { runtime?.setNotifTelegramBotToken(nil) } // empty: keep the stored secret
         case .reject:
             UserNotify.post(AgrypnosCopy.notifTelegramTokenInvalid)
         }
@@ -309,7 +317,7 @@ extension PopoverController {
                 UserNotify.post(AgrypnosCopy.notifSaveFailed)
             }
         case .clear:
-            break
+            clearSecretIfEdited(sender) { runtime?.setNotifDiscordQuestionUserId(nil) }
         case .reject:
             UserNotify.post(AgrypnosCopy.notifDiscordUserInvalid)
         }
@@ -326,7 +334,7 @@ extension PopoverController {
                 UserNotify.post(AgrypnosCopy.notifSaveFailed)
             }
         case .clear:
-            break
+            clearSecretIfEdited(sender) { runtime?.setNotifTelegramQuestionUserId(nil) }
         case .reject:
             UserNotify.post(AgrypnosCopy.notifTelegramUserInvalid)
         }
@@ -343,7 +351,7 @@ extension PopoverController {
                 UserNotify.post(AgrypnosCopy.notifSaveFailed)
             }
         case .clear:
-            break // empty: keep the stored secret
+            clearSecretIfEdited(sender) { runtime?.setNotifTelegramChatId(nil) } // empty: keep the stored secret
         case .reject:
             UserNotify.post(AgrypnosCopy.notifTelegramChatInvalid)
         }

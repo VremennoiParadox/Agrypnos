@@ -27,6 +27,8 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
     var applyingDurationChrome = false
     /// The user typed in the minutes field since it was last filled in. Only typed digits ever commit.
     var minutesTyped = false
+    /// Secret rows the user typed in since they were loaded. Only those may be cleared by emptying them.
+    var editedSecretRows = Set<ObjectIdentifier>()
     var minutesField: NSTextField!
     var durationHint: NSTextField!
     var countdownLabel: NSTextField!
@@ -470,7 +472,11 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
     }
 
     func controlTextDidChange(_ obj: Notification) {
-        guard let field = obj.object as? NSTextField, field === minutesField else { return }
+        guard let field = obj.object as? NSTextField else { return }
+        guard field === minutesField else {
+            editedSecretRows.insert(ObjectIdentifier(field.superview ?? field))
+            return
+        }
         minutesTyped = true
         refresh()
     }
