@@ -8,10 +8,6 @@ enum KeyboardBacklightController {
         "KeyboardBacklight",
     ]
 
-    static func setOff() {
-        setBrightness(0)
-    }
-
     static func current() -> Double? {
         for name in serviceNames {
             let service = IOServiceGetMatchingService(kIOMainPortDefault, IOServiceNameMatching(name))

@@ -59,13 +59,4 @@ public enum SleepDisabledParser: Sendable {
         return result
     }
 
-    public static func parse(pmsetG: String) -> Bool {
-        for line in pmsetG.split(whereSeparator: \.isNewline) {
-            if line.range(of: "SleepDisabled", options: .caseInsensitive) != nil {
-                let tokens = line.split(whereSeparator: { $0 == " " || $0 == "\t" })
-                return tokens.last.map(String.init) == "1"
-            }
-        }
-        return false
-    }
 }
