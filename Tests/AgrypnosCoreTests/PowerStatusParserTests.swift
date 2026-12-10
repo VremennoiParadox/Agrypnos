@@ -30,4 +30,16 @@ final class PowerStatusParserTests: XCTestCase {
         XCTAssertFalse(SleepDisabledParser.parse(pmsetG: " hibernatemode 3\n SleepDisabled 0\n"))
         XCTAssertFalse(SleepDisabledParser.parse(pmsetG: " hibernatemode 3\n"))
     }
+
+    /// A UPS can be listed before the Mac's own battery. The internal battery decides low-battery auto-off.
+    func testInternalBatteryWinsOverAUPSListedFirst() {
+        let output = """
+        Now drawing from 'Battery Power'
+         -UPS (id=1)\t100%; charged; 0:00 remaining present: true
+         -InternalBattery-0 (id=21823587)\t8%; discharging; 0:25 remaining present: true
+        """
+        let reading = BatteryStatusParser.parse(pmsetBatt: output)
+        XCTAssertEqual(reading.percent, 8)
+        XCTAssertTrue(reading.onBatteryDischarging)
+    }
 }
