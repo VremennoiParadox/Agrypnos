@@ -148,6 +148,7 @@ final class WatchRuntime {
         poll()
         inboundPoller.sync()
         discordGateway.sync()
+        refreshInstalledHookPaths()
         syncQuestionSources()
         return true
     }

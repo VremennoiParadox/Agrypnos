@@ -32,38 +32,17 @@ extension WatchRuntime {
     private func claudeSetupFailed(_ text: String) -> Bool {
         claudeSetupFailure = text; notify(text); delegate?.watchRuntimeDidChange(self); return false
     }
-    private func writeClaudeSettings(_ data: Data, to url: URL) throws {
-        // A symlinked file (dotfile managers) is written through, not replaced.
-        let url = url.resolvingSymlinksInPath()
-        let directory = url.deletingLastPathComponent()
-        try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
-        let temp = directory.appendingPathComponent(".\(url.lastPathComponent).tmp")
-        if FileManager.default.fileExists(atPath: temp.path) {
-            try FileManager.default.removeItem(at: temp)
-        }
-        try data.write(to: temp, options: .atomic)
-        do {
-            if FileManager.default.fileExists(atPath: url.path) {
-                _ = try FileManager.default.replaceItemAt(url, withItemAt: temp)
-            } else {
-                try FileManager.default.moveItem(at: temp, to: url)
-            }
-        } catch {
-            try? FileManager.default.removeItem(at: temp)
-            throw error
-        }
-    }
     func enableClaudeQuestionHook() async -> Bool {
         if let reason = claudeSetupPrerequisite { return claudeSetupFailed(reason) }
         do {
-            let executable = Bundle.main.executableURL?.path ?? CommandLine.arguments[0]
-            let quoted = executable.contains(" ") ? "\"\(executable)\"" : executable
-            let command = quoted + " " + ClaudeAskUserQuestionPayload.flag
+            guard let command = HookInstall.command(flag: ClaudeAskUserQuestionPayload.flag) else {
+                return claudeSetupFailed("Claude Code: " + HookInstall.moveFirst)
+            }
             let url = claudeSettingsURLOverride ?? claudeSettingsURL
             let existing = (try? Data(contentsOf: url)) ?? Data("{}".utf8)
             let merged = try ClaudeHookSettingsMerge.enable(settingsJSON: existing, command: command,
                 timeoutSeconds: ClaudeAskUserQuestionPayload.commandTimeoutSeconds)
-            try writeClaudeSettings(merged, to: url)
+            try HookInstall.write(merged, to: url)
             engine.preferences.claudeQuestionHookEnabled = true
             engine.preferences.forwardAgentQuestions = true
             claudeSetupFailure = nil
@@ -76,13 +55,24 @@ extension WatchRuntime {
             return claudeSetupFailed("Claude Code: couldn't merge ~/.claude/settings.json. Existing hooks were left as they were.")
         }
     }
+    /// A moved or updated app leaves the saved hook path stale. Rewrite it only when it differs.
+    func refreshClaudeHookPath() {
+        let url = claudeSettingsURLOverride ?? claudeSettingsURL
+        guard preferences.claudeQuestionHookEnabled,
+              let command = HookInstall.command(flag: ClaudeAskUserQuestionPayload.flag),
+              let data = try? Data(contentsOf: url),
+              let saved = ClaudeHookSettingsMerge.installedCommand(settingsJSON: data), saved != command,
+              let merged = try? ClaudeHookSettingsMerge.enable(settingsJSON: data, command: command,
+                  timeoutSeconds: ClaudeAskUserQuestionPayload.commandTimeoutSeconds) else { return }
+        try? HookInstall.write(merged, to: url)
+    }
     func disableClaudeQuestionHook() {
         let url = claudeSettingsURLOverride ?? claudeSettingsURL
         do {
             if FileManager.default.fileExists(atPath: url.path) {
                 let existing = try Data(contentsOf: url)
                 let stripped = try ClaudeHookSettingsMerge.disable(settingsJSON: existing)
-                try writeClaudeSettings(stripped, to: url)
+                try HookInstall.write(stripped, to: url)
             }
             stopClaudeQuestionHook()
             engine.preferences.claudeQuestionHookEnabled = false

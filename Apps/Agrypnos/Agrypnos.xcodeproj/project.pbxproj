@@ -45,6 +45,7 @@
 		04C7778A0C73432F88195BEB /* ClaudeQuestionHookSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = FDC5D2452EB7A687AEBD102F /* ClaudeQuestionHookSource.swift */; };
 		EC07AB0FC4B919E42C1A6E55 /* CodexAlertHookProcess.swift in Sources */ = {isa = PBXBuildFile; fileRef = 66360EE08998F484E04F9FCF /* CodexAlertHookProcess.swift */; };
 		DB89363AB61C5D33E241619D /* CodexAlertHookSource.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE539762165D711B0059620F /* CodexAlertHookSource.swift */; };
+		5C756819C3B0F7CE175C5FA0 /* HookInstall.swift in Sources */ = {isa = PBXBuildFile; fileRef = B4807476BDF489EE5780F462 /* HookInstall.swift */; };
 		8278BF1D0B9AD22BCC0C25A5 /* LocalHookSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 10602194F3225CED49EAD687 /* LocalHookSocket.swift */; };
 		DC9A7A9AB93F0083BE28150F /* OpenCodeBridgeSocket.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0DC474EA636B5349E22D92E4 /* OpenCodeBridgeSocket.swift */; };
 		C13AF58296A206B4C6CB98D7 /* OpenCodeEventFrames.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1B758FA4AA59BA763C06F474 /* OpenCodeEventFrames.swift */; };
@@ -114,6 +115,7 @@
 		FDC5D2452EB7A687AEBD102F /* ClaudeQuestionHookSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClaudeQuestionHookSource.swift; sourceTree = "<group>"; };
 		66360EE08998F484E04F9FCF /* CodexAlertHookProcess.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAlertHookProcess.swift; sourceTree = "<group>"; };
 		BE539762165D711B0059620F /* CodexAlertHookSource.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CodexAlertHookSource.swift; sourceTree = "<group>"; };
+		B4807476BDF489EE5780F462 /* HookInstall.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HookInstall.swift; sourceTree = "<group>"; };
 		10602194F3225CED49EAD687 /* LocalHookSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalHookSocket.swift; sourceTree = "<group>"; };
 		0DC474EA636B5349E22D92E4 /* OpenCodeBridgeSocket.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCodeBridgeSocket.swift; sourceTree = "<group>"; };
 		1B758FA4AA59BA763C06F474 /* OpenCodeEventFrames.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = OpenCodeEventFrames.swift; sourceTree = "<group>"; };
@@ -270,6 +272,7 @@
 				FDC5D2452EB7A687AEBD102F /* ClaudeQuestionHookSource.swift */,
 				66360EE08998F484E04F9FCF /* CodexAlertHookProcess.swift */,
 				BE539762165D711B0059620F /* CodexAlertHookSource.swift */,
+				B4807476BDF489EE5780F462 /* HookInstall.swift */,
 				10602194F3225CED49EAD687 /* LocalHookSocket.swift */,
 				0DC474EA636B5349E22D92E4 /* OpenCodeBridgeSocket.swift */,
 				1B758FA4AA59BA763C06F474 /* OpenCodeEventFrames.swift */,
@@ -435,6 +438,7 @@
 				04C7778A0C73432F88195BEB /* ClaudeQuestionHookSource.swift in Sources */,
 				EC07AB0FC4B919E42C1A6E55 /* CodexAlertHookProcess.swift in Sources */,
 				DB89363AB61C5D33E241619D /* CodexAlertHookSource.swift in Sources */,
+				5C756819C3B0F7CE175C5FA0 /* HookInstall.swift in Sources */,
 				8278BF1D0B9AD22BCC0C25A5 /* LocalHookSocket.swift in Sources */,
 				DC9A7A9AB93F0083BE28150F /* OpenCodeBridgeSocket.swift in Sources */,
 				C13AF58296A206B4C6CB98D7 /* OpenCodeEventFrames.swift in Sources */,
