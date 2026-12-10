@@ -28,9 +28,10 @@ public enum CodexAlertHook {
 
     public static func enable(hooksJSON: Data, command: String) throws -> Data {
         var root = try object(hooksJSON)
+        if root["hooks"] != nil, root["hooks"] is [String: Any] == false { throw Error.unsupportedHooks }
         var hooks = root["hooks"] as? [String: Any] ?? [:]
-        hooks["PreToolUse"] = stripped(groups(hooks["PreToolUse"])) + [questionGroup(command)]
-        hooks["PermissionRequest"] = stripped(groups(hooks["PermissionRequest"])) + [approvalGroup(command)]
+        hooks["PreToolUse"] = stripped(hooks["PreToolUse"]) + [questionGroup(command)]
+        hooks["PermissionRequest"] = stripped(hooks["PermissionRequest"]) + [approvalGroup(command)]
         root["hooks"] = hooks
         return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
     }
@@ -39,7 +40,7 @@ public enum CodexAlertHook {
         var root = try object(hooksJSON)
         guard var hooks = root["hooks"] as? [String: Any] else { return hooksJSON }
         for key in ["PreToolUse", "PermissionRequest"] {
-            let kept = stripped(groups(hooks[key]))
+            let kept = stripped(hooks[key])
             if kept.isEmpty { hooks.removeValue(forKey: key) } else { hooks[key] = kept }
         }
         root["hooks"] = hooks
@@ -58,15 +59,14 @@ public enum CodexAlertHook {
         ["type": "command", "command": command, "timeout": commandTimeoutSeconds, "async": true]
     }
 
-    private static func groups(_ value: Any?) -> [[String: Any]] {
-        value as? [[String: Any]] ?? []
+    private static func stripped(_ groups: Any?) -> [Any] {
+        HookGroups.strippingAgrypnos(HookGroups.list(groups), flag: flag)
     }
 
-    private static func stripped(_ groups: [[String: Any]]) -> [[String: Any]] {
-        groups.filter { group in
-            let hooks = group["hooks"] as? [[String: Any]] ?? []
-            return !hooks.contains { ($0["command"] as? String)?.contains(flag) == true }
-        }
+    /// The Agrypnos hook command saved in `hooks.json`, to notice a moved app.
+    public static func installedCommand(hooksJSON: Data) -> String? {
+        guard let root = try? object(hooksJSON), let hooks = root["hooks"] as? [String: Any] else { return nil }
+        return HookGroups.agrypnosCommand(in: hooks["PreToolUse"], flag: flag)
     }
 
     private static func object(_ data: Data) throws -> [String: Any] {
