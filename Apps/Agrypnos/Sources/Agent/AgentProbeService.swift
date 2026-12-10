@@ -192,7 +192,7 @@ enum SessionFileWalker {
 enum AgentProbeService {
     static func snapshot(
         now: Date, freshness: TimeInterval, countTerminalSessions: Bool = false,
-        included: Set<AgentKind> = Set(AgentKind.allCases)
+        included: Set<AgentKind> = Set(AgentKind.allCases), cpuHotBefore: Set<Int>
     ) -> AgentProbeObservation {
         let engine = AgentHeuristicEngine(config: AgentHeuristicConfig(
             sessionFreshness: freshness, claudeCodexCPUBusyThreshold: 5,
@@ -206,7 +206,8 @@ enum AgentProbeService {
         )
         let completed = Date()
         return AgentProbeObservation(
-            snapshot: engine.evaluate(processes: processes.values, sessionWrites: files.values, now: completed),
+            snapshot: engine.evaluate(processes: processes.values, sessionWrites: files.values, now: completed)
+                .requiringSustainedCPU(hotBefore: cpuHotBefore),
             startedAt: now, completedAt: completed, complete: processes.complete && files.complete
         )
     }

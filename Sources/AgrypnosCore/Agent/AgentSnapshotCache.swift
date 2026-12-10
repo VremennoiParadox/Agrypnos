@@ -44,6 +44,14 @@ public struct AgentSnapshotCache: Equatable, Sendable {
         return snapshot
     }
 
+    /// Hot CPU processes at the last check, for the two-checks rule. Empty once that check is too old.
+    public func cpuHotPIDs(at now: Date) -> Set<Int> {
+        guard let snapshot, let capturedAt else { return [] }
+        let age = now.timeIntervalSince(capturedAt)
+        guard age >= 0, age <= AgentSettleTracker.maximumObservationGap else { return [] }
+        return snapshot.cpuHotPIDs
+    }
+
     public mutating func invalidate() {
         snapshot = nil
         capturedAt = nil

@@ -89,12 +89,14 @@ extension WatchRuntime {
         probeInFlight = true
         let generation = probeGeneration
         let freshness = engine.preferences.sessionFreshness
+        let hotBefore = agentSnapshotCache.cpuHotPIDs(at: now)
         Task.detached { [weak self] in
             let snap = AgentProbeService.snapshot(
                 now: Date(),
                 freshness: freshness,
                 countTerminalSessions: terminals,
-                included: included
+                included: included,
+                cpuHotBefore: hotBefore
             )
             await self?.finishAgentProbe(
                 snap,

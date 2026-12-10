@@ -25,6 +25,8 @@ public struct AgentReport: Equatable, Sendable {
     public var isBusy: Bool
     /// Newest fresh session write. Auto-on needs a newer one before it trusts a write alone.
     public var newestWrite: Date?
+    /// Agent processes at or above the CPU line at this check, by their own CPU or their commands'.
+    public var cpuHotPIDs: Set<Int>
 
     public init(
         kind: AgentKind,
@@ -32,7 +34,8 @@ public struct AgentReport: Equatable, Sendable {
         cpuBusy: Bool,
         recentSessionWrite: Bool,
         isBusy: Bool,
-        newestWrite: Date? = nil
+        newestWrite: Date? = nil,
+        cpuHotPIDs: Set<Int> = []
     ) {
         self.kind = kind
         self.processRunning = processRunning
@@ -40,6 +43,7 @@ public struct AgentReport: Equatable, Sendable {
         self.recentSessionWrite = recentSessionWrite
         self.isBusy = isBusy
         self.newestWrite = newestWrite
+        self.cpuHotPIDs = cpuHotPIDs
     }
 }
 
@@ -65,6 +69,19 @@ public struct AgentSnapshot: Equatable, Sendable {
 
     public func newestBusyWrite(included: Set<AgentKind>) -> Date? {
         reports.filter { $0.isBusy && included.contains($0.kind) }.compactMap(\.newestWrite).max()
+    }
+
+    public var cpuHotPIDs: Set<Int> { Set(reports.flatMap(\.cpuHotPIDs)) }
+
+    /// CPU counts only when the same process was hot at the previous check too. Idle Claude Code
+    /// sessions spike past the line for a moment about every 25 seconds; a build or test stays hot.
+    public func requiringSustainedCPU(hotBefore: Set<Int>) -> AgentSnapshot {
+        AgentSnapshot(reports: reports.map { report in
+            var report = report
+            report.cpuBusy = !report.cpuHotPIDs.isDisjoint(with: hotBefore)
+            report.isBusy = report.processRunning && (report.cpuBusy || report.recentSessionWrite)
+            return report
+        })
     }
 }
 
@@ -118,10 +135,12 @@ public struct AgentHeuristicEngine: Equatable, Sendable {
         let matched = processes.filter { AgentKindClassifier.classify(processName: $0.name) == kind }
         let processRunning = !matched.isEmpty
         let threshold = config.claudeCodexCPUBusyThreshold
-        let agents = matched.filter { AgentKindClassifier.commandsCountTowardBusy(processName: $0.name) }
-        let cpuBusy = matched.contains {
-            AgentKindClassifier.cpuCountsTowardBusy(processName: $0.name) && $0.cpuPercent >= threshold
-        } || Self.commandCPU(under: agents, in: processes) >= threshold
+        let hot = Set(matched.filter { process in
+            (AgentKindClassifier.cpuCountsTowardBusy(processName: process.name) && process.cpuPercent >= threshold)
+                || (AgentKindClassifier.commandsCountTowardBusy(processName: process.name)
+                    && Self.commandCPU(under: [process], in: processes) >= threshold)
+        }.map(\.pid))
+        let cpuBusy = !hot.isEmpty
         let fresh = sessionWrites.filter { signal in
             signal.kind == kind && signal.isFresh(now: now, freshness: config.sessionFreshness)
         }
@@ -131,7 +150,8 @@ public struct AgentHeuristicEngine: Equatable, Sendable {
             cpuBusy: cpuBusy,
             recentSessionWrite: !fresh.isEmpty,
             isBusy: processRunning && (cpuBusy || !fresh.isEmpty),
-            newestWrite: fresh.map(\.modified).max()
+            newestWrite: fresh.map(\.modified).max(),
+            cpuHotPIDs: hot
         )
     }
 

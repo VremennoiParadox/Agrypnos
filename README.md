@@ -121,7 +121,7 @@ If Agrypnos never saw your brightness before the lid closed, it won't guess one 
 
 ### How it knows your agents are busy
 
-It only looks at your own Mac, and only at the tools you leave checked under **Agents**. A tool counts as busy when its process is running and one of its session files changed in the last 45 seconds. For Claude Code and the Codex CLI, a running process that uses 5% CPU or more also counts. The Claude and Codex desktop apps' own CPU use doesn't.
+It only looks at your own Mac, and only at the tools you leave checked under **Agents**. A tool counts as busy when its process is running and one of its session files changed in the last 45 seconds. For Claude Code and the Codex CLI, a running process that uses 5% CPU or more at two checks in a row (about 10 seconds apart) also counts. A moment's spike doesn't: open sessions briefly use CPU even when nothing is running. The Claude and Codex desktop apps' own CPU use doesn't.
 
 Commands a tool runs count too. When Claude Code, Codex, or OpenCode runs a command in a shell, like a build or a test run, that command's CPU counts toward the tool, so a long test run doesn't look idle while the agent waits for it. Servers a tool starts directly, like MCP or language servers, don't count. Cursor's commands don't either, because Cursor's own terminals look the same (see the tip below).
 
