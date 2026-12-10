@@ -17,7 +17,10 @@ extension WatchRuntime {
     }
 
     func beginTelegramInboundPollSession() {
-        store.saveTelegramInboundCursor(store.loadTelegramInboundCursor().startingLaunch())
+        let cursor = store.loadTelegramInboundCursor().startingLaunch()
+        store.saveTelegramInboundCursor(cursor)
+        // The run that stored this wake-miss ended before a wake could promote it. Go live after one drain.
+        if cursor.wakeMiss { inboundPoller.armPostWakePromotion() }
     }
 
     func beginTelegramInboundWakeMissSession() {
