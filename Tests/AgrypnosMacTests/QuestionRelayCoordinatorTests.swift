@@ -432,6 +432,25 @@ final class QuestionRelayCoordinatorTests: XCTestCase {
         XCTAssertEqual(fixture.localReturns, 1)
         XCTAssertTrue(fixture.relay.pendingDeadlines.isEmpty)
     }
+
+    /// Keep awake turning off hands questions back. The bot message must say so, not keep live buttons.
+    func testWatchOffSendsAFinalEditBeforeDroppingTheQuestion() async throws {
+        for destination in [QuestionDestination.telegram, .discord] {
+            let fixture = QuestionRelayFixture()
+            fixture.use(destination)
+            XCTAssertTrue(fixture.receive())
+            await fixture.waitForEdits(1)
+            let before = fixture.editCount
+            fixture.settings.watchArmed = false
+            fixture.relay.syncWatchArmed(false)
+            await fixture.waitForEdits(before + 1)
+            let final = try XCTUnwrap(fixture.requests.last { fixture.isEdit($0) })
+            let body = try XCTUnwrap(JSONSerialization.jsonObject(with: final.body) as? [String: Any])
+            let rows = (body["reply_markup"] as? [String: Any])?["inline_keyboard"] as? [Any] ?? []
+            XCTAssertTrue(rows.isEmpty && (body["components"] as? [Any] ?? []).isEmpty, "no live buttons")
+            XCTAssertEqual(fixture.localReturns, 1)
+        }
+    }
 }
 
 @MainActor
