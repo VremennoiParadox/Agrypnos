@@ -91,7 +91,12 @@ final class DurationPickerChromeTests: XCTestCase {
     func testMinutesFieldParsesThirtyThreeAndRejectsJunk() {
         XCTAssertEqual(DurationPickerChrome.parseMinutes("33"), 33)
         XCTAssertEqual(DurationPickerChrome.parseMinutes(" 7 "), 7)
-        XCTAssertEqual(DurationPickerChrome.parseMinutes("0"), 1)
+        // 0, a negative number, or more than a week is refused, not turned into 1 minute or a huge countdown.
+        XCTAssertNil(DurationPickerChrome.parseMinutes("0"))
+        XCTAssertNil(DurationPickerChrome.parseMinutes("-30"))
+        XCTAssertEqual(DurationPickerChrome.parseMinutes("10080"), 10_080)
+        XCTAssertNil(DurationPickerChrome.parseMinutes("10081"))
+        XCTAssertNil(DurationPickerChrome.parseMinutes("999999999999"))
         XCTAssertNil(DurationPickerChrome.parseMinutes(""))
         XCTAssertNil(DurationPickerChrome.parseMinutes("  "))
         XCTAssertNil(DurationPickerChrome.parseMinutes("nope"))

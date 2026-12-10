@@ -25,6 +25,8 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
     var sectionControl: NSSegmentedControl!
     var durationControl: NSSegmentedControl!
     var applyingDurationChrome = false
+    /// The user typed in the minutes field since it was last filled in. Only typed digits ever commit.
+    var minutesTyped = false
     var minutesField: NSTextField!
     var durationHint: NSTextField!
     var countdownLabel: NSTextField!
@@ -393,6 +395,7 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
 
     private func commitMinutesIfChanged(onLeaveWatch: Bool = false) {
         guard let runtime else { return }
+        minutesTyped = false
         guard let minutes = DurationPickerChrome.parseMinutes(minutesField?.stringValue ?? "") else { return }
         let should = onLeaveWatch
             ? DurationPickerChrome.shouldCommitOnLeaveWatch(
@@ -425,6 +428,8 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
 
     @objc func watchToggled(_ sender: NSSwitch) {
         stopRecordingIfNeeded()
+        // Typed minutes then Keep awake: arm with those minutes, not the How long shown before typing.
+        if sender.state == .on, minutesTyped { commitMinutesIfChanged() }
         runtime?.setEngaged(sender.state == .on)
         refresh()
     }
@@ -442,6 +447,7 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
             refresh()
             return
         }
+        minutesTyped = false  // the preset wins over digits typed before it
         minutesField?.window?.makeFirstResponder(nil)
         minutesField?.stringValue = ""
         runtime?.setDuration(option)
@@ -465,6 +471,14 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
 
     func controlTextDidChange(_ obj: Notification) {
         guard let field = obj.object as? NSTextField, field === minutesField else { return }
+        minutesTyped = true
+        refresh()
+    }
+
+    /// Tab or a click elsewhere keeps what was typed, like Return. Untouched digits stay uncommitted.
+    func controlTextDidEndEditing(_ obj: Notification) {
+        guard obj.object as? NSTextField === minutesField, minutesTyped else { return }
+        commitMinutesIfChanged()
         refresh()
     }
 
