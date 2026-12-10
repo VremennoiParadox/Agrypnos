@@ -16,24 +16,31 @@ extension PopoverController {
         runtime?.setHygiene(floor: sender.state == .on)
     }
 
+    /// While a slider is dragged, show the value but don't act on it: a battery threshold dragged past
+    /// the current charge would turn Keep awake off mid-drag. The value applies on release (or a key press).
+    private var sliderDragging: Bool { NSApp.currentEvent?.type == .leftMouseDragged }
+
     @objc func batteryChanged(_ sender: NSSlider) {
         stopRecordingIfNeeded()
-        runtime?.setBatteryFloor(Int(sender.doubleValue.rounded()))
         batteryValue?.stringValue = "\(Int(sender.doubleValue.rounded()))%"
+        guard !sliderDragging else { return }
+        runtime?.setBatteryFloor(Int(sender.doubleValue.rounded()))
     }
 
     @objc func floorPercentChanged(_ sender: NSSlider) {
         stopRecordingIfNeeded()
         let percent = Int(sender.doubleValue.rounded())
-        runtime?.setBrightnessFloorPercent(percent)
         floorPercentValue?.stringValue = "\(percent)%"
+        guard !sliderDragging else { return }
+        runtime?.setBrightnessFloorPercent(percent)
     }
 
     @objc func settleChanged(_ sender: NSSlider) {
         stopRecordingIfNeeded()
         let seconds = AgentSettleGraceChrome.seconds(sliderValue: sender.doubleValue)
-        runtime?.setAgentSettleGrace(seconds)
         settleValue?.stringValue = AgentSettleGraceChrome.valueLabel(seconds: seconds)
+        guard !sliderDragging else { return }
+        runtime?.setAgentSettleGrace(seconds)
     }
 
     @objc func rampChanged(_ sender: NSSegmentedControl) {
