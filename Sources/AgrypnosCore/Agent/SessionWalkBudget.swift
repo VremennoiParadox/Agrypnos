@@ -12,7 +12,7 @@ public enum SessionWalkBudget: Sendable {
     }
 
     public static func kindsToWalk(included: Set<AgentKind>, processes: [ProcessRecord]) -> Set<AgentKind> {
-        let running = Set(processes.compactMap { AgentKindClassifier.classify(processName: $0.name) })
+        let running = Set(processes.compactMap { AgentKindClassifier.classify(processName: $0.name, executable: $0.executable) })
         return included.intersection(running)
     }
 

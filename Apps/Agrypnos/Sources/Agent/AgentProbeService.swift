@@ -15,16 +15,26 @@ struct ProbeCollection<Value> {
 }
 
 enum ProcessListReader {
+    // C locale: a comma-decimal locale prints `0,1` for CPU, which parses as nothing.
     static func records(
         run: () -> (exit: Int32, out: String, err: String) = {
-            ProcessRunner.run("/bin/ps", ["-axo", "pid=", "-o", "ppid=", "-o", "pcpu=", "-o", "args="])
+            ProcessRunner.run("/usr/bin/env", ["LC_ALL=C", "/bin/ps", "-axo", "pid=", "-o", "ppid=", "-o", "pcpu=", "-o", "args="])
+        },
+        runExecutables: () -> (exit: Int32, out: String, err: String) = {
+            ProcessRunner.run("/usr/bin/env", ["LC_ALL=C", "/bin/ps", "-axo", "pid=", "-o", "comm="])
         }
     ) -> ProbeCollection<ProcessRecord> {
         let result = run()
         guard result.exit == 0 else { return ProbeCollection(complete: false) }
-        let records = ProcessTableParser.parse(stdout: result.out)
+        var records = ProcessTableParser.parse(stdout: result.out)
         let rows = result.out.split(whereSeparator: \.isNewline).filter {
             !$0.trimmingCharacters(in: .whitespaces).isEmpty
+        }
+        // argv[0] with its spaces. A process that came or went between the two reads keeps nil.
+        let names = runExecutables()
+        if names.exit == 0 {
+            let executables = ProcessTableParser.parseExecutables(stdout: names.out)
+            for i in records.indices { records[i].executable = executables[records[i].pid] }
         }
         return ProbeCollection(values: records, complete: records.count == rows.count)
     }

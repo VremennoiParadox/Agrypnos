@@ -147,4 +147,56 @@ final class AgentKindClassifierTests: XCTestCase {
             AgentKindClassifier.classify(processName: "bun /Users/ada/src/opencode-tools/build.ts")
         )
     }
+    /// Desktop and helper checks read argv[0] only. A prompt or path argument naming a bundle
+    /// must not hide the CLI (review 2026-12-10).
+    func testBundlePathInArgumentsDoesNotHideTheCLI() {
+        XCTAssertEqual(AgentKindClassifier.classify(
+            processName: "claude -p fix the crash in dist/Agrypnos.app/Contents/MacOS/Agrypnos", executable: "claude"
+        ), .claudeCode)
+        XCTAssertEqual(AgentKindClassifier.classify(
+            processName: "/opt/homebrew/bin/claude --add-dir /Users/a/Dev/Foo.app/", executable: "/opt/homebrew/bin/claude"
+        ), .claudeCode)
+        XCTAssertTrue(AgentKindClassifier.cpuCountsTowardBusy(
+            processName: "claude -p look at /Applications/Claude.app/Contents/MacOS/Claude", executable: "claude"
+        ))
+        XCTAssertEqual(AgentKindClassifier.classify(
+            processName: "claude -p write a claude helper", executable: "claude"
+        ), .claudeCode)
+        XCTAssertEqual(AgentKindClassifier.classify(
+            processName: "opencode run fix build/OpenCode.app/x", executable: "opencode"
+        ), .openCode)
+    }
+
+    func testDesktopProcessesStillClassifyByExecutable() {
+        let helper = "/Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)"
+        XCTAssertNil(AgentKindClassifier.classify(processName: helper + " --type=renderer", executable: helper))
+        let wrapper = "/Applications/Claude.app/Contents/Helpers/disclaimer"
+        XCTAssertNil(AgentKindClassifier.classify(processName: wrapper + " -- /opt/homebrew/bin/python3 -m http.server",
+                                                  executable: wrapper))
+        let bundled = "/Users/a/Library/Application Support/Claude/claude-code/2.1.321/e67/claude.app/Contents/MacOS/claude"
+        XCTAssertEqual(AgentKindClassifier.classify(processName: bundled + " --output-format stream-json",
+                                                    executable: bundled), .claudeCode)
+        XCTAssertTrue(AgentKindClassifier.cpuCountsTowardBusy(processName: bundled, executable: bundled))
+        let desktop = "/Applications/Claude.app/Contents/MacOS/Claude"
+        XCTAssertEqual(AgentKindClassifier.classify(processName: desktop, executable: desktop), .claudeCode)
+        XCTAssertFalse(AgentKindClassifier.cpuCountsTowardBusy(processName: desktop, executable: desktop))
+        XCTAssertNil(AgentKindClassifier.classify(processName: "/Applications/OpenCode.app/Contents/MacOS/OpenCode",
+                                                  executable: "/Applications/OpenCode.app/Contents/MacOS/OpenCode"))
+    }
+
+    /// An install path with a space keeps its real name, so its CPU and commands count.
+    func testExecutableWithASpaceInItsPathKeepsItsName() {
+        let codex = "/Users/a/Library/Application Support/fnm/node-versions/v22/installation/lib/node_modules/@openai/codex/vendor/aarch64-apple-darwin/codex/codex"
+        XCTAssertEqual(AgentKindClassifier.classify(processName: codex + " exec", executable: codex), .codex)
+        XCTAssertTrue(AgentKindClassifier.cpuCountsTowardBusy(processName: codex + " exec", executable: codex))
+    }
+
+    /// macOS runs CursorUIViewService on every Mac. It is not Cursor.
+    func testSystemCursorUIViewServiceIsNotCursor() {
+        let service = "/System/Library/PrivateFrameworks/TextInputUIMacHelper.framework/Versions/A/XPCServices/CursorUIViewService.xpc/Contents/MacOS/CursorUIViewService"
+        XCTAssertNil(AgentKindClassifier.classify(processName: service))
+        XCTAssertNil(AgentKindClassifier.classify(processName: service, executable: service))
+        let cursorHelper = "/Applications/Cursor.app/Contents/Frameworks/Cursor Helper (GPU).app/Contents/MacOS/Cursor Helper (GPU)"
+        XCTAssertEqual(AgentKindClassifier.classify(processName: cursorHelper + " --type=gpu", executable: cursorHelper), .cursor)
+    }
 }

@@ -1,18 +1,22 @@
 public enum AgentKindClassifier: Sendable {
-    public static func classify(processName: String) -> AgentKind? {
+    /// `executable` is argv[0] from `ps -o comm=`. Bundle and helper checks read only that, so an
+    /// argument naming `Foo.app/` can't hide a CLI. Without it they read the whole command line.
+    public static func classify(processName: String, executable: String? = nil) -> AgentKind? {
         let lowered = processName.lowercased()
-        let n = basename(processName)
-        if n == "cursor-agent" || n.hasPrefix("cursor-agent") { return .cursor }
-        if n == "cursor" || n.hasPrefix("cursor") { return .cursor }
+        let exe = executable?.lowercased() ?? lowered
+        let n = executable.map { String($0.split(separator: "/").last ?? "").lowercased() } ?? basename(processName)
+        if n.hasPrefix("cursor-agent") { return .cursor }
+        // Cursor and its helpers. Not macOS's own CursorUIViewService.
+        if n == "cursor" || n.hasPrefix("cursor ") { return .cursor }
 
-        if isClaudeBundledAgent(lowered) || isClaudeDesktopMain(lowered) { return .claudeCode }
-        if isClaudeDesktop(lowered) { return nil }
+        if isClaudeBundledAgent(exe) || isClaudeDesktopMain(exe) { return .claudeCode }
+        if isClaudeDesktop(exe) { return nil }
 
-        if isClaudeCodeCLI(basename: n, loweredCommand: lowered) { return .claudeCode }
+        if isClaudeCodeCLI(basename: n, loweredCommand: lowered, executable: exe) { return .claudeCode }
         if n == "codex" || n.hasPrefix("codex") { return .codex }
         if isCodexNodeWrapper(basename: n, loweredCommand: lowered) { return .codex }
 
-        if isOpenCodeDesktop(basename: n, loweredCommand: lowered) { return nil }
+        if isOpenCodeDesktop(basename: n, loweredCommand: exe) { return nil }
         if isOpenCodeCLI(basename: n, loweredCommand: lowered) { return .openCode }
         return nil
     }
@@ -25,12 +29,13 @@ public enum AgentKindClassifier: Sendable {
         return name.lowercased()
     }
 
-    public static func cpuCountsTowardBusy(processName: String) -> Bool {
-        switch classify(processName: processName) {
+    public static func cpuCountsTowardBusy(processName: String, executable: String? = nil) -> Bool {
+        let exe = (executable ?? processName).lowercased()
+        switch classify(processName: processName, executable: executable) {
         case .claudeCode:
-            return !isClaudeDesktopMain(processName.lowercased())
+            return !isClaudeDesktopMain(exe)
         case .codex:
-            return !isCodexDesktop(processName.lowercased())
+            return !isCodexDesktop(exe)
         case .cursor, .openCode, .none:
             return false
         }
@@ -38,8 +43,9 @@ public enum AgentKindClassifier: Sendable {
 
     /// Commands this agent process runs count toward busy. OpenCode's own CPU does not count,
     /// but its commands do. Cursor's editor tree and the desktop apps' main processes do not.
-    public static func commandsCountTowardBusy(processName: String) -> Bool {
-        cpuCountsTowardBusy(processName: processName) || classify(processName: processName) == .openCode
+    public static func commandsCountTowardBusy(processName: String, executable: String? = nil) -> Bool {
+        cpuCountsTowardBusy(processName: processName, executable: executable)
+            || classify(processName: processName, executable: executable) == .openCode
     }
 
     /// Require a desktop executable path: bare CLI prompts can contain helper names.
@@ -81,8 +87,8 @@ public enum AgentKindClassifier: Sendable {
         return false
     }
 
-    static func isClaudeCodeCLI(basename n: String, loweredCommand: String) -> Bool {
-        if loweredCommand.contains("claude helper") { return false }
+    static func isClaudeCodeCLI(basename n: String, loweredCommand: String, executable: String) -> Bool {
+        if executable.contains("claude helper") { return false }
         if n == "claude" { return true }
         if n.hasPrefix("claude") { return true }
         if n == "node" || n == "nodejs" {

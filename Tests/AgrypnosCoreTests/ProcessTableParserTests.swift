@@ -39,4 +39,12 @@ final class ProcessTableParserTests: XCTestCase {
         XCTAssertEqual(rows[0].cpuPercent, 6.1, accuracy: 0.01)
         XCTAssertEqual(AgentKindClassifier.classify(processName: rows[0].name), .claudeCode)
     }
+
+    func testExecutablesKeepTheirSpaces() {
+        let out = "  775 /System/Library/CursorUIViewService\n 3687 /Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)\nnot a row\n"
+        let names = ProcessTableParser.parseExecutables(stdout: out)
+        XCTAssertEqual(names[775], "/System/Library/CursorUIViewService")
+        XCTAssertEqual(names[3687], "/Applications/Claude.app/Contents/Frameworks/Claude Helper (Renderer).app/Contents/MacOS/Claude Helper (Renderer)")
+        XCTAssertEqual(names.count, 2)
+    }
 }
