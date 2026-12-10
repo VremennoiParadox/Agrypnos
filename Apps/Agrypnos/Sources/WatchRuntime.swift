@@ -106,6 +106,8 @@ final class WatchRuntime {
     var questionExpiredAt: TimeInterval?
     /// This Telegram bot's name, from `getMe`, so commands addressed to another bot are skipped.
     var telegramBotUsername: String?
+    /// The grant alert is up. Its modal loop still handles the hotkey; a second prompt must not stack.
+    var installingGrant = false
 
     init(
         store: PreferencesStore = PreferencesStore(),

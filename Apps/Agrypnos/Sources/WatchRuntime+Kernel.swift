@@ -9,7 +9,9 @@ extension WatchRuntime {
     @discardableResult
     func armKernel(allowInstall: Bool = true, grantMissingNote: String = AgrypnosCopy.grantMissing) -> Bool {
         var result = setKernel(true)
-        if result == .grantMissing, allowInstall {
+        if result == .grantMissing, allowInstall, !installingGrant {
+            installingGrant = true
+            defer { installingGrant = false }
             if installGrant() {
                 result = setKernel(true)
             }

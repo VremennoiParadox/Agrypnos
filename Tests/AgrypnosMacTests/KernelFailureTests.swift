@@ -94,3 +94,22 @@ final class KernelFailureTests: XCTestCase {
         XCTAssertFalse(fixture.runtime.engaged)
     }
 }
+
+@MainActor
+final class GrantPromptReentryTests: XCTestCase {
+    /// The grant alert runs a modal loop that still handles the hotkey. A second press must not stack
+    /// a second alert or admin prompt on the first.
+    func testHotkeyDuringTheGrantPromptDoesNotOpenASecondOne() {
+        let fixture = RuntimeFixture()
+        fixture.grantMissing = true
+        var installs = 0
+        fixture.runtime.installGrant = { [unowned fixture] in
+            installs += 1
+            fixture.runtime.setEngaged(true)
+            return false
+        }
+        fixture.runtime.setEngaged(true)
+        XCTAssertEqual(installs, 1)
+        XCTAssertFalse(fixture.runtime.engine.engaged)
+    }
+}
