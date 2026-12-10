@@ -5,6 +5,8 @@ public enum CodexAlertHook {
 
     public static let flag = "--codex-alert-hook"
     public static let commandTimeoutSeconds = 5
+    /// Under Discord's 2,000-character message limit (Telegram allows 4,096).
+    public static let maxNoticeCharacters = 1_900
 
     public static func notice(_ data: Data) -> String? {
         guard data.count <= 256 * 1024,
@@ -18,7 +20,7 @@ public enum CodexAlertHook {
             if questions.contains(where: { $0["isSecret"] as? Bool == true }) { return text }
             let lines = questions.compactMap { $0["question"] as? String }.filter { !$0.isEmpty }
             if !lines.isEmpty { text += "\n\n" + lines.joined(separator: "\n") }
-            return text
+            return text.count > maxNoticeCharacters ? String(text.prefix(maxNoticeCharacters - 1)) + "…" : text
         }
         if event == "PermissionRequest", tool == "Bash" || tool == "apply_patch" {
             return "Codex is waiting for an approval."

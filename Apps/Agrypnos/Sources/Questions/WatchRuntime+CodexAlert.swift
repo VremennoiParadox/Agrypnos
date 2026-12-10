@@ -127,9 +127,8 @@ extension WatchRuntime {
         if channels.contains(.discord),
            let token = secrets.discordBotToken,
            let channel = secrets.discordChannelId,
-           let request = DiscordInboundRequestFactory.channelMessage(
-               botToken: token, channelId: channel, content: sentence
-           ) {
+           // The agent wrote this text: no mentions or pings from it.
+           let request = DiscordQuestionMessage.notice(sentence, botToken: token, channelID: channel) {
             requests.append(request)
         }
         if channels.contains(.telegram),
