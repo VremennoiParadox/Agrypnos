@@ -2,7 +2,7 @@
   <img src="docs/readme/agrypnos-eye.png" width="240" alt="Agrypnos icon">
   <h1>Agrypnos</h1>
   <p><b>Close the lid. Your coding agents keep working.</b></p>
-  <p>A small macOS menu-bar app that keeps your Mac awake with the lid shut while your agents run, and lets it sleep again when the wait after agent signals stop ends, or when you say so.</p>
+  <p>A small macOS menu-bar app that keeps your Mac awake with the lid shut while your agents run, and lets it sleep again once their activity has stopped for a wait you set, or when you say so.</p>
   <p>
     <a href="https://github.com/VremennoiParadox/Agrypnos/actions/workflows/core.yml"><img src="https://github.com/VremennoiParadox/Agrypnos/actions/workflows/core.yml/badge.svg" alt="Core tests"></a>
     <img src="https://img.shields.io/badge/macOS-14%2B-black?logo=apple" alt="macOS 14+">
@@ -54,14 +54,11 @@ The usual keep-awake tricks don't help here. Power assertions (what `caffeinate`
 
 ## Install
 
-There's no signed download yet, so you build it yourself. You need macOS 14 or later and Xcode.
+You need macOS 14 or later.
 
-```bash
-git clone https://github.com/VremennoiParadox/Agrypnos.git
-cd Agrypnos
-./Scripts/build-macos.sh
-open dist/Agrypnos.app
-```
+1. Download [Agrypnos.dmg](https://github.com/VremennoiParadox/Agrypnos/releases/latest/download/Agrypnos.dmg) from the [latest release](https://github.com/VremennoiParadox/Agrypnos/releases/latest).
+2. Open it and drag **Agrypnos** into **Applications**.
+3. Open Agrypnos from **Applications**. Run it from there, not from the disk image: the Claude Code and Codex hooks remember where the app is.
 
 An eye appears in the menu bar. That's Agrypnos. It has no Dock icon and no settings window. Everything lives in the menu-bar popover.
 
@@ -74,6 +71,17 @@ The first time you turn Keep awake on, Agrypnos asks to install a small sudoers 
 
 macOS asks for your password once. To remove it later, see [Uninstall](#uninstall).
 
+### Build from source
+
+You need Xcode.
+
+```bash
+git clone https://github.com/VremennoiParadox/Agrypnos.git
+cd Agrypnos
+./Scripts/build-macos.sh
+open dist/Agrypnos.app
+```
+
 ## Quick start
 
 1. Click the eye in the menu bar. The popover opens on **Watch**.
@@ -81,7 +89,7 @@ macOS asks for your password once. To remove it later, see [Uninstall](#uninstal
 3. Turn on **Keep awake**. The menu-bar eye turns **purple** for Agents. The eye is gray when off, blue for ∞, and gold on a timer. It stays the same size in every mode.
 4. Start your agent and close the lid.
 
-Agrypnos waits until the lid has really closed (a single flicker of the lid sensor doesn't count), then turns the keyboard backlight off and puts the panel to sleep. Keep awake still holds the Mac awake, so your agents keep running. (Prefer a dimmed panel? Pick **Dim panel** in **Power**.) When the wait after agent signals stop ends (2 minutes by default), Keep awake turns off. If the lid is still closed, Agrypnos also asks the Mac to sleep.
+Agrypnos waits until the lid has really closed (a single flicker of the lid sensor doesn't count), then turns the keyboard backlight off and puts the panel to sleep. Keep awake still holds the Mac awake, so your agents keep running. (Prefer a dimmed panel? Pick **Dim panel** in **Power**.) When the wait after agent signals stop ends (5 minutes by default), Keep awake turns off. If the lid is still closed, Agrypnos also asks the Mac to sleep.
 
 Want it on until you say stop? Pick `∞` instead and turn it off yourself.
 
@@ -113,7 +121,7 @@ If Agrypnos never saw your brightness before the lid closed, it won't guess one 
 
 ### How it knows your agents are busy
 
-It only looks at your own Mac, and only at the tools you leave checked under **Agents**. A tool counts as busy when its process is running and one of its session files changed in the last 45 seconds. For Claude Code and the Codex CLI, a running process that uses 5% CPU or more also counts. The Claude and Codex desktop apps' own CPU use doesn't.
+It only looks at your own Mac, and only at the tools you leave checked under **Agents**. A tool counts as busy when its process is running and one of its session files changed in the last 45 seconds. For Claude Code and the Codex CLI, a running process that uses 5% CPU or more at two checks in a row (about 10 seconds apart) also counts. A moment's spike doesn't: open sessions briefly use CPU even when nothing is running. The Claude and Codex desktop apps' own CPU use doesn't.
 
 Commands a tool runs count too. When Claude Code, Codex, or OpenCode runs a command in a shell, like a build or a test run, that command's CPU counts toward the tool, so a long test run doesn't look idle while the agent waits for it. Servers a tool starts directly, like MCP or language servers, don't count. Cursor's commands don't either, because Cursor's own terminals look the same (see the tip below).
 
@@ -134,7 +142,7 @@ Commands a tool runs count too. When Claude Code, Codex, or OpenCode runs a comm
 
 It reads file modification times, not what's inside the files. If Cursor is selected, a nested `/subagents/*.jsonl` file counts the same way.
 
-Once Agrypnos has seen work since you turned Keep awake on, it starts the wait after agent signals stop each time the busy signals stop. New activity starts the wait over. You can set it from 1 minute 30 seconds to 10 minutes. When the wait runs out, Keep awake turns off. If Agrypnos never saw any work since you turned it on, Keep awake stays on. The wait is there because an agent can go quiet for a while between file writes, and that shouldn't look like the end of the run.
+Once Agrypnos has seen work since you turned Keep awake on, it starts the wait after agent signals stop each time the busy signals stop. New activity starts the wait over. You can set it from 3 to 10 minutes; new installs start at 5. When the wait runs out, Keep awake turns off. If Agrypnos never saw any work since you turned it on, Keep awake stays on. The wait is there because an agent can go quiet for a while between file writes, and that shouldn't look like the end of the run.
 
 Agrypnos can't tell whether a model is "thinking". It only sees processes, files, and the CPU of commands they run, so pick a wait after agent signals stop that fits how your agents work. While a model writes a long reply, Claude Code writes nothing to its session file and uses little CPU until the reply is done. A reply that takes longer than about 45 seconds plus your wait ends Keep awake mid-turn, so raise the wait if your agents write long replies.
 
@@ -147,10 +155,10 @@ Agrypnos can't tell whether a model is "thinking". It only sees processes, files
 - **Wait after agent signals stop ended.** Only when How long is **Agents**.
 - **Low battery.** On battery, at the level you set (15% by default, 5–100%).
 - **Thermal pressure.** When macOS reports a serious or critical thermal state for a minute. You can turn this off in **Power**.
-- **Low Power Mode.** On battery with Low Power Mode on, Keep awake that Agrypnos took over at launch (see below) turns off. Keep awake you turned on yourself, from the popover, the hotkey, or `/arm`, stays on.
+- **Low Power Mode.** On battery with Low Power Mode on, Keep awake that Auto-on turned on, or that Agrypnos took over at launch (see below), turns off. Keep awake you turned on yourself, from the popover, the hotkey, or `/arm`, stays on.
 - **Unanswered question.** A forwarded agent question got no answer for 10 minutes. See [Question notifications](#question-notifications-beta).
 
-If the lid is confirmed closed when one of these happens, Agrypnos also asks the Mac to sleep. The timer asks unless the lid is known to be open. Neither asks while someone is using the Mac: when there was keyboard or mouse input in the last minute and the Mac has no lid, or its lid is closed with an external display connected.
+If the lid is confirmed closed when one of these happens, Agrypnos also asks the Mac to sleep. The timer asks unless the lid is known to be open. Agrypnos skips that sleep when someone seems to be using the Mac: there was keyboard or mouse input in the last minute, and the Mac has no lid or has an external display connected.
 
 Keep awake also ends in these cases:
 
@@ -214,7 +222,7 @@ If the bot doesn't answer, the Mac is probably asleep. Nothing relays commands w
    <img src="Apps/Agrypnos/Resources/Assets.xcassets/guide-telegram-botfather.imageset/guide-telegram-botfather.png" width="520" alt="BotFather reply with the bot token">
 
 3. Open your new bot and tap **Start** (or send it anything). Telegram only knows your chat id after you've messaged the bot.
-4. In a browser, open `https://api.telegram.org/bot<token>/getUpdates` with your token in place of `<token>`. Find `"chat":{"id":` and copy the number after it. The number after `"from":{"id":` is your Telegram user id. In a private chat with the bot, the two numbers match.
+4. In a browser, open `https://api.telegram.org/bot<token>/getUpdates` with your token in place of `<token>`. Find `"chat":{"id":` and copy the number after it. The number after `"from":{"id":` (not shown in the screenshot) is your Telegram user id. In a private chat with the bot, the two numbers match.
 
    <img src="Apps/Agrypnos/Resources/Assets.xcassets/guide-telegram-getupdates.imageset/guide-telegram-getupdates.png" width="520" alt="getUpdates response with the chat id highlighted">
 
@@ -276,7 +284,7 @@ Use either bot or both. Leave a bot's fields empty to skip it.
 1. Turn on **Watch-end POST** and save at least one bot.
 2. In **Watch**, set How long to **Agents** and turn on Keep awake.
 3. Start an agent from one of the checked tools, so Agrypnos sees it working.
-4. Let it finish, then let the wait after agent signals stop run out (2 minutes by default).
+4. Let it finish, then let the wait after agent signals stop run out (5 minutes by default).
 5. You should get exactly one message, and Keep awake turns off.
 
 To test the timer message, set a custom duration of 1 minute, turn on Keep awake, and leave the lid open. After a minute Keep awake turns off and you get the timer message. With the lid open, the Mac stays awake.
@@ -294,7 +302,7 @@ Nothing arrived? Check that Watch-end POST is on and the token and id are right.
 - **Clear secrets** in **Notif** deletes every saved token and id from this Mac. Question forwarding stops with them.
 - To kill a bot for good: `/revoke` or `/deletebot` in BotFather, or **Bot → Reset Token** in the Discord Developer Portal.
 
-Secrets live in `~/Library/Application Support/Agrypnos/notif-secrets.json` with mode `0600`. They're not in the Keychain on purpose: an unsigned app asking for your login password looks like exactly the thing you shouldn't trust.
+Secrets live in `~/Library/Application Support/Agrypnos/notif-secrets.json` with mode `0600`. They're kept out of the Keychain on purpose, so Agrypnos never shows a Keychain password prompt.
 
 Telegram holds messages for the bot until someone fetches them. When you first turn **Telegram inbound** on, or quit and relaunch, Agrypnos skips those old messages without running them. If the Mac was asleep when they arrived, the bot replies "Missed while asleep."
 
@@ -354,15 +362,17 @@ To try it, ask OpenCode in a terminal chat to use its native question tool to as
 
 Setup adds a `PreToolUse` hook for `AskUserQuestion` to `~/.claude/settings.json`. It merges into the file and keeps your other hooks. In an interactive session, Claude Code holds hooks until you trust the folder. If Agrypnos isn't running, the hook gives up within 2 seconds and Claude Code asks in the terminal as usual. **Disable** removes only the Agrypnos hook.
 
+While a question is on your bot, Claude Code can't show it. Use the Mac's keyboard or mouse and Agrypnos hands the question back to Claude Code within about 5 seconds, so you can answer it there. Your bot then says it's waiting on your Mac.
+
 ### Codex waiting alerts
 
 Codex alerts tell you Codex is waiting. They don't forward or answer the question. Like forwarded questions, they only arrive while Keep awake is on.
 
 1. Save a Telegram token and chat id, or a Discord token and channel id. Inbound, user ids, and Watch-end POST aren't needed.
 2. In **Notif → Question notifications**, click **Enable Codex alerts**.
-3. Use Codex as you already do. No alert arrives until Codex runs the new hook.
+3. Use Codex as you already do.
 
-Setup adds a hook to `~/.codex/hooks.json` for questions (`request_user_input`) and approvals (`Bash`, `apply_patch`). It keeps your other hooks. There's no trust step to do: Codex has no `codex hooks` command, and the ChatGPT app has no documented trust screen. The bot message is "Codex is waiting on you." with the question text (left out if Codex marks it secret), or "Codex is waiting for an approval." If Agrypnos isn't running, Codex works as usual. **Disable** removes the Agrypnos hook.
+Setup adds a hook to `~/.codex/hooks.json` for questions (`request_user_input`) and approvals (`Bash`, `apply_patch`). It keeps your other hooks. There's nothing to approve in Codex. The bot message is "Codex is waiting on you." with the question text (left out if Codex marks it secret), or "Codex is waiting for an approval." If Agrypnos isn't running, Codex works as usual. **Disable** removes the Agrypnos hook.
 
 The Claude Code and Codex hooks run Agrypnos from where it is now. If you move `Agrypnos.app`, click the Enable button again.
 
@@ -390,7 +400,7 @@ Everything is in the popover, one section at a time.
 |---|---|
 | **Watch** | Keep awake, How long (`∞`, `1h`, `3h`, custom minutes, **Agents**, the default) with the time left on a timer, Auto-on when tools look busy (**Agents** only), and when Keep awake last ended |
 | **Power** | Sleep panel (default) or Dim panel, keyboard backlight off, brightness floor (Dim panel only), low-battery auto-off, brightness return time (Dim panel only), thermal auto-off |
-| **Agents** | Which tools count as busy (at least one), wait after agent signals stop (1m 30s–10m), count terminal sessions as busy |
+| **Agents** | Which tools count as busy (at least one), wait after agent signals stop (3m–10m), count terminal sessions as busy |
 | **Notif** | Setup instructions, Watch-end POST, Discord (token, channel, user id, Discord inbound), Telegram (token, chat id, user id, Telegram inbound), Question notifications (BETA), Clear secrets |
 | **General** | Launch at login, global shortcut (default `⌥⌘A`, remappable), Donate (opens GitHub Sponsors in your browser), quit |
 
@@ -399,7 +409,6 @@ Everything is in the popover, one section at a time.
 - Detect every AI tool. It knows the four above.
 - Turn off Wi-Fi or Bluetooth.
 - Blank the screen when you turn Keep awake on.
-- Claim power savings nobody measured.
 - Upload your transcripts or run a shared bot. Question forwarding, if you turn it on, sends the question and its options to your own bot.
 - Report what your agent is doing or when it will finish. `/status` only reports what Agrypnos can see.
 
@@ -418,7 +427,7 @@ Everything is in the popover, one section at a time.
    ```
 
    From a clone of this repo, `./Scripts/ungrant.sh` does both.
-4. Delete `Agrypnos.app`, then its data folder, which holds your bot secrets:
+4. Delete `Agrypnos.app` from **Applications**, then its data folder, which holds your bot secrets:
 
    ```bash
    rm -rf ~/Library/Application\ Support/Agrypnos

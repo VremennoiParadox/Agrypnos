@@ -74,13 +74,20 @@ extension WatchRuntime {
         if !evaluatingQuestionTick, ownsWakeHold, engine.engaged { poll() }
     }
 
-    func questionWaitDecision(agents: AgentSnapshot, observeAgents: Bool) -> (QuestionWaitDecision, [String]) {
+    func questionWaitDecision(agents: AgentSnapshot, observeAgents: Bool,
+                              probePending: Bool = false) -> (QuestionWaitDecision, [String]) {
         guard engine.engaged else { return (.normal, []) }
         if !questionDeadlines.isEmpty {
             // Resolve shorter native lifetimes before the ten-minute watch decision.
             evaluatingQuestionTick = true
             questionRelay.expireDueQuestions()
             evaluatingQuestionTick = false
+        }
+        // No probe result on this tick; one follows. Keep holding and let it decide. Recording the
+        // tick as "could not be checked" would restart the quiet wait every other poll, and it never ends.
+        if probePending {
+            if !questionUnansweredKeys.isEmpty { return (.deferTimeout, []) }
+            return (questionDeadlines.isEmpty ? .normal : .hold, [])
         }
         let decision = questionWaitPolicy.observe(pendingDeadlines: questionDeadlines,
             newlyExpired: questionNewlyExpired, cleared: questionCleared,
@@ -106,6 +113,13 @@ extension WatchRuntime {
             notices.append(text + context)
         }
         return (decision, notices)
+    }
+
+    /// Claude Code shows nothing while its question waits on the bot. Keyboard or mouse input after the
+    /// question arrived means someone is at the Mac, so hand it back to Claude to answer there.
+    func returnClaudeQuestionsIfMacInUse() {
+        guard engine.engaged, let sinceInput = userPresence.secondsSinceInput() else { return }
+        questionRelay.returnToMac(provider: .claudeCode, arrivedBefore: questionUptime() - sinceInput)
     }
 
     func cancelQuestionSleep() {

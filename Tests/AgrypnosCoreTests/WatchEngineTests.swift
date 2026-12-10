@@ -95,20 +95,20 @@ final class WatchEngineTests: XCTestCase {
             ).isEmpty
         )
 
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 119))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 299))
         XCTAssertTrue(
             engine.tick(
-                now: t0.addingTimeInterval(20 + 119),
+                now: t0.addingTimeInterval(20 + 299),
                 safety: .acPower,
                 agents: .idle
             ).isEmpty
         )
         XCTAssertTrue(engine.engaged)
 
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
             engine.tick(
-                now: t0.addingTimeInterval(20 + 120),
+                now: t0.addingTimeInterval(20 + 300),
                 safety: .acPower,
                 agents: .idle
             ),
@@ -135,10 +135,10 @@ final class WatchEngineTests: XCTestCase {
         XCTAssertTrue(engine.settle.sawBusy)
         _ = engine.userSetDuration(.untilAgentsSettle, now: t0.addingTimeInterval(21))
         XCTAssertTrue(engine.settle.sawBusy)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
             engine.tick(
-                now: t0.addingTimeInterval(20 + 120),
+                now: t0.addingTimeInterval(20 + 300),
                 safety: .acPower,
                 agents: .idle
             ),
@@ -182,10 +182,10 @@ final class WatchEngineTests: XCTestCase {
                 kernelSleepDisabled: true
             ).isEmpty
         )
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(300))
         XCTAssertEqual(
             engine.tick(
-                now: t0.addingTimeInterval(120),
+                now: t0.addingTimeInterval(300),
                 safety: .acPower,
                 agents: .idle,
                 kernelSleepDisabled: true
@@ -427,12 +427,12 @@ final class WatchEngineTests: XCTestCase {
                     kind: .cursor
                 )
             ],
-            now: t0.addingTimeInterval(120)
+            now: t0.addingTimeInterval(300)
         )
         XCTAssertFalse(stale.anyBusy)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(120), safety: .acPower, agents: stale),
+            engine.tick(now: t0.addingTimeInterval(300), safety: .acPower, agents: stale),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertFalse(engine.engaged)

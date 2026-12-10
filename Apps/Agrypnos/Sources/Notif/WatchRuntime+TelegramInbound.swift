@@ -17,7 +17,10 @@ extension WatchRuntime {
     }
 
     func beginTelegramInboundPollSession() {
-        store.saveTelegramInboundCursor(store.loadTelegramInboundCursor().startingLaunch())
+        let cursor = store.loadTelegramInboundCursor().startingLaunch()
+        store.saveTelegramInboundCursor(cursor)
+        // The run that stored this wake-miss ended before a wake could promote it. Go live after one drain.
+        if cursor.wakeMiss { inboundPoller.armPostWakePromotion() }
     }
 
     func beginTelegramInboundWakeMissSession() {
@@ -158,11 +161,12 @@ extension WatchRuntime {
 
     func applyTelegramArm(token: String?, chatId: String?) {
         if TelegramInboundIntent.arm.shouldSetEngaged(currentlyEngaged: engine.engaged) == true {
-            setEngaged(true)
+            // Nobody is at the Mac for an admin prompt, and its modal would stall every bot reply.
+            setEngaged(true, allowInstall: false)
         }
         let text = engine.engaged
             ? TelegramInboundCopy.armed(duration: engine.preferences.duration)
-            : TelegramInboundCopy.armFailed
+            : armNeedsGrant ? TelegramInboundCopy.armNeedsGrant : TelegramInboundCopy.armFailed
         sendTelegramInboundReply(text, token: token, chatId: chatId)
     }
 

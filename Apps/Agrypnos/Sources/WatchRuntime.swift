@@ -96,6 +96,8 @@ final class WatchRuntime {
     var idleProbeTicks: Int = 0
     var diagnostics = WatchDiagnostics()
     var ownsWakeHold = false
+    var installGrant: () -> Bool = GrantInstaller.installViaNativeAuth
+    var armNeedsGrant = false
 
     init(
         store: PreferencesStore = PreferencesStore(),
@@ -391,10 +393,10 @@ final class WatchRuntime {
     }
 
     @discardableResult
-    func setEngaged(_ on: Bool, auto: Bool = false) -> HygieneApplyResult {
+    func setEngaged(_ on: Bool, auto: Bool = false, allowInstall: Bool = true) -> HygieneApplyResult {
         if on {
             let grantNote = auto ? AgrypnosCopy.autoArmGrantMissing : AgrypnosCopy.grantMissing
-            guard armKernel(allowInstall: !auto, grantMissingNote: grantNote) else { return HygieneApplyResult() }
+            guard armKernel(allowInstall: allowInstall && !auto, grantMissingNote: grantNote) else { return HygieneApplyResult() }
             resetQuestionWatchForNewArm()
             invalidateAgentProbe()
             idlePostTask?.cancel()

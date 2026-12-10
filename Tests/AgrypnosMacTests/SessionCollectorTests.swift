@@ -26,6 +26,29 @@ final class SessionCollectorTests: XCTestCase {
         XCTAssertTrue(files.values.contains { $0.url.lastPathComponent == "opencode.db-wal" })
     }
 
+    /// A month of sessions is thousands of files. An idle tree that size must still read as idle,
+    /// or the wait after agent signals stop never completes and Keep awake stays on.
+    func testLargeIdleSessionTreeIsACompleteIdleObservation() throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let old = Date().addingTimeInterval(-3600)
+        for session in 0..<25 {
+            let dir = root.appendingPathComponent("session-\(session)")
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            for file in 0..<200 {
+                FileManager.default.createFile(atPath: dir.appendingPathComponent("\(file).jsonl").path,
+                                               contents: nil, attributes: [.modificationDate: old])
+            }
+        }
+        let now = Date()
+        let files = SessionFileWalker.walk(root: root, kind: .claudeCode, now: now, freshness: 45, countTerminalSessions: false)
+        XCTAssertTrue(files.complete)
+        let snapshot = AgentHeuristicEngine().evaluate(
+            processes: [ProcessRecord(pid: 1, cpuPercent: 0, name: "claude")], sessionWrites: files.values, now: now)
+        let observation = AgentProbeObservation(snapshot: snapshot, startedAt: now, completedAt: now, complete: files.complete)
+        XCTAssertEqual(observation.settleBusy(included: [.claudeCode], now: now), false)
+    }
+
     func testFutureFileCannotEstablishACompleteIdleObservation() throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString)
         let file = root.appendingPathComponent("agent-transcripts/session.jsonl")

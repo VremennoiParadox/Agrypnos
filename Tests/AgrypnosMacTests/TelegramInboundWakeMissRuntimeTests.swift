@@ -116,4 +116,31 @@ final class TelegramInboundWakeMissRuntimeTests: XCTestCase {
         XCTAssertEqual(saved.offset, 42)
         XCTAssertEqual(saved.drain, .live)
     }
+
+    /// The app died while the Mac slept, so no wake promoted the stored wake-miss. A cold start
+    /// drains once, then goes live. It must not answer "Missed while asleep" to everything after.
+    func testColdStartWithStoredWakeMissGoesLiveAfterOneDrain() {
+        let fixture = fixture()
+        fixture.runtime.store.saveTelegramInboundCursor(
+            TelegramInboundCursor(offset: 40, seeded: false, wakeMiss: true)
+        )
+        fixture.runtime.beginTelegramInboundPollSession()
+        let drained = fixture.runtime.store.loadTelegramInboundCursor()
+        XCTAssertEqual(drained.drain, .wakeMiss)
+
+        fixture.runtime.finishTelegramInboundPoll(
+            generation: 0, fetchedToken: "123:token", cursor: drained,
+            updates: [TelegramInboundUpdate(updateId: 41, chatId: "99", text: "/arm")]
+        )
+        XCTAssertFalse(fixture.runtime.engine.engaged)
+        let live = fixture.runtime.store.loadTelegramInboundCursor()
+        XCTAssertEqual(live.drain, .live)
+        XCTAssertEqual(live.offset, 42)
+
+        fixture.runtime.finishTelegramInboundPoll(
+            generation: 0, fetchedToken: "123:token", cursor: live,
+            updates: [TelegramInboundUpdate(updateId: 42, chatId: "99", text: "/arm")]
+        )
+        XCTAssertTrue(fixture.runtime.engine.engaged)
+    }
 }

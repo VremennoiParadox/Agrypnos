@@ -64,6 +64,25 @@ final class TimedWatchRuntimeTests: XCTestCase {
         XCTAssertFalse(fixture.messages.contains { $0.contains("Keep awake is unchanged.") })
     }
 
+    /// A hold that will not clear makes the timer expire again on every poll. One message, not one per poll.
+    func testTimerMessageIsNotRepeatedWhileKernelClearFails() async {
+        let fixture = RuntimeFixture()
+        fixture.notifSecrets = NotifSecrets(telegramBotToken: "123:token", telegramChatId: "99")
+        let start = arm(fixture)
+        fixture.runtime.engine.preferences.notifEnabled = true
+        fixture.kernelWriteSucceeds = false
+        expire(fixture, start: start)
+        await fixture.waitForPost()
+        fixture.completePost()
+        await fixture.waitForCompletion()
+        XCTAssertTrue(fixture.runtime.engaged)
+        expire(fixture, start: start)
+        for _ in 0..<100 { await Task.yield() }
+        XCTAssertEqual(fixture.postReasons, [.timerExpired])
+        XCTAssertTrue(fixture.runtime.engaged)
+        fixture.completePost()
+    }
+
     func testUnknownLidAtTimerExpiryRequestsSleep() {
         let fixture = RuntimeFixture()
         let start = arm(fixture)

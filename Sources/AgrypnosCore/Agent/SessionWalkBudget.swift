@@ -2,7 +2,10 @@ import Foundation
 
 /// Cap session-tree walks. Newest mtime first; stop a kind once a fresh busy file exists.
 public enum SessionWalkBudget: Sendable {
-    public static let maxVisited = 4000
+    /// A walk that hits this reads as unknown, never idle, so the wait after agent signals stop
+    /// cannot finish. Keep it above a real session tree: a month of heavy use is thousands of files.
+    /// ponytail: fixed cap, about a second of stat calls. Prune by age if trees outgrow it.
+    public static let maxVisited = 50_000
 
     public static func walksKind(_ kind: AgentKind, included: Set<AgentKind>) -> Bool {
         included.contains(kind)

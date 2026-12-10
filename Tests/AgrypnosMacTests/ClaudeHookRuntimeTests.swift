@@ -33,6 +33,25 @@ final class ClaudeHookRuntimeTests: XCTestCase {
         XCTAssertTrue(disabled.contains("brainrot-state.sh"))
     }
 
+    /// Dotfile managers keep settings.json as a symlink. Enable writes through it and leaves the link.
+    func testEnableWritesThroughASymlinkedSettingsFile() async throws {
+        let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
+        try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
+        defer { try? FileManager.default.removeItem(at: root) }
+        let real = root.appendingPathComponent("dotfiles-settings.json")
+        try Self.brainrot.write(to: real)
+        let link = root.appendingPathComponent("settings.json")
+        try FileManager.default.createSymbolicLink(at: link, withDestinationURL: real)
+        let runtime = makeRuntime(settings: link)
+        defer { stop(runtime) }
+        let enabled = await runtime.enableClaudeQuestionHook()
+        XCTAssertTrue(enabled)
+        XCTAssertTrue(String(data: try Data(contentsOf: real), encoding: .utf8)!.contains("--claude-question-hook"))
+        XCTAssertEqual(try FileManager.default.destinationOfSymbolicLink(atPath: link.path), real.path)
+        runtime.disableClaudeQuestionHook()
+        XCTAssertFalse(String(data: try Data(contentsOf: real), encoding: .utf8)!.contains("--claude-question-hook"))
+    }
+
     func testEnableCreatesMissingSettingsFileWithoutTouchingHome() async throws {
         let root = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString, isDirectory: true)
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)

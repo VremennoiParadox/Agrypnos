@@ -69,6 +69,34 @@ final class QuestionTimeoutRuntimeTests: XCTestCase {
         }
     }
 
+    /// Every other poll tick only starts a probe. Those ticks must not restart the quiet wait,
+    /// or a question that timed out while agents looked busy keeps Keep awake on for good.
+    func testDeferredTimeoutEndsAfterTheQuietWaitAcrossProbeTicks() async {
+        let fixture = RuntimeFixture()
+        fixture.beginQuestionWatch()
+        fixture.runtime.questionRelayDidChange(.observed(key, 600))
+        fixture.questionUptime = 600
+        fixture.runtime.questionRelayDidChange(.expired(key))
+        let busy = AgentSnapshot(reports: [AgentReport(kind: .codex, processRunning: true,
+            cpuBusy: false, recentSessionWrite: true, isBusy: true)])
+        fixture.runtime.finishPollTick(now: Date(timeIntervalSince1970: 600), safety: safe,
+            agents: busy, kernel: true, observeAgents: true)
+        await fixture.waitForQuestionNotice()
+        fixture.completeQuestionNotice()
+        XCTAssertTrue(fixture.runtime.engine.engaged)
+        for step in 1...80 where fixture.runtime.engine.engaged {
+            fixture.questionUptime = 600 + Double(step) * 5
+            let probeOnly = step % 2 == 1
+            fixture.runtime.finishPollTick(now: Date(timeIntervalSince1970: fixture.questionUptime), safety: safe,
+                agents: AgentSnapshot(reports: []), kernel: true, observeAgents: !probeOnly, probePending: probeOnly)
+        }
+        XCTAssertFalse(fixture.runtime.engine.engaged)
+        XCTAssertEqual(fixture.runtime.engine.preferences.lastWatchEnd?.reason, .questionUnanswered)
+        await fixture.waitForQuestionNotice()
+        fixture.completeQuestionNotice()
+        await fixture.waitForCompletion()
+    }
+
     func testRearmDuringMessageCancelsOldSleepAndLidOpeningSkipsSleep() async {
         for rearm in [true, false] {
             let fixture = RuntimeFixture()
@@ -200,5 +228,36 @@ final class QuestionTimeoutRuntimeTests: XCTestCase {
         fixture.completeQuestionNotice()
         await fixture.waitForCompletion()
         XCTAssertEqual(fixture.sleepRequests, 0)
+    }
+
+    func testRuntimeHandsClaudeQuestionBackOnlyAfterInputThatFollowedIt() async {
+        let fixture = RuntimeFixture()
+        fixture.beginQuestionWatch()
+        let runtime = fixture.runtime!
+        var localReturns = 0
+        runtime.questionRelay = QuestionRelayCoordinator(settings: {
+            QuestionRelaySettings(enabled: true, includedKinds: [.claudeCode],
+                telegram: TelegramQuestionDestination(token: "fixture", chatID: "9", userID: "42"), watchArmed: true)
+        }, transport: { request in
+            let sent = #"{"ok":true,"result":{"message_id":18,"chat":{"id":9}}}"#
+            return QuestionHTTPResponse(statusCode: 200, body: Data((request.url.path.hasSuffix("/sendMessage") ? sent : #"{"ok":true}"#).utf8))
+        }, uptime: { [unowned fixture] in fixture.questionUptime },
+           onChange: { [weak runtime] event in runtime?.questionRelayDidChange(event) })
+        let claude = QuestionKey(provider: .claudeCode, instanceID: "/p", sessionID: "s", requestID: "t")
+        fixture.questionUptime = 100
+        XCTAssertTrue(runtime.questionRelay.receive(QuestionBatch(key: claude, questions: [AgentQuestion(id: "q",
+            prompt: "Choose?", options: [QuestionOption(id: "a", label: "A")])], receivedUptime: 100, deadlineUptime: 700),
+            submit: { _ in .unconfirmed }, returnLocal: { localReturns += 1 }))
+        fixture.questionUptime = 104
+        fixture.secondsSinceInput = 30
+        runtime.returnClaudeQuestionsIfMacInUse()
+        await fixture.waitForCompletion()
+        XCTAssertEqual(localReturns, 0)
+        fixture.secondsSinceInput = 1
+        runtime.returnClaudeQuestionsIfMacInUse()
+        await fixture.waitForCompletion()
+        XCTAssertEqual(localReturns, 1)
+        XCTAssertTrue(runtime.questionDeadlines.isEmpty)
+        XCTAssertTrue(runtime.engine.engaged)
     }
 }

@@ -187,6 +187,8 @@ public enum TelegramInboundCopy: Sendable {
     public static let keepOn = "Keep awake is on."
     public static let keepOff = "Keep awake is off."
     public static let armFailed = "Couldn't turn Keep awake on."
+    public static let armNeedsGrant =
+        "Couldn't turn Keep awake on. It needs the one-time lid-close grant. Turn Keep awake on once at the Mac to install it."
     public static let disarmFailed = "Couldn't confirm the wake hold cleared. The Mac may still be held awake."
     public static let commandsHelp = "Commands on your Telegram bot: arm, disarm, status."
     public static let missedWhileAsleep =

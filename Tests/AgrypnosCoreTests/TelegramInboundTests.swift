@@ -374,6 +374,7 @@ final class TelegramInboundCopyTests: XCTestCase {
             TelegramInboundCopy.keepOn,
             TelegramInboundCopy.keepOff,
             TelegramInboundCopy.armFailed,
+            TelegramInboundCopy.armNeedsGrant,
             TelegramInboundCopy.disarmFailed,
             TelegramInboundCopy.commandsHelp,
             TelegramInboundCopy.help,

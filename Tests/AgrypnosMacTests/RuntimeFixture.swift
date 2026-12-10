@@ -14,6 +14,8 @@ final class RuntimeFixture {
     var kernelWriteHook: ((Bool) -> Void)?
     var kernelUnknown = false
     var kernelWriteSucceeds = true
+    var grantMissing = false
+    var grantInstalls = 0
     var sleepRequests = 0
     var sleepExit: Int32 = 0
     var panelSleepRequests = 0
@@ -34,6 +36,7 @@ final class RuntimeFixture {
             readLid: { [unowned self] in self.lidUnknown ? nil : self.lidClosed },
             readKernel: { [unowned self] in self.kernelUnknown ? .unknown : (self.kernelHeld ? .held : .clear) },
             setKernel: { [unowned self] held in
+                if self.grantMissing { return .grantMissing }
                 guard self.kernelWriteSucceeds else { return .failed("fixture failure") }
                 self.kernelHeld = held; self.kernelWriteHook?(held); return .ok },
             runCommand: { [unowned self] _, args in
@@ -58,6 +61,7 @@ final class RuntimeFixture {
             readNotifSecrets: { [unowned self] in self.notifSecrets }
         )
         runtime.questionUptime = { [unowned self] in self.questionUptime }
+        runtime.installGrant = { [unowned self] in self.grantInstalls += 1; return false }
         runtime.userPresence = UserPresence(secondsSinceInput: { [unowned self] in self.secondsSinceInput },
                                             externalDisplayOnline: { [unowned self] in self.externalDisplay })
         runtime.hygieneDevices = HygieneDevices(canSetBrightness: { true }, brightness: { nil },
@@ -96,7 +100,7 @@ final class RuntimeFixture {
         let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false,
                                 thermalSerious: false, lowPowerMode: false)
         runtime.finishPollTick(now: start, safety: safe, agents: busy, kernel: true, observeAgents: true)
-        for seconds in stride(from: 5, through: 125, by: 5) {
+        for seconds in stride(from: 5, through: 305, by: 5) {
             runtime.finishPollTick(now: start.addingTimeInterval(Double(seconds)), safety: safe,
                                    agents: AgentSnapshot(reports: []), kernel: true, observeAgents: true)
         }

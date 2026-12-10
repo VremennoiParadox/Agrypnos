@@ -12,9 +12,9 @@ final class WatchIdlePostHoldTests: XCTestCase {
         _ = engine.userSetEngaged(true, now: t0)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
 
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(20 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(20 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertFalse(engine.engaged)
@@ -22,10 +22,10 @@ final class WatchIdlePostHoldTests: XCTestCase {
         XCTAssertEqual(engine.statusItemState, .agents)
         XCTAssertNil(engine.preferences.lastWatchEnd)
 
-        let status = engine.telegramWatchStatus(now: t0.addingTimeInterval(20 + 120))
+        let status = engine.telegramWatchStatus(now: t0.addingTimeInterval(20 + 300))
         XCTAssertTrue(status.engaged)
         XCTAssertNil(status.lastWatchEnd)
-        let reply = TelegramWatchStatusCopy.reply(status, now: t0.addingTimeInterval(20 + 120))
+        let reply = TelegramWatchStatusCopy.reply(status, now: t0.addingTimeInterval(20 + 300))
         XCTAssertFalse(reply.lowercased().contains("ended"))
         XCTAssertTrue(reply.contains(TelegramInboundCopy.keepOn))
     }
@@ -37,14 +37,14 @@ final class WatchIdlePostHoldTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(140))
-        _ = engine.tick(now: t0.addingTimeInterval(140), safety: .acPower, agents: .idle)
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(320))
+        _ = engine.tick(now: t0.addingTimeInterval(320), safety: .acPower, agents: .idle)
 
         engine.completeIdlePostHold()
         XCTAssertFalse(engine.holdingForIdlePost)
         XCTAssertEqual(engine.preferences.lastWatchEnd?.reason, .agentsSettled)
         XCTAssertEqual(engine.statusItemState, .off)
-        XCTAssertFalse(engine.telegramWatchStatus(now: t0.addingTimeInterval(141)).engaged)
+        XCTAssertFalse(engine.telegramWatchStatus(now: t0.addingTimeInterval(321)).engaged)
     }
 
     func testRollbackClearsIdlePostHoldWithoutRecordingThePendingEnd() {
@@ -54,11 +54,11 @@ final class WatchIdlePostHoldTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(140))
-        _ = engine.tick(now: t0.addingTimeInterval(140), safety: .acPower, agents: .idle)
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(320))
+        _ = engine.tick(now: t0.addingTimeInterval(320), safety: .acPower, agents: .idle)
         XCTAssertTrue(engine.holdingForIdlePost)
 
-        _ = engine.rollbackDisarmFailure(now: t0.addingTimeInterval(141), lidClosed: false)
+        _ = engine.rollbackDisarmFailure(now: t0.addingTimeInterval(321), lidClosed: false)
         XCTAssertFalse(engine.holdingForIdlePost)
         XCTAssertTrue(engine.engaged)
         XCTAssertNil(engine.preferences.lastWatchEnd)
@@ -72,8 +72,8 @@ final class WatchIdlePostHoldTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(140))
-        _ = engine.tick(now: t0.addingTimeInterval(140), safety: .acPower, agents: .idle)
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(320))
+        _ = engine.tick(now: t0.addingTimeInterval(320), safety: .acPower, agents: .idle)
         XCTAssertFalse(engine.holdingForIdlePost)
         XCTAssertEqual(engine.preferences.lastWatchEnd?.reason, .agentsSettled)
         XCTAssertEqual(engine.statusItemState, .off)
@@ -93,7 +93,7 @@ final class WatchIdlePostHoldTests: XCTestCase {
         )
         XCTAssertTrue(
             engine.tick(
-                now: t0.addingTimeInterval(20 + 120),
+                now: t0.addingTimeInterval(20 + 300),
                 safety: .acPower,
                 agents: .idle,
                 observeAgents: false
@@ -102,7 +102,7 @@ final class WatchIdlePostHoldTests: XCTestCase {
         XCTAssertTrue(engine.engaged)
         XCTAssertEqual(
             engine.tick(
-                now: t0.addingTimeInterval(20 + 120),
+                now: t0.addingTimeInterval(20 + 300),
                 safety: .acPower,
                 agents: .idle,
                 observeAgents: true
@@ -110,9 +110,9 @@ final class WatchIdlePostHoldTests: XCTestCase {
             []
         )
         XCTAssertTrue(engine.engaged)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(260))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(620))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(260), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(620), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled)]
         )
     }
@@ -124,8 +124,8 @@ final class WatchIdlePostHoldTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0, lidClosed: true)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(140))
-        _ = engine.tick(now: t0.addingTimeInterval(140), safety: .acPower, agents: .idle)
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(320))
+        _ = engine.tick(now: t0.addingTimeInterval(320), safety: .acPower, agents: .idle)
 
         XCTAssertTrue(engine.holdingForIdlePost)
         XCTAssertTrue(engine.lidCloseConfirmed)
@@ -135,7 +135,7 @@ final class WatchIdlePostHoldTests: XCTestCase {
 
         let lidOpenedDuringHold = engine.userSetEngaged(
             false,
-            now: t0.addingTimeInterval(141),
+            now: t0.addingTimeInterval(321),
             lidClosed: engine.userOffLidCloseConfirmed(rawClosed: false)
         )
         XCTAssertFalse(lidOpenedDuringHold.contains(.requestSleep))
@@ -143,11 +143,11 @@ final class WatchIdlePostHoldTests: XCTestCase {
         engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0, lidClosed: true)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(140))
-        _ = engine.tick(now: t0.addingTimeInterval(140), safety: .acPower, agents: .idle)
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(320))
+        _ = engine.tick(now: t0.addingTimeInterval(320), safety: .acPower, agents: .idle)
         let stillClosed = engine.userSetEngaged(
             false,
-            now: t0.addingTimeInterval(141),
+            now: t0.addingTimeInterval(321),
             lidClosed: engine.userOffLidCloseConfirmed(rawClosed: true)
         )
         XCTAssertTrue(stillClosed.contains(.requestSleep))

@@ -155,7 +155,7 @@ final class AutoArmTests: XCTestCase {
         // Quiet right after the arm still ends the watch when the wait after agent signals stop ends.
         var ended: [WatchCommand] = []
         var s: TimeInterval = 35
-        while ended.isEmpty, s <= 300 {
+        while ended.isEmpty, s <= 600 {
             ended = engine.tick(now: at(s), safety: calm, agents: busyAgents(false))
             s += 5
         }
@@ -179,7 +179,7 @@ final class AutoArmTests: XCTestCase {
             }
             var ended: [WatchCommand] = []
             var s: TimeInterval = 35
-            while ended.isEmpty, s <= 300 {
+            while ended.isEmpty, s <= 600 {
                 ended = engine.tick(now: at(s), safety: calm, agents: busyAgents(false))
                 s += 5
             }
@@ -195,7 +195,7 @@ final class AutoArmTests: XCTestCase {
         _ = engine.tick(now: at(5), safety: calm, agents: busyAgents(true))
         var ended: [WatchCommand] = []
         var s: TimeInterval = 10
-        while ended.isEmpty, s <= 300 {
+        while ended.isEmpty, s <= 600 {
             ended = engine.tick(now: at(s), safety: calm, agents: busyAgents(false))
             s += 5
         }

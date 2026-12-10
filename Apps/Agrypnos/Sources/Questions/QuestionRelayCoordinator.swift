@@ -180,18 +180,21 @@ final class QuestionRelayCoordinator {
             editMessages(handle: handle)
         case let .returnLocal(handle, _):
             guard let key = records[handle]?.batch.key else { return }
-            onChange(.cleared(key))
+            // Hand back before clearing: the clear can end the watch, which drops every record.
             callReturnLocal(handle)
+            onChange(.cleared(key))
             scheduleDeadline()
             editMessages(handle: handle)
             retire(handle)
         case let .submit(handle, answer):
             // Core reserved submitting synchronously. Clear the unanswered timer before native I/O.
+            // Read the record first: the clear can end the watch, which drops every record.
+            let submit = records[handle]?.submit
+            let captured = registry.generation
             onChange(.cleared(answer.key))
             scheduleDeadline()
             editMessages(handle: handle)
-            let captured = registry.generation
-            guard let submit = records[handle]?.submit else { return }
+            guard let submit else { return }
             Task { [weak self] in
                 let result = await submit(answer)
                 guard let self, self.registry.generation == captured, self.records[handle] != nil else { return }
@@ -250,6 +253,13 @@ final class QuestionRelayCoordinator {
         for (handle, record) in old {
             onChange(.cleared(record.batch.key))
             if needsFallback.contains(handle), !record.returnedLocal { Task { await record.returnLocal() } }
+        }
+    }
+
+    /// Someone used the Mac after these questions reached the bot: hand them back to be answered there.
+    func returnToMac(provider: AgentKind, arrivedBefore uptime: TimeInterval) {
+        for (handle, record) in records where record.batch.key.provider == provider && record.batch.receivedUptime < uptime {
+            endLocally(handle)
         }
     }
 
@@ -417,8 +427,8 @@ final class QuestionRelayCoordinator {
         guard let record = records[handle],
               registry.state(handle: handle) == .pending || registry.state(handle: handle) == .invalid else { return }
         registry.returnToLocal(handle: handle)
-        onChange(.cleared(record.batch.key))
         callReturnLocal(handle)
+        onChange(.cleared(record.batch.key))
         editMessages(handle: handle)
         retire(handle)
         scheduleDeadline()

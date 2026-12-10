@@ -16,6 +16,8 @@ public struct QuestionWaitDecision: Equatable, Sendable {
     public let action: Action
     public let timeouts: [QuestionTimeoutReport]
     public static let normal = QuestionWaitDecision(action: .normal, timeouts: [])
+    public static let hold = QuestionWaitDecision(action: .hold, timeouts: [])
+    public static let deferTimeout = QuestionWaitDecision(action: .deferTimeout, timeouts: [])
 }
 
 public struct QuestionWaitPolicy: Sendable {

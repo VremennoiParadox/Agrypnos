@@ -1,5 +1,5 @@
 // Renders a motion page frame-exact through headless Chrome.
-// Needs Google Chrome, ffmpeg and img2webp (libwebp), and network for three.js from jsDelivr.
+// Needs Google Chrome (or another Chromium: CHROME=/path/to/binary), ffmpeg and img2webp (libwebp), and network for three.js from jsDelivr.
 //   node render.mjs main                       → docs/readme/agrypnos-demo.webp (README) + .mp4 (master)
 //   LIGHT=1 node render.mjs main               → the light version, as agrypnos-demo-light.*
 //   CLIP=power node render.mjs howto          → docs/readme/agrypnos-howto-power.webp (LIGHT=1 for -light)
@@ -17,7 +17,7 @@ import { fileURLToPath } from 'node:url';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const [name = 'main', flag, list, stillDir] = process.argv.slice(2);
-const CHROME = '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
+const CHROME = process.env.CHROME ?? '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
 const MP4_FPS = 30;
 const WEBP_FPS = 25;          // 40 ms a frame, exact in WebP's millisecond timing
 const light = process.env.LIGHT === '1';

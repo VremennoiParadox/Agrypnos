@@ -10,10 +10,11 @@ extension WatchRuntime {
     func armKernel(allowInstall: Bool = true, grantMissingNote: String = AgrypnosCopy.grantMissing) -> Bool {
         var result = setKernel(true)
         if result == .grantMissing, allowInstall {
-            if GrantInstaller.installViaNativeAuth() {
+            if installGrant() {
                 result = setKernel(true)
             }
         }
+        armNeedsGrant = result == .grantMissing
         guard result == .ok, readKernel() == .held else {
             if result == .ok {
                 _ = setKernel(false)

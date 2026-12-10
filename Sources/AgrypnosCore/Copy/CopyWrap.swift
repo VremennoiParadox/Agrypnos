@@ -69,7 +69,7 @@ public enum PopoverCopyLayout: Sendable {
     public static let percentValueWidthPoints = 54
     /// "Channel" at 13pt — the widest short caption beside a Notif secret field.
     public static let secretFieldLabelWidthPoints = 80
-    /// "1m 30s" at 13pt — wider than a percent so the idle-wait value does not clip.
+    /// "3m 30s" at 13pt — wider than a percent so the idle-wait value does not clip.
     public static let timeValueWidthPoints = 72
 }
 

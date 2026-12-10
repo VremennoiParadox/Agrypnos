@@ -123,16 +123,16 @@ final class StatusItemStateTests: XCTestCase {
         XCTAssertEqual(engine.statusItemState, .agents)
         XCTAssertNil(engine.statusItemRemainingSeconds(now: t0.addingTimeInterval(20)))
 
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         _ = engine.tick(
-            now: t0.addingTimeInterval(20 + 120),
+            now: t0.addingTimeInterval(20 + 300),
             safety: .acPower,
             agents: .idle
         )
         XCTAssertFalse(engine.engaged)
         XCTAssertEqual(engine.statusItemState, .off)
         XCTAssertEqual(engine.preferences.duration, .untilAgentsSettle)
-        XCTAssertNil(engine.statusItemRemainingSeconds(now: t0.addingTimeInterval(20 + 120)))
+        XCTAssertNil(engine.statusItemRemainingSeconds(now: t0.addingTimeInterval(20 + 300)))
         assertNoCountdownFiction(AgrypnosCopy.statusItemTitle(engine.statusItemState))
     }
 

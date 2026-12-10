@@ -93,9 +93,9 @@ final class WatchUserOffSleepTests: XCTestCase {
                 ])
             ).isEmpty
         )
-        observeHealthyIdle(&agents, before: t0.addingTimeInterval(120))
+        observeHealthyIdle(&agents, before: t0.addingTimeInterval(300))
         XCTAssertEqual(
-            agents.tick(now: t0.addingTimeInterval(120), safety: .acPower, agents: .idle),
+            agents.tick(now: t0.addingTimeInterval(300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .requestSleep]
         )
 

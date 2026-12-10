@@ -70,4 +70,27 @@ final class KernelFailureTests: XCTestCase {
         XCTAssertFalse(f.runtime.engine.leftoverAdopted)
         XCTAssertFalse(f.kernelHeld)
     }
+
+    /// Nobody is at the Mac to answer an admin prompt, and the modal would stall every other bot reply.
+    func testInboundArmNeverRunsTheGrantInstaller() {
+        let fixture = RuntimeFixture()
+        fixture.kernelHeld = false
+        fixture.grantMissing = true
+        fixture.runtime.applyTelegramArm(token: nil, chatId: nil)
+        XCTAssertEqual(fixture.runtime.applyDiscordArm(), TelegramInboundCopy.armNeedsGrant)
+        XCTAssertEqual(fixture.grantInstalls, 0)
+        XCTAssertFalse(fixture.runtime.engaged)
+        XCTAssertTrue(fixture.messages.contains(AgrypnosCopy.grantMissing))
+        fixture.runtime.setEngaged(true)
+        XCTAssertEqual(fixture.grantInstalls, 1)
+    }
+
+    /// Only a missing grant gets the grant sentence. Any other arm failure keeps the plain reply.
+    func testInboundArmFailureWithTheGrantInPlaceKeepsThePlainReply() {
+        let fixture = RuntimeFixture()
+        fixture.kernelHeld = false
+        fixture.kernelWriteSucceeds = false
+        XCTAssertEqual(fixture.runtime.applyDiscordArm(), TelegramInboundCopy.armFailed)
+        XCTAssertFalse(fixture.runtime.engaged)
+    }
 }

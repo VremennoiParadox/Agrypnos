@@ -317,6 +317,60 @@ final class QuestionRelayCoordinatorTests: XCTestCase {
         fixture.delivery?.resume(returning: .unconfirmed); fixture.delivery = nil
     }
 
+    /// Clearing an answered question can end the watch in the same tick, which drops every record.
+    /// The answer still goes to the agent, and "Answer on Mac" still hands the question back.
+    func testWatchEndingAsTheQuestionClearsStillDeliversTheAnswer() async throws {
+        let fixture = QuestionRelayFixture()
+        XCTAssertTrue(fixture.receive())
+        await fixture.waitForEdits(1)
+        try fixture.click("1"); await fixture.waitForEdits(2)
+        try fixture.click("Review / next"); await fixture.waitForEdits(3)
+        fixture.onEvent = { [unowned fixture] event in if case .cleared = event { fixture.relay.invalidateAll() } }
+        try fixture.click("Send answers")
+        await fixture.waitForSubmissions(1)
+        XCTAssertEqual(fixture.localReturns, 0)
+        fixture.delivery?.resume(returning: .unconfirmed); fixture.delivery = nil
+    }
+
+    func testWatchEndingAsTheQuestionClearsStillReturnsItToTheMac() async throws {
+        let fixture = QuestionRelayFixture()
+        XCTAssertTrue(fixture.receive())
+        await fixture.waitForEdits(1)
+        fixture.onEvent = { [unowned fixture] event in if case .cleared = event { fixture.relay.invalidateAll() } }
+        try fixture.click("Answer on Mac")
+        await fixture.yieldTasks()
+        XCTAssertEqual(fixture.localReturns, 1)
+    }
+
+    /// Claude Code can't show a question while its hook waits on the bot. Input on the Mac after the
+    /// question reached the bot hands it back so it can be answered in Claude.
+    func testMacInputAfterForwardHandsClaudeQuestionBackToTheMac() async {
+        let fixture = QuestionRelayFixture()
+        fixture.settings.includedKinds = [.claudeCode]
+        fixture.batch = QuestionBatch(key: QuestionKey(provider: .claudeCode, instanceID: "/p", sessionID: "s", requestID: "t"),
+            questions: fixture.batch.questions, receivedUptime: 10, deadlineUptime: 610)
+        XCTAssertTrue(fixture.receive())
+        await fixture.waitForEdits(1)
+        fixture.relay.returnToMac(provider: .claudeCode, arrivedBefore: 9)
+        await fixture.yieldTasks()
+        XCTAssertEqual(fixture.localReturns, 0)
+        fixture.relay.returnToMac(provider: .claudeCode, arrivedBefore: 12)
+        await fixture.waitForEdits(2)
+        XCTAssertEqual(fixture.localReturns, 1)
+        XCTAssertTrue(fixture.messages.last?.contains("waiting on your Mac now") == true)
+        XCTAssertTrue(fixture.relay.pendingDeadlines.isEmpty)
+    }
+
+    func testMacInputLeavesOtherProvidersOnTheBot() async {
+        let fixture = QuestionRelayFixture()
+        XCTAssertTrue(fixture.receive())
+        await fixture.waitForEdits(1)
+        fixture.relay.returnToMac(provider: .claudeCode, arrivedBefore: 1_000)
+        await fixture.yieldTasks()
+        XCTAssertEqual(fixture.localReturns, 0)
+        XCTAssertFalse(fixture.relay.pendingDeadlines.isEmpty)
+    }
+
     func testChangedProjectLabelReturnsOriginalQuestionLocally() async {
         let fixture = QuestionRelayFixture()
         XCTAssertTrue(fixture.receive())
@@ -391,6 +445,7 @@ private final class QuestionRelayFixture {
     var localReturns = 0
     var interactionCounter = 500
     var events: [QuestionRelayEvent] = []
+    var onEvent: ((QuestionRelayEvent) -> Void)?
     var holdCreate = false
     var holdNextEdit = false
     var editing: CheckedContinuation<QuestionHTTPResponse, Never>?
@@ -417,7 +472,7 @@ private final class QuestionRelayFixture {
             return QuestionHTTPResponse(statusCode: 200, body: Data(#"{"ok":true}"#.utf8))
         }, uptime: { [weak self] in self?.now ?? 0 },
         retryWait: { [weak self] seconds in self?.retryDelays.append(seconds); await Task.yield() },
-        onChange: { [weak self] in self?.events.append($0) })
+        onChange: { [weak self] in self?.events.append($0); self?.onEvent?($0) })
 
     func isEdit(_ request: NotifOutboundRequest) -> Bool {
         request.url.path.hasSuffix("/editMessageText") || request.httpMethod == "PATCH"

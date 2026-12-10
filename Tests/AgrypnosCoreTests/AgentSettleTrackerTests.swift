@@ -4,8 +4,8 @@ import XCTest
 final class AgentSettleTrackerTests: XCTestCase {
     let t0 = Date(timeIntervalSince1970: 1_000)
 
-    func testDefaultGraceIsTwoMinutes() {
-        XCTAssertEqual(AgentSettleTracker().grace, 120)
+    func testDefaultGraceIsFiveMinutes() {
+        XCTAssertEqual(AgentSettleTracker().grace, 300)
         XCTAssertEqual(AgentSettleTracker().grace, UserPreferences.defaultAgentSettleGrace)
     }
 

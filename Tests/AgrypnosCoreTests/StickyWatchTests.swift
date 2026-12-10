@@ -11,9 +11,9 @@ final class StickyWatchTests: XCTestCase {
         _ = engine.userSetEngaged(true, now: t0)
 
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         let commands = engine.tick(
-            now: t0.addingTimeInterval(20 + 120),
+            now: t0.addingTimeInterval(20 + 300),
             safety: .acPower,
             agents: .idle
         )
@@ -22,7 +22,7 @@ final class StickyWatchTests: XCTestCase {
         XCTAssertEqual(engine.preferences.duration, .untilAgentsSettle)
         XCTAssertEqual(
             engine.preferences.lastWatchEnd,
-            LastWatchEnd(endedAt: t0.addingTimeInterval(20 + 120), reason: .agentsSettled)
+            LastWatchEnd(endedAt: t0.addingTimeInterval(20 + 300), reason: .agentsSettled)
         )
     }
 
@@ -104,17 +104,17 @@ final class StickyWatchTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(20 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(20 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertFalse(engine.engaged)
         XCTAssertTrue(engine.postedThisUserArm)
         XCTAssertEqual(engine.preferences.duration, .untilAgentsSettle)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 180))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 360))
         XCTAssertTrue(
-            engine.tick(now: t0.addingTimeInterval(20 + 180), safety: .acPower, agents: .idle).isEmpty
+            engine.tick(now: t0.addingTimeInterval(20 + 360), safety: .acPower, agents: .idle).isEmpty
         )
     }
 
@@ -125,10 +125,10 @@ final class StickyWatchTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(20), safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
             engine.tick(
-                now: t0.addingTimeInterval(20 + 120),
+                now: t0.addingTimeInterval(20 + 300),
                 safety: .acPower,
                 agents: .idle,
                 kernelSleepDisabled: false
@@ -137,10 +137,10 @@ final class StickyWatchTests: XCTestCase {
         )
         XCTAssertFalse(engine.engaged)
         XCTAssertEqual(engine.preferences.duration, .untilAgentsSettle)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 180))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 360))
         XCTAssertTrue(
             engine.tick(
-                now: t0.addingTimeInterval(20 + 180),
+                now: t0.addingTimeInterval(20 + 360),
                 safety: .acPower,
                 agents: .idle,
                 kernelSleepDisabled: false

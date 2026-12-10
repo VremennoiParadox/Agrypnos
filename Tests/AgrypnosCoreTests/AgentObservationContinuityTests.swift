@@ -32,15 +32,15 @@ final class AgentObservationContinuityTests: XCTestCase {
 
     func testLongGapRequiresFullGraceAgain() {
         var engine = armed()
-        for second in stride(from: 3600, through: 3715, by: 5) {
+        for second in stride(from: 3600, through: 3895, by: 5) {
             XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(Double(second)), safety: safe, agents: idle).isEmpty)
         }
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(3720), safety: safe, agents: idle),
+            engine.tick(now: t0.addingTimeInterval(3900), safety: safe, agents: idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertEqual(engine.preferences.duration, .untilAgentsSettle)
-        XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(3725), safety: safe, agents: idle).isEmpty)
+        XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(3905), safety: safe, agents: idle).isEmpty)
     }
 
     func testStatusPeekCannotReportSettledAcrossMissingObservations() {
@@ -81,10 +81,10 @@ final class AgentObservationContinuityTests: XCTestCase {
         engine.interruptAgentObservations()
         XCTAssertTrue(engine.settle.sawBusy)
         XCTAssertEqual(engine.settle.lastBusyAt, t0)
-        for second in stride(from: 65, through: 180, by: 5) {
+        for second in stride(from: 65, through: 360, by: 5) {
             XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(Double(second)), safety: safe, agents: idle).isEmpty)
         }
-        XCTAssertEqual(engine.tick(now: t0.addingTimeInterval(185), safety: safe, agents: idle),
+        XCTAssertEqual(engine.tick(now: t0.addingTimeInterval(365), safety: safe, agents: idle),
                        [.disengage(.agentsSettled), .postIdleAfterWaitNotif])
     }
 
@@ -100,10 +100,10 @@ final class AgentObservationContinuityTests: XCTestCase {
 
     func testHealthyCadenceStillSettlesAtOriginalDeadline() {
         var engine = armed()
-        for second in stride(from: 5, through: 115, by: 5) {
+        for second in stride(from: 5, through: 295, by: 5) {
             XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(Double(second)), safety: safe, agents: idle).isEmpty)
         }
-        XCTAssertEqual(engine.tick(now: t0.addingTimeInterval(120), safety: safe, agents: idle),
+        XCTAssertEqual(engine.tick(now: t0.addingTimeInterval(300), safety: safe, agents: idle),
                        [.disengage(.agentsSettled), .postIdleAfterWaitNotif])
     }
 

@@ -13,6 +13,7 @@ extension WatchRuntime {
         } else {
             stopLidPulse()
         }
+        returnClaudeQuestionsIfMacInUse()
 
         if idleOutbound.shouldSkipPoll(engineEngaged: engine.engaged) { return }
         if engine.engaged {
@@ -53,7 +54,8 @@ extension WatchRuntime {
                 safety: safety,
                 agents: AgentSnapshot(reports: []),
                 kernel: kernel,
-                observeAgents: false
+                observeAgents: false,
+                probePending: true
             )
             return
         }
@@ -79,7 +81,8 @@ extension WatchRuntime {
                 safety: safety,
                 agents: AgentSnapshot(reports: []),
                 kernel: kernel,
-                observeAgents: false
+                observeAgents: false,
+                probePending: true
             )
             return
         }
@@ -87,12 +90,14 @@ extension WatchRuntime {
         probeInFlight = true
         let generation = probeGeneration
         let freshness = engine.preferences.sessionFreshness
+        let hotBefore = agentSnapshotCache.cpuHotPIDs(at: now)
         Task.detached { [weak self] in
             let snap = AgentProbeService.snapshot(
                 now: Date(),
                 freshness: freshness,
                 countTerminalSessions: terminals,
-                included: included
+                included: included,
+                cpuHotBefore: hotBefore
             )
             await self?.finishAgentProbe(
                 snap,
@@ -106,7 +111,8 @@ extension WatchRuntime {
             safety: safety,
             agents: AgentSnapshot(reports: []),
             kernel: kernel,
-            observeAgents: false
+            observeAgents: false,
+            probePending: true
         )
     }
 
@@ -163,7 +169,8 @@ extension WatchRuntime {
         safety: SafetyInputs,
         agents: AgentSnapshot,
         kernel: Bool,
-        observeAgents: Bool
+        observeAgents: Bool,
+        probePending: Bool = false
     ) {
         // Only Auto-on reaches here while off (cached snapshot or probe still in flight).
         guard engine.engaged else {
@@ -180,7 +187,8 @@ extension WatchRuntime {
                 WatchDiagnostics.event("observation gap=\(gap); restarting quiet wait")
             }
         }
-        let (questionWait, questionNotices) = questionWaitDecision(agents: agents, observeAgents: observeAgents)
+        let (questionWait, questionNotices) = questionWaitDecision(
+            agents: agents, observeAgents: observeAgents, probePending: probePending)
         let commands = engine.tick(
             now: now,
             safety: safety,
@@ -235,7 +243,10 @@ extension WatchRuntime {
         }
         let willSleep = applyCommands.contains(.requestSleep)
         let enabled = engine.preferences.notifEnabled
-        let needsPost = postToken != nil || (!engine.lastEndQuiet && shouldAwaitWatchEndPost(
+        // Timer and idle-wait ends message once per arm, by the engine's post command. Without one
+        // (already sent, then the hold failed to clear and the end repeats), do not send it again.
+        let engineDecides = disengageReason == .timerExpired || disengageReason == .agentsSettled
+        let needsPost = postToken != nil || (!engineDecides && !engine.lastEndQuiet && shouldAwaitWatchEndPost(
             enabled: enabled, reason: disengageReason, willSleep: willSleep
         ))
         if needsPost {
