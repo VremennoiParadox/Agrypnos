@@ -35,12 +35,14 @@ enum ProcessRunner {
             // Foundation gives children their own group on macOS. Check before signaling it.
             let ownsGroup = getpgid(pid) == pid
             _ = kill(ownsGroup ? -pid : pid, SIGTERM)
-            _ = exited.wait(timeout: .now() + 0.1)
+            let exitedOnTerm = exited.wait(timeout: .now() + 0.1) == .success
             // The leader may exit on TERM while its descendants ignore it.
             if ownsGroup { _ = kill(-pid, SIGKILL) }
             else if process.isRunning { _ = kill(pid, SIGKILL) }
+            // Not waitUntilExit: it spins the main run loop, so polls and lid timers would run in the
+            // middle of an arm or disarm. The termination handler signals once the child is reaped.
+            if !exitedOnTerm { _ = exited.wait(timeout: .now() + 1) }
         }
-        process.waitUntilExit()
         let out = stdout.finish()
         let err = stderr.finish()
         return (timedOut ? -2 : process.terminationStatus, out,
