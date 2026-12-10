@@ -235,7 +235,10 @@ extension WatchRuntime {
         }
         let willSleep = applyCommands.contains(.requestSleep)
         let enabled = engine.preferences.notifEnabled
-        let needsPost = postToken != nil || (!engine.lastEndQuiet && shouldAwaitWatchEndPost(
+        // Timer and idle-wait ends message once per arm, by the engine's post command. Without one
+        // (already sent, then the hold failed to clear and the end repeats), do not send it again.
+        let engineDecides = disengageReason == .timerExpired || disengageReason == .agentsSettled
+        let needsPost = postToken != nil || (!engineDecides && !engine.lastEndQuiet && shouldAwaitWatchEndPost(
             enabled: enabled, reason: disengageReason, willSleep: willSleep
         ))
         if needsPost {
