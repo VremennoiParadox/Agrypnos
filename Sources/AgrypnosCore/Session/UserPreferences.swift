@@ -193,37 +193,40 @@ public struct UserPreferences: Equatable, Sendable, Codable {
 
     public init(from decoder: Decoder) throws {
         let container = try decoder.container(keyedBy: CodingKeys.self)
+        // One field this build can't read (a newer build's value, a hand edit) falls back alone.
+        func value<T: Decodable>(_ key: CodingKeys) -> T? { (try? container.decodeIfPresent(T.self, forKey: key)) ?? nil }
+        let fallback = UserPreferences.default
         let brightnessPercent: Int
-        if let percent = try container.decodeIfPresent(Int.self, forKey: .brightnessFloorPercent) {
+        if let percent: Int = value(.brightnessFloorPercent) {
             brightnessPercent = percent
-        } else if let fraction = try container.decodeIfPresent(Double.self, forKey: .brightnessFloor) {
-            brightnessPercent = Int((fraction * 100).rounded())
+        } else if let fraction: Double = value(.brightnessFloor), fraction.isFinite {
+            brightnessPercent = Int((min(max(fraction, 0), 1) * 100).rounded())
         } else {
             brightnessPercent = Self.defaultBrightnessFloorPercent
         }
         self.init(
-            batteryFloorPercent: try container.decode(Int.self, forKey: .batteryFloorPercent),
-            duration: try container.decode(DurationOption.self, forKey: .duration),
-            keyboardBacklightOff: try container.decode(Bool.self, forKey: .keyboardBacklightOff),
-            applyBrightnessFloor: try container.decode(Bool.self, forKey: .applyBrightnessFloor),
+            batteryFloorPercent: value(.batteryFloorPercent) ?? fallback.batteryFloorPercent,
+            duration: value(.duration) ?? fallback.duration,
+            keyboardBacklightOff: value(.keyboardBacklightOff) ?? fallback.keyboardBacklightOff,
+            applyBrightnessFloor: value(.applyBrightnessFloor) ?? fallback.applyBrightnessFloor,
             brightnessFloorPercent: brightnessPercent,
-            agentSettleGrace: try container.decodeIfPresent(TimeInterval.self, forKey: .agentSettleGrace) ?? Self.defaultAgentSettleGrace,
-            sessionFreshness: try container.decode(TimeInterval.self, forKey: .sessionFreshness),
-            hotkey: try container.decodeIfPresent(HotkeyChord.self, forKey: .hotkey) ?? .defaultToggle,
-            lidOpenRampSeconds: try container.decodeIfPresent(Int.self, forKey: .lidOpenRampSeconds) ?? 2,
-            thermalAutoOff: try container.decodeIfPresent(Bool.self, forKey: .thermalAutoOff) ?? true,
+            agentSettleGrace: value(.agentSettleGrace) ?? Self.defaultAgentSettleGrace,
+            sessionFreshness: value(.sessionFreshness) ?? fallback.sessionFreshness,
+            hotkey: value(.hotkey) ?? .defaultToggle,
+            lidOpenRampSeconds: value(.lidOpenRampSeconds) ?? 2,
+            thermalAutoOff: value(.thermalAutoOff) ?? true,
             panelPowerMode: Self.decodePanelPowerMode(container),
-            notifEnabled: try container.decodeIfPresent(Bool.self, forKey: .notifEnabled) ?? false,
-            telegramInboundEnabled: try container.decodeIfPresent(Bool.self, forKey: .telegramInboundEnabled) ?? false,
-            discordInboundEnabled: try container.decodeIfPresent(Bool.self, forKey: .discordInboundEnabled) ?? false,
-            forwardAgentQuestions: try container.decodeIfPresent(Bool.self, forKey: .forwardAgentQuestions) ?? false,
-            openCodePluginEnabled: try container.decodeIfPresent(Bool.self, forKey: .openCodePluginEnabled) ?? false,
-            claudeQuestionHookEnabled: try container.decodeIfPresent(Bool.self, forKey: .claudeQuestionHookEnabled) ?? false,
-            codexAlertEnabled: try container.decodeIfPresent(Bool.self, forKey: .codexAlertEnabled) ?? false,
-            lastWatchEnd: try container.decodeIfPresent(LastWatchEnd.self, forKey: .lastWatchEnd),
-            includedAgentKinds: try AgentIncludeFlags.decode(from: container),
-            countTerminalSessionsAsBusy: try container.decodeIfPresent(Bool.self, forKey: .countTerminalSessionsAsBusy) ?? false,
-            autoArmWhenBusy: try container.decodeIfPresent(Bool.self, forKey: .autoArmWhenBusy) ?? false
+            notifEnabled: value(.notifEnabled) ?? false,
+            telegramInboundEnabled: value(.telegramInboundEnabled) ?? false,
+            discordInboundEnabled: value(.discordInboundEnabled) ?? false,
+            forwardAgentQuestions: value(.forwardAgentQuestions) ?? false,
+            openCodePluginEnabled: value(.openCodePluginEnabled) ?? false,
+            claudeQuestionHookEnabled: value(.claudeQuestionHookEnabled) ?? false,
+            codexAlertEnabled: value(.codexAlertEnabled) ?? false,
+            lastWatchEnd: value(.lastWatchEnd),
+            includedAgentKinds: (try? AgentIncludeFlags.decode(from: container)) ?? AgentIncludeChrome.defaultIncluded,
+            countTerminalSessionsAsBusy: value(.countTerminalSessionsAsBusy) ?? false,
+            autoArmWhenBusy: value(.autoArmWhenBusy) ?? false
         )
     }
 
