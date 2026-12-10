@@ -394,3 +394,111 @@ Interfaces are sketched, not designed.
 3. Fix first #8 and #9 together with a visible "can't check agents" reason, then #10–#12 (hook liveness, non-blocking reads, hook path check at launch).
 4. Keyboard backlight (#3). Either find the working control on Apple silicon, or hide the switch when the level can't be read and say so.
 5. Everything else, opportunistically. Copy fixes (U3, U8, U15, README) are cheap and visible.
+
+---
+
+## Fix status (2026-12-10, same branch)
+
+Fixed in 55 commits after this report, each with a test where the code can be tested outside a running app. After the fixes:
+- 991 tests pass.
+- Thread Sanitizer reports nothing.
+- The 600-line check passes.
+- The Debug and Release Xcode builds succeed.
+
+`WatchRuntime.swift` is down to 485 lines and `PopoverController.swift` to 516.
+
+### Decisions you made, and what they changed
+
+| Decision | Change | Commit |
+|---|---|---|
+| B2: keep busy seen when switching to Agents | Every armed mode now walks busy signals. The switch keeps busy seen and runs the full wait from the switch. | `afa0b25` |
+| R4: clear only Agrypnos's own hold | A preferences flag records that Agrypnos set the hold. The leftover check leaves any other hold alone. | `12eaa63`, `cf445e5` |
+| Bot commands need the saved user id | Once a user id is saved, only that user's commands run. | `d99bf3b` |
+| Thermal copy and spec | Help now reads "Heat turns Keep awake off. With the lid closed it also sleeps the Mac." The AGENTS.local Good line is updated to match. | `4af2b0e` |
+
+### Fixed
+
+| Finding | Commit |
+|---|---|
+| Fix first #1 rollback wipes busy seen | `c0d5460` |
+| #2 `.app/` hides the CLI. Also P6 (path with a space) and P7 (CursorUIViewService) | `8e43f45` |
+| #3 keyboard backlight on Apple silicon, through CoreBrightness | `17e6fb8` |
+| #4 Telegram 100-update drain | `6aece7f` |
+| #5 Discord dark-wake replay. Also N9 (stored wake-miss at launch) | `4c94021`, `e99494f` |
+| #6 Sleep panel wakes a display it never slept | `bad7acf` |
+| #7 sleepnow during logout or restart. Also R5 (quit restore) | `2c7669b` |
+| #8 symlinked session folders, and #9 permanent unknown (future mtime, unreadable folder, depth) | `d728606` |
+| #10 dead Claude hook, and #11 blocking hook reads | `ec02013` |
+| #12 hook path and quoting. Also Q8 | `37b6356` |
+| B3 and B4 preference decoding and crash | `4863a59` |
+| B5 re-arm during the watch-end message | `f21fc65` |
+| B7 / U5 hotkey labels follow the keyboard layout | `38dd79f` |
+| B8 repeated failed-clear banners | `08a24fa` |
+| B9 UPS before the internal battery | `cacd62f` |
+| B10 / U12 sudoers username checks and the manual grant time-of-check gap | `657bae5` |
+| R6 run-loop re-entry on timeout | `884d962` |
+| R8 wake-restore flash | `3764fd2` |
+| R10 Launch at login needs approval | `54b1721` |
+| R11 grant script run from disk as root | `ee95614` |
+| P2 agent session folders set through environment variables | `5b61c26` |
+| P5 comma-decimal `ps` | `8e43f45` |
+| N5 Discord fatal close codes and identify delay | `702106b` |
+| N6 Codex alerts: mentions and length | `aa7d478` |
+| N7 `/cmd@OtherBot` | `04e7fb8` |
+| N8 Telegram poll errors | `5ef8429` |
+| N10 banner semaphore on the main thread | `4bcd5f1` |
+| Q4 late Mac answer ending as unanswered | `bce646d` |
+| Q5 live-looking buttons after hand-back | `593341c` |
+| Q6 OpenCode plugin reconnect loop | `8fd1bdb` |
+| Q7 unforwardable Claude questions | `811209b` |
+| Q10 two-second stall with no listener | `3bdda31` |
+| Q11 settings merges dropping entries | `f0545a9` |
+| Q12 OpenCode version caption | `c94d27a` |
+| U1 custom minutes | `0a603bb`, `c31acc7` |
+| U2 one-modifier shortcuts | `c576531` |
+| U3 lid captions ignoring the Power switches | `4e1651d` |
+| U4 VoiceOver names | `113501e` |
+| U6 second grant prompt | `180fb1e` |
+| U7 emptied secret field | `4934573` |
+| U8 / U15 copy fixes | `4af2b0e` |
+| U9 popover close paths | `c31acc7` |
+| U10 sliders | `fe217f3` |
+| U11 release scripts | `740a4c6` |
+| U13 remap-failure hint | `5c69bfb` |
+| U14 Reduce Motion resize | `4898e86` |
+| Code health: room under the cap, Discord's injected secrets reader, duplicated hook writers, dead code and a stale secret, test preference files | `9303886`, `0208223`, `11f59ba`, `37b6356`, `cd6d0d1`, `21f831e` |
+
+### Not fixed, and why
+
+| Finding | Why |
+|---|---|
+| N3, N4: the `/disarm` reply races `sleepnow` and reports before the clear is verified | Fixing it means reordering the shared sleep path, which is opportunity #1 below. Doing that without a Mac check risks the Mac-proven sleep behavior. |
+| B6: wall-clock timer, thermal minute and lid confirm | The engine takes `Date` everywhere. Moving to a monotonic clock touches every caller. Rare trigger. |
+| R7: the grant prompt blocks the main thread for up to 300 s | Needs an async arm path. |
+| R9: the crash helper isn't watched | A killed helper only matters if the app also crashes later. The new ownership flag clears Agrypnos's own leftover at the next launch. |
+| P8: servers started through a shell count as busy | Matches the spec as written. |
+| P9: other accounts' agents count | Filtering by user would also hide `sudo claude` runs. |
+| P10: a cut-off `ps` table read as complete | Speculative. |
+| Q7 for OpenCode | The plugin drops invalid questions in JavaScript before they reach the app. A notice there needs a protocol change. |
+| Q9: hook installers ignore `CLAUDE_CONFIG_DIR`, `CODEX_HOME` and `XDG_CONFIG_HOME` | The installers run when you click, often with no agent running to read from. |
+| Replayed Discord slash commands can't get "Missed while asleep." | Discord's 3-second limit. |
+| The status item's accessibility title doesn't name How long | The tooltip, which macOS exposes as accessibility help, already does. |
+| Architecture opportunities #1–#6, the unused `applyInbound` path, about 60 Swift 6 concurrency warnings, the version in two places, AppIcon sizes | Refactors with their own risk. Better as separate pieces of work. |
+
+### Mac checks for these fixes
+- **Keyboard backlight goes dark on lid close and comes back on open.** Apple silicon now uses CoreBrightness; the level reads on Mac16,12.
+- **Sleep panel.** A watch end with the lid open no longer wakes an idle display. Lid open after a panel sleep still wakes it.
+- **Restart, logout and quit.** No `sleepnow` while the system is restarting or logging out. A quit with the lid closed restores the floor before sleeping.
+- **Popover:**
+  - typed minutes are kept on Tab, on a Keep awake click, and on close;
+  - ⌘Tab closes the popover;
+  - sliders apply on release;
+  - VoiceOver reads the switch names;
+  - Reduce Motion resizes instantly;
+  - Launch at login points to Login Items when approval is needed.
+- **Shortcuts.** One-modifier shortcuts are refused. The label follows the keyboard layout, and you could check it on an AZERTY layout.
+- **Bots:**
+  - Telegram and Discord commands from another user are ignored once a user id is saved;
+  - `/disarm@OtherBot` is ignored;
+  - Discord stays offline through sleep and replies "Missed while asleep." after wake.
+- **Grant install** from a fresh state, now that the script text is passed inline.
