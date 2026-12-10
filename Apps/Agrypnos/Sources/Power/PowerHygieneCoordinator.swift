@@ -194,7 +194,8 @@ enum PowerHygieneCoordinator {
                 )
                 for delay in [1.5, 3.0] {
                     DispatchQueue.main.asyncAfter(deadline: .now() + delay) {
-                        if let now = devices.brightness(),
+                        // The ramp is still moving: a jump to the capture now would flash the panel.
+                        if !ramp.isRunning, let now = devices.brightness(),
                            HygieneRestore.shouldRampBack(current: now, captured: captured, floor: preferences.brightnessFloor) {
                             WatchDiagnostics.event("wake restore retry now=\(now) to=\(captured)")
                             devices.setBrightness(captured)
