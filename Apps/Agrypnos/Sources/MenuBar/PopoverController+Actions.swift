@@ -1,4 +1,5 @@
 import AppKit
+import ServiceManagement
 
 #if canImport(AgrypnosCore)
 import AgrypnosCore
@@ -103,6 +104,11 @@ extension PopoverController {
             try LaunchAtLoginController.setEnabled(sender.state == .on)
         } catch {
             UserNotify.post("Couldn't update Launch at login.")
+        }
+        if sender.state == .on, LaunchAtLoginController.needsApproval {
+            // Turned off once in Login Items: macOS wants the switch flipped there, not here.
+            UserNotify.post("Turn Agrypnos on in System Settings › General › Login Items to finish.")
+            SMAppService.openSystemSettingsLoginItems()
         }
         sender.state = LaunchAtLoginController.isEnabled ? .on : .off
     }
