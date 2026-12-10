@@ -198,7 +198,7 @@ final class PopoverStackLayoutTests: XCTestCase {
             ),
             PopoverCopyLayout.helpMaxLines
         )
-        XCTAssertEqual(AgentSettleGraceChrome.minLabel, "1m 30s")
+        XCTAssertEqual(AgentSettleGraceChrome.minLabel, "3m")
         XCTAssertNotEqual(AgentSettleGraceChrome.minLabel, "15s")
         XCTAssertEqual(AgentSettleGraceChrome.maxLabel, "10m")
     }
@@ -253,8 +253,8 @@ final class PopoverStackLayoutTests: XCTestCase {
         XCTAssertLessThan(agents.contentHeight, PopoverStackLayout.maxVisibleHeight)
     }
 
-    func testTimeValueSlotFitsOneMinuteThirty() {
-        let needed = "1m 30s".count * 9 + 8
+    func testTimeValueSlotFitsMinutesAndSeconds() {
+        let needed = "3m 30s".count * 9 + 8
         XCTAssertGreaterThan(
             PopoverCopyLayout.timeValueWidthPoints,
             PopoverCopyLayout.percentValueWidthPoints

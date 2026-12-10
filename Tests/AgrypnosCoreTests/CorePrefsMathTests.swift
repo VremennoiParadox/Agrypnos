@@ -55,34 +55,34 @@ final class CorePrefsMathTests: XCTestCase {
         XCTAssertEqual(legacy.brightnessFloor, 0.20, accuracy: 0.0001)
     }
 
-    func testAgentSettleGraceDefaultIsTwoMinutesAndClampsToNinetyThroughSixHundred() {
-        XCTAssertEqual(UserPreferences.agentSettleGraceRange, 90...600)
-        XCTAssertEqual(UserPreferences.defaultAgentSettleGrace, 120)
-        XCTAssertEqual(UserPreferences.default.agentSettleGrace, 120)
-        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(5), 90)
-        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(15), 90)
-        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(90), 90)
-        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(120), 120)
+    func testAgentSettleGraceDefaultIsFiveMinutesAndClampsToThreeThroughTenMinutes() {
+        XCTAssertEqual(UserPreferences.agentSettleGraceRange, 180...600)
+        XCTAssertEqual(UserPreferences.defaultAgentSettleGrace, 300)
+        XCTAssertEqual(UserPreferences.default.agentSettleGrace, 300)
+        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(5), 180)
+        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(90), 180)
+        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(180), 180)
+        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(300), 300)
         XCTAssertEqual(UserPreferences.clampAgentSettleGrace(600), 600)
         XCTAssertEqual(UserPreferences.clampAgentSettleGrace(900), 600)
         XCTAssertEqual(UserPreferences.clampAgentSettleGrace(12_000), 600)
-        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(minutes: 0), 90)
-        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(minutes: 2), 120)
+        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(minutes: 0), 180)
+        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(minutes: 5), 300)
         XCTAssertEqual(UserPreferences.clampAgentSettleGrace(minutes: 20), 600)
-        XCTAssertEqual(UserPreferences(agentSettleGrace: 5).agentSettleGrace, 90)
-        XCTAssertEqual(UserPreferences(agentSettleGrace: 15).agentSettleGrace, 90)
-        XCTAssertEqual(UserPreferences(agentSettleGrace: 90).agentSettleGrace, 90)
-        XCTAssertEqual(UserPreferences(agentSettleGrace: 120).agentSettleGrace, 120)
+        XCTAssertEqual(UserPreferences(agentSettleGrace: 5).agentSettleGrace, 180)
+        XCTAssertEqual(UserPreferences(agentSettleGrace: 120).agentSettleGrace, 180)
+        XCTAssertEqual(UserPreferences(agentSettleGrace: 180).agentSettleGrace, 180)
+        XCTAssertEqual(UserPreferences(agentSettleGrace: 300).agentSettleGrace, 300)
         XCTAssertEqual(UserPreferences(agentSettleGrace: 9_999).agentSettleGrace, 600)
         XCTAssertEqual(UserPreferences.clampAgentSettleGrace(1e20), 600)
-        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(.infinity), 120)
-        XCTAssertEqual(UserPreferences(agentSettleGrace: .nan).agentSettleGrace, 120)
+        XCTAssertEqual(UserPreferences.clampAgentSettleGrace(.infinity), 300)
+        XCTAssertEqual(UserPreferences(agentSettleGrace: .nan).agentSettleGrace, 300)
     }
 
     func testAgentSettleGracePersistsAndDecodedOvershootClamps() throws {
-        let prefs = UserPreferences(agentSettleGrace: 120)
+        let prefs = UserPreferences(agentSettleGrace: 240)
         let loaded = try roundTrip(prefs)
-        XCTAssertEqual(loaded.agentSettleGrace, 120)
+        XCTAssertEqual(loaded.agentSettleGrace, 240)
 
         let decoded = try JSONDecoder().decode(
             UserPreferences.self,
@@ -97,17 +97,17 @@ final class CorePrefsMathTests: XCTestCase {
             from: Data(legacyFractionJSON(brightnessFloor: 0.15).utf8)
         )
         XCTAssertEqual(decoded.lidOpenRampSeconds, 2)
-        XCTAssertEqual(decoded.agentSettleGrace, 90)
+        XCTAssertEqual(decoded.agentSettleGrace, 180)
         XCTAssertEqual(decoded.brightnessFloorPercent, 15)
         XCTAssertTrue(decoded.thermalAutoOff)
     }
 
-    func testMissingSettleGraceKeyDecodesToTwoMinutes() throws {
+    func testMissingSettleGraceKeyDecodesToTheDefault() throws {
         let json = """
         {"batteryFloorPercent":15,"duration":"indefinite","keyboardBacklightOff":true,"applyBrightnessFloor":true,"brightnessFloorPercent":15,"sessionFreshness":45,"lidOpenRampSeconds":2,"hotkey":{"keyCode":0,"option":true,"command":true,"shift":false,"control":false}}
         """
         let decoded = try JSONDecoder().decode(UserPreferences.self, from: Data(json.utf8))
-        XCTAssertEqual(decoded.agentSettleGrace, 120)
+        XCTAssertEqual(decoded.agentSettleGrace, 300)
         XCTAssertEqual(decoded.agentSettleGrace, UserPreferences.defaultAgentSettleGrace)
     }
 
@@ -141,7 +141,7 @@ final class CorePrefsMathTests: XCTestCase {
         XCTAssertEqual(decoded.brightnessFloorPercent, 15)
         XCTAssertEqual(decoded.brightnessFloor, 0.15, accuracy: 0.0001)
         XCTAssertEqual(decoded.lidOpenRampSeconds, 2)
-        XCTAssertEqual(decoded.agentSettleGrace, 90)
+        XCTAssertEqual(decoded.agentSettleGrace, 180)
         XCTAssertTrue(decoded.thermalAutoOff)
     }
 
@@ -180,7 +180,7 @@ final class CorePrefsMathTests: XCTestCase {
     func testBundleRoundTripKeepsFloorGraceAndRamp() throws {
         var prefs = UserPreferences(
             brightnessFloorPercent: 20,
-            agentSettleGrace: 120,
+            agentSettleGrace: 240,
             lidOpenRampSeconds: 1
         )
         XCTAssertTrue(prefs.applyHotkeyRemap(HotkeyChord(keyCode: 13, option: true, command: true)))
@@ -189,7 +189,7 @@ final class CorePrefsMathTests: XCTestCase {
         let loaded = try roundTrip(prefs)
         XCTAssertEqual(loaded.brightnessFloorPercent, 20)
         XCTAssertEqual(loaded.brightnessFloor, 0.20, accuracy: 0.0001)
-        XCTAssertEqual(loaded.agentSettleGrace, 120)
+        XCTAssertEqual(loaded.agentSettleGrace, 240)
         XCTAssertEqual(loaded.lidOpenRampSeconds, 1)
         XCTAssertEqual(loaded.batteryFloorPercent, 80)
         XCTAssertEqual(loaded.duration, .custom(minutes: 33))
@@ -220,27 +220,27 @@ final class CorePrefsMathTests: XCTestCase {
     }
 
     func testShorteningSettleGraceWhileArmedUsesTheNewWindow() {
-        var prefs = UserPreferences(agentSettleGrace: 300)
+        var prefs = UserPreferences(agentSettleGrace: 600)
         prefs.duration = .untilAgentsSettle
         prefs.notifEnabled = true
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0, lidClosed: false)
         XCTAssertTrue(engine.tick(now: t0, safety: .acPower, agents: .busy).isEmpty)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(150))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(200))
         XCTAssertTrue(
-            engine.tick(now: t0.addingTimeInterval(150), safety: .acPower, agents: .idle).isEmpty
+            engine.tick(now: t0.addingTimeInterval(200), safety: .acPower, agents: .idle).isEmpty
         )
-        engine.userSetAgentSettleGrace(120)
-        XCTAssertEqual(engine.preferences.agentSettleGrace, 120)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(150))
+        engine.userSetAgentSettleGrace(180)
+        XCTAssertEqual(engine.preferences.agentSettleGrace, 180)
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(200))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(150), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(200), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertFalse(engine.engaged)
     }
 
-    func testShorteningSettleGraceBelowTwoMinutesClampsUp() {
+    func testShorteningSettleGraceBelowTheMinimumClampsUp() {
         var prefs = UserPreferences.default
         prefs.duration = .untilAgentsSettle
         var engine = WatchEngine(preferences: prefs)
@@ -250,7 +250,7 @@ final class CorePrefsMathTests: XCTestCase {
             engine.tick(now: t0.addingTimeInterval(40), safety: .acPower, agents: .idle).isEmpty
         )
         engine.userSetAgentSettleGrace(30)
-        XCTAssertEqual(engine.preferences.agentSettleGrace, 90)
+        XCTAssertEqual(engine.preferences.agentSettleGrace, 180)
         XCTAssertTrue(
             engine.tick(now: t0.addingTimeInterval(40), safety: .acPower, agents: .idle).isEmpty
         )
@@ -261,9 +261,9 @@ final class CorePrefsMathTests: XCTestCase {
         XCTAssertEqual(BrightnessFloorPercentChrome.maxPercent, 40)
         XCTAssertEqual(BrightnessFloorPercentChrome.minLabel, "1%")
         XCTAssertEqual(BrightnessFloorPercentChrome.maxLabel, "40%")
-        XCTAssertEqual(AgentSettleGraceChrome.minSeconds, 90)
+        XCTAssertEqual(AgentSettleGraceChrome.minSeconds, 180)
         XCTAssertEqual(AgentSettleGraceChrome.maxSeconds, 600)
-        XCTAssertEqual(AgentSettleGraceChrome.minLabel, "1m 30s")
+        XCTAssertEqual(AgentSettleGraceChrome.minLabel, "3m")
         XCTAssertNotEqual(AgentSettleGraceChrome.minLabel, "1m")
         XCTAssertNotEqual(AgentSettleGraceChrome.minLabel, "90s")
         XCTAssertEqual(AgentSettleGraceChrome.maxLabel, "10m")

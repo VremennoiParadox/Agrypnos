@@ -176,9 +176,9 @@ final class WatchLidHygieneTests: XCTestCase {
                 ])
             ).isEmpty
         )
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .requestSleep]
         )
         XCTAssertFalse(engine.engaged)

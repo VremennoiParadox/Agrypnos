@@ -89,7 +89,7 @@ open dist/Agrypnos.app
 3. Turn on **Keep awake**. The menu-bar eye turns **purple** for Agents. The eye is gray when off, blue for ∞, and gold on a timer. It stays the same size in every mode.
 4. Start your agent and close the lid.
 
-Agrypnos waits until the lid has really closed (a single flicker of the lid sensor doesn't count), then turns the keyboard backlight off and puts the panel to sleep. Keep awake still holds the Mac awake, so your agents keep running. (Prefer a dimmed panel? Pick **Dim panel** in **Power**.) When the wait after agent signals stop ends (2 minutes by default), Keep awake turns off. If the lid is still closed, Agrypnos also asks the Mac to sleep.
+Agrypnos waits until the lid has really closed (a single flicker of the lid sensor doesn't count), then turns the keyboard backlight off and puts the panel to sleep. Keep awake still holds the Mac awake, so your agents keep running. (Prefer a dimmed panel? Pick **Dim panel** in **Power**.) When the wait after agent signals stop ends (5 minutes by default), Keep awake turns off. If the lid is still closed, Agrypnos also asks the Mac to sleep.
 
 Want it on until you say stop? Pick `∞` instead and turn it off yourself.
 
@@ -142,7 +142,7 @@ Commands a tool runs count too. When Claude Code, Codex, or OpenCode runs a comm
 
 It reads file modification times, not what's inside the files. If Cursor is selected, a nested `/subagents/*.jsonl` file counts the same way.
 
-Once Agrypnos has seen work since you turned Keep awake on, it starts the wait after agent signals stop each time the busy signals stop. New activity starts the wait over. You can set it from 1 minute 30 seconds to 10 minutes. When the wait runs out, Keep awake turns off. If Agrypnos never saw any work since you turned it on, Keep awake stays on. The wait is there because an agent can go quiet for a while between file writes, and that shouldn't look like the end of the run.
+Once Agrypnos has seen work since you turned Keep awake on, it starts the wait after agent signals stop each time the busy signals stop. New activity starts the wait over. You can set it from 3 to 10 minutes; new installs start at 5. When the wait runs out, Keep awake turns off. If Agrypnos never saw any work since you turned it on, Keep awake stays on. The wait is there because an agent can go quiet for a while between file writes, and that shouldn't look like the end of the run.
 
 Agrypnos can't tell whether a model is "thinking". It only sees processes, files, and the CPU of commands they run, so pick a wait after agent signals stop that fits how your agents work. While a model writes a long reply, Claude Code writes nothing to its session file and uses little CPU until the reply is done. A reply that takes longer than about 45 seconds plus your wait ends Keep awake mid-turn, so raise the wait if your agents write long replies.
 
@@ -284,7 +284,7 @@ Use either bot or both. Leave a bot's fields empty to skip it.
 1. Turn on **Watch-end POST** and save at least one bot.
 2. In **Watch**, set How long to **Agents** and turn on Keep awake.
 3. Start an agent from one of the checked tools, so Agrypnos sees it working.
-4. Let it finish, then let the wait after agent signals stop run out (2 minutes by default).
+4. Let it finish, then let the wait after agent signals stop run out (5 minutes by default).
 5. You should get exactly one message, and Keep awake turns off.
 
 To test the timer message, set a custom duration of 1 minute, turn on Keep awake, and leave the lid open. After a minute Keep awake turns off and you get the timer message. With the lid open, the Mac stays awake.
@@ -398,7 +398,7 @@ Everything is in the popover, one section at a time.
 |---|---|
 | **Watch** | Keep awake, How long (`∞`, `1h`, `3h`, custom minutes, **Agents**, the default) with the time left on a timer, Auto-on when tools look busy (**Agents** only), and when Keep awake last ended |
 | **Power** | Sleep panel (default) or Dim panel, keyboard backlight off, brightness floor (Dim panel only), low-battery auto-off, brightness return time (Dim panel only), thermal auto-off |
-| **Agents** | Which tools count as busy (at least one), wait after agent signals stop (1m 30s–10m), count terminal sessions as busy |
+| **Agents** | Which tools count as busy (at least one), wait after agent signals stop (3m–10m), count terminal sessions as busy |
 | **Notif** | Setup instructions, Watch-end POST, Discord (token, channel, user id, Discord inbound), Telegram (token, chat id, user id, Telegram inbound), Question notifications (BETA), Clear secrets |
 | **General** | Launch at login, global shortcut (default `⌥⌘A`, remappable), Donate (opens GitHub Sponsors in your browser), quit |
 

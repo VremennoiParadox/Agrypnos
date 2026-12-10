@@ -100,7 +100,7 @@ final class RuntimeFixture {
         let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false,
                                 thermalSerious: false, lowPowerMode: false)
         runtime.finishPollTick(now: start, safety: safe, agents: busy, kernel: true, observeAgents: true)
-        for seconds in stride(from: 5, through: 125, by: 5) {
+        for seconds in stride(from: 5, through: 305, by: 5) {
             runtime.finishPollTick(now: start.addingTimeInterval(Double(seconds)), safety: safe,
                                    agents: AgentSnapshot(reports: []), kernel: true, observeAgents: true)
         }

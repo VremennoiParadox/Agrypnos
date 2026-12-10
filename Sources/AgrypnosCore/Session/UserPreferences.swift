@@ -5,9 +5,9 @@ public struct UserPreferences: Equatable, Sendable, Codable {
     /// Lid-close brightness floor as percent. Default 15%; clamp 1–40. Never 0% — that is not a sleep trick.
     public static let brightnessFloorPercentRange = 1...40
     public static let defaultBrightnessFloorPercent = 15
-    /// Quiet seconds after last busy before Agents mode allows sleep. 1m 30s–10m.
-    public static let agentSettleGraceRange = 90...600
-    public static let defaultAgentSettleGrace: TimeInterval = 120
+    /// Quiet seconds after last busy before Agents mode allows sleep. 3m–10m.
+    public static let agentSettleGraceRange = 180...600
+    public static let defaultAgentSettleGrace: TimeInterval = 300
     /// Lid-open brightness ramp, seconds.
     public static let lidOpenRampRange = 1...3
     /// Seconds of session-file mtime that still count as busy.

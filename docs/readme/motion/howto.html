@@ -139,7 +139,7 @@ const C = {
   qHelp: 'Full question forwarding with answering through the bot for OpenCode and Claude Code. Codex only pings you through the bot. It does not forward or answer. Cursor is unavailable because it does not have the signals this needs.',
   qPolicy: 'After a question is recognized, Agrypnos waits 10 minutes for an answer. If none comes, and Keep awake is already on, Keep awake turns off. The Mac is asked to sleep only when the lid is confirmed closed. A busy agent delays that. Save a Telegram or Discord bot first: token, chat or channel id, your user id, and its inbound switch on.',
 };
-const SETTLE = [90, 600];
+const SETTLE = [180, 600];
 const settleLabel = s => { s = Math.round(s); const m = Math.floor(s / 60), r = s % 60; return s < 60 ? `${s}s` : r ? `${m}m ${r}s` : `${m}m`; };
 const settleFrac = s => (s - SETTLE[0]) / (SETTLE[1] - SETTLE[0]);
 
@@ -161,8 +161,8 @@ const SECTIONS = {
     card('thermal', 590, 112, swRow('thermalSw', 6, 'Thermal auto-off', true) + cap(40, C.thermalHelp)),
   agents: card('include', 72, 176, lbl(12, 12, 'Which tools count as busy.') +
       ['Cursor', 'Claude Code', 'Codex', 'OpenCode'].map((n, i) => swRow(`tool${i}`, 36 + 32 * i, n, i !== 2)).join('')) +
-    card('settle', 258, 224, lbl(12, 12, 'Wait after agent signals stop') + value(12, '2m', 'settleVal') + cap(36, C.settleHelp) +
-      slider('settleKnob', 164, settleFrac(120)) + minmax(190, '1m 30s', '10m')) +
+    card('settle', 258, 224, lbl(12, 12, 'Wait after agent signals stop') + value(12, '5m', 'settleVal') + cap(36, C.settleHelp) +
+      slider('settleKnob', 164, settleFrac(300)) + minmax(190, '3m', '10m')) +
     card('terminal', 492, 192, lbl(12, 12, 'Count terminal sessions as busy') + cap(36, C.terminalHelp) + sw('termSw', 148)),
   notif: card('setup', 72, 44, btn('setupBtn', 10, 'Setup instructions…')) +
     card('enable', 126, 176, lbl(12, 12, 'Watch-end POST') + cap(36, C.notifHelp) + sw('postSw', 132)) +
@@ -212,12 +212,12 @@ const CLIPS = {
   agents: { T: 3.8, tab: 2, tabAt: .6, clicks: [1.35, 2.0],
     heights: [[.6, 464], [.85, 700]],
     cursor: [[.1, 300, 330], [.5, tabX(2), TAB_Y], [.7, tabX(2), TAB_Y], [1.25, ...at(281, 188)], [1.45, ...at(281, 188)],
-      [1.9, 94 + settleFrac(120) * 252 + 4, 34 + 434 + 4], [2.0, 94 + settleFrac(120) * 252 + 4, 34 + 434 + 4],
-      [2.7, 94 + settleFrac(300) * 252 + 4, 34 + 434 + 4]],
+      [1.9, 94 + settleFrac(300) * 252 + 4, 34 + 434 + 4], [2.0, 94 + settleFrac(300) * 252 + 4, 34 + 434 + 4],
+      [2.7, 94 + settleFrac(480) * 252 + 4, 34 + 434 + 4]],
     hold: [2.0, 2.75],
     update(t) {
       toggle('tool2', true, 1.35, t);
-      const s = k(t, [[2.0, 120], [2.7, 300]]);
+      const s = k(t, [[2.0, 300], [2.7, 480]]);
       set('settleKnob', 'left', `${settleFrac(s) * (W - 20)}px`);
       $('settleVal').textContent = settleLabel(s);
     } },

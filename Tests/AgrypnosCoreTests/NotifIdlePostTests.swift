@@ -223,9 +223,9 @@ final class NotifWatchEngineTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0)
         busyThenSettle(&engine)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(20 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(20 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled)]
         )
         XCTAssertFalse(engine.engaged)
@@ -245,9 +245,9 @@ final class NotifWatchEngineTests: XCTestCase {
         )
         XCTAssertTrue(engine.engaged)
         busyThenSettle(&engine)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(20 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(20 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertFalse(engine.engaged)
@@ -362,9 +362,9 @@ final class NotifWatchEngineTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0, lidClosed: true)
         busyThenSettle(&engine)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(20 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(20 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif, .requestSleep]
         )
         XCTAssertFalse(engine.engaged)
@@ -378,9 +378,9 @@ final class NotifWatchEngineTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0)
         busyThenSettle(&engine)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(20 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(20 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertTrue(engine.postedThisUserArm)
@@ -394,13 +394,13 @@ final class NotifWatchEngineTests: XCTestCase {
         XCTAssertTrue(
             engine.tick(now: t0.addingTimeInterval(40), safety: .acPower, agents: .busy).isEmpty
         )
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(40 + 119))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(40 + 299))
         XCTAssertTrue(
-            engine.tick(now: t0.addingTimeInterval(40 + 119), safety: .acPower, agents: .idle).isEmpty
+            engine.tick(now: t0.addingTimeInterval(40 + 299), safety: .acPower, agents: .idle).isEmpty
         )
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(40 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(40 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(40 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(40 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled)]
         )
         XCTAssertFalse(engine.engaged)
@@ -414,26 +414,26 @@ final class NotifWatchEngineTests: XCTestCase {
         var engine = WatchEngine(preferences: prefs)
         _ = engine.userSetEngaged(true, now: t0)
         busyThenSettle(&engine)
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(20 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(20 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(20 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertFalse(engine.engaged)
 
-        _ = engine.userSetEngaged(false, now: t0.addingTimeInterval(200))
-        _ = engine.userSetEngaged(true, now: t0.addingTimeInterval(201))
+        _ = engine.userSetEngaged(false, now: t0.addingTimeInterval(400))
+        _ = engine.userSetEngaged(true, now: t0.addingTimeInterval(401))
         XCTAssertFalse(engine.postedThisUserArm)
         XCTAssertTrue(
-            engine.tick(now: t0.addingTimeInterval(220), safety: .acPower, agents: .busy).isEmpty
+            engine.tick(now: t0.addingTimeInterval(420), safety: .acPower, agents: .busy).isEmpty
         )
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(220 + 119))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(420 + 299))
         XCTAssertTrue(
-            engine.tick(now: t0.addingTimeInterval(220 + 119), safety: .acPower, agents: .idle).isEmpty
+            engine.tick(now: t0.addingTimeInterval(420 + 299), safety: .acPower, agents: .idle).isEmpty
         )
-        observeHealthyIdle(&engine, before: t0.addingTimeInterval(220 + 120))
+        observeHealthyIdle(&engine, before: t0.addingTimeInterval(420 + 300))
         XCTAssertEqual(
-            engine.tick(now: t0.addingTimeInterval(220 + 120), safety: .acPower, agents: .idle),
+            engine.tick(now: t0.addingTimeInterval(420 + 300), safety: .acPower, agents: .idle),
             [.disengage(.agentsSettled), .postIdleAfterWaitNotif]
         )
         XCTAssertFalse(engine.engaged)

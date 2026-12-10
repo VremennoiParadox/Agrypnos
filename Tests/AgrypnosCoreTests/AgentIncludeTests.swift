@@ -239,12 +239,12 @@ final class AgentIncludeTests: XCTestCase {
                     kind: .openCode
                 )
             ],
-            now: t0.addingTimeInterval(120)
+            now: t0.addingTimeInterval(300)
         )
         XCTAssertFalse(idle.report(.openCode)?.isBusy ?? true)
-        observeHealthyIdle(&watch, before: t0.addingTimeInterval(120))
+        observeHealthyIdle(&watch, before: t0.addingTimeInterval(300))
         XCTAssertEqual(
-            watch.tick(now: t0.addingTimeInterval(120), safety: .acPower, agents: idle),
+            watch.tick(now: t0.addingTimeInterval(300), safety: .acPower, agents: idle),
             [.disengage(.agentsSettled)]
         )
         XCTAssertFalse(watch.engaged)

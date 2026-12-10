@@ -272,7 +272,7 @@ const SCENES = [
   [1.0, 3.0, 'KEEP AWAKE · OFF', 'var(--faint)', 'Your agent is mid-run.'],
   [5.9, 7.0, 'KEEP AWAKE · AGENTS', 'var(--purple)', 'One switch.\nOr ⌥⌘A.'],
   [7.9, 10.0, 'KEEP AWAKE · AGENTS', 'var(--purple)', 'Close the lid.\nIt keeps working.'],
-  [10.1, 11.5, 'AGENTS · SIGNALS STOPPED', 'var(--purple)', 'Signals stop.\nIt waits two minutes first.'],
+  [10.1, 11.5, 'AGENTS · SIGNALS STOPPED', 'var(--purple)', 'Signals stop.\nIt waits five minutes first.'],
   [11.6, 12.8, 'KEEP AWAKE · OFF', 'var(--faint)', 'Then it lets\nthe Mac sleep.'],
 ];
 function caption(t) {
@@ -431,8 +431,8 @@ function hud(t) {
     sub = `session file written ${1 + Math.floor(t * 2) % 3}s ago`;
   } else if (t < 11.4) {
     icon = eye('fill', 'var(--purple)', 30); text = 'Wait after agent signals stop';
-    const left = k(t, [[10.35, 120], [11.3, 0]]);
-    sub = `${fmt(left)} left · sped up`; ring = left / 120;
+    const left = k(t, [[10.35, 300], [11.3, 0]]);
+    sub = `${fmt(left)} left · sped up`; ring = left / 300;
   } else {
     icon = eye('slash', 'var(--glyph-off, rgba(235,235,245,.6))', 30); text = 'Keep awake off';
     sub = 'lid confirmed closed · asking the Mac to sleep';

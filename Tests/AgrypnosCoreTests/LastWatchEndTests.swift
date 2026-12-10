@@ -114,15 +114,15 @@ final class LastWatchEndTests: XCTestCase {
         let thermal = record(.indefinite, safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false), wait: 61)
         XCTAssertEqual(thermal.preferences.lastWatchEnd?.reason, .thermal)
 
-        let agents = record(.untilAgentsSettle, safety: .acPower, wait: 120, busyFirst: true)
+        let agents = record(.untilAgentsSettle, safety: .acPower, wait: 300, busyFirst: true)
         XCTAssertEqual(
             agents.preferences.lastWatchEnd,
-            LastWatchEnd(endedAt: t0.addingTimeInterval(120), reason: .agentsSettled)
+            LastWatchEnd(endedAt: t0.addingTimeInterval(300), reason: .agentsSettled)
         )
         XCTAssertFalse(agents.engaged)
         XCTAssertEqual(agents.preferences.duration, .untilAgentsSettle)
 
-        let neverBusy = record(.untilAgentsSettle, safety: .acPower, wait: 120)
+        let neverBusy = record(.untilAgentsSettle, safety: .acPower, wait: 300)
         XCTAssertNil(neverBusy.preferences.lastWatchEnd)
         XCTAssertTrue(neverBusy.engaged)
 
