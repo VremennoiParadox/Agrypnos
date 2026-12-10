@@ -70,7 +70,7 @@ Agrypnos does not reply and nothing relays commands while the Mac is asleep. On 
 
 ## Question forwarding (BETA)
 
-**Forward agent questions** is off by default. For OpenCode and Claude Code it needs one complete bot: token, chat or channel id, your user id, and that bot's inbound switch on. Only the saved user id can use **Send answers**. Codex alerts need only a token and a chat or channel id.
+**Forward agent questions** is off by default. For OpenCode and Claude Code it needs one complete bot: token, chat or channel id, your user id, and that bot's inbound switch on. Only the saved user id can use **Send answers**, and once a user id is saved only that user's bot commands run. Codex alerts need only a token and a chat or channel id.
 
 Question text and options go to your Telegram or Discord bot over the connection you already set up. They stay in memory and on that messaging service. Agrypnos keeps no question history or content logs, and never writes question text to `notif-secrets.json`. Free text, permission prompts, and plan approvals stay on the Mac. Sleep, shutdown, setup changes, and **Clear secrets** invalidate old phone controls. A reply that was sent but not confirmed is never retried blindly.
 

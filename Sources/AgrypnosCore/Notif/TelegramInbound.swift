@@ -59,13 +59,17 @@ public struct TelegramInboundUpdate: Equatable, Sendable {
     public var text: String?
     public var callback: TelegramQuestionCallback?
     public var isCallback: Bool
+    /// `message.from.id`. With a saved user id, only that person's commands run.
+    public var senderId: String?
 
-    public init(updateId: Int64, chatId: String, text: String?, callback: TelegramQuestionCallback? = nil, isCallback: Bool = false) {
+    public init(updateId: Int64, chatId: String, text: String?, callback: TelegramQuestionCallback? = nil,
+                isCallback: Bool = false, senderId: String? = nil) {
         self.updateId = updateId
         self.chatId = chatId
         self.text = text
         self.callback = callback
         self.isCallback = isCallback || callback != nil
+        self.senderId = senderId
     }
 }
 
@@ -84,12 +88,14 @@ public enum TelegramInboundPolicy: Sendable {
         enabled: Bool,
         botToken: String?,
         savedChatId: String?,
+        savedUserId: String? = nil,
         update: TelegramInboundUpdate
     ) -> TelegramInboundIntent {
         guard !update.isCallback, shouldPoll(enabled: enabled, botToken: botToken, chatId: savedChatId) else {
             return .ignore
         }
-        guard chatMatches(saved: savedChatId, incoming: update.chatId) else {
+        guard chatMatches(saved: savedChatId, incoming: update.chatId),
+              BotCommandSender.allowed(savedUserId: savedUserId, senderId: update.senderId) else {
             return .ignore
         }
         guard let text = update.text else { return .ignore }
@@ -292,7 +298,8 @@ public enum TelegramGetUpdatesParser: Sendable {
             updateId: updateId,
             chatId: chatId,
             text: message?["text"] as? String,
-            callback: callback, isCallback: isCallback
+            callback: callback, isCallback: isCallback,
+            senderId: self.chatId(from: (message?["from"] as? [String: Any])?["id"])
         )
     }
 
@@ -316,5 +323,14 @@ public enum TelegramGetUpdatesParser: Sendable {
         case let s as String: return Int64(s)
         default: return nil
         }
+    }
+}
+
+/// Human decision 2026-12-10: with a saved Telegram or Discord user id, only that person's commands run.
+/// Without one, the saved chat or channel alone decides, as before.
+public enum BotCommandSender: Sendable {
+    public static func allowed(savedUserId: String?, senderId: String?) -> Bool {
+        guard let saved = NotifSecretsPayload.present(savedUserId) else { return true }
+        return senderId?.trimmingCharacters(in: .whitespacesAndNewlines) == saved
     }
 }

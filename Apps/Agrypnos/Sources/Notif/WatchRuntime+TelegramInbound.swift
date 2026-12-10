@@ -108,6 +108,7 @@ extension WatchRuntime {
                 enabled: enabled,
                 botToken: secrets.telegramBotToken,
                 savedChatId: secrets.telegramChatId,
+                savedUserId: secrets.telegramQuestionUserId,
                 update: update
             )
             switch TelegramInboundDispatch.effect(drain: drain, intent: intent) {

@@ -11,19 +11,23 @@ public struct DiscordInboundUpdate: Equatable, Sendable {
     public var interactionId: String?
     public var interactionToken: String?
     public var source: DiscordInboundSource
+    /// Message author or slash-command user. With a saved user id, only that person's commands run.
+    public var senderId: String?
 
     public init(
         channelId: String,
         text: String?,
         interactionId: String? = nil,
         interactionToken: String? = nil,
-        source: DiscordInboundSource = .message
+        source: DiscordInboundSource = .message,
+        senderId: String? = nil
     ) {
         self.channelId = channelId
         self.text = text
         self.interactionId = interactionId
         self.interactionToken = interactionToken
         self.source = source
+        self.senderId = senderId
     }
 }
 
@@ -42,12 +46,14 @@ public enum DiscordInboundPolicy: Sendable {
         enabled: Bool,
         botToken: String?,
         savedChannelId: String?,
+        savedUserId: String? = nil,
         update: DiscordInboundUpdate
     ) -> TelegramInboundIntent {
         guard shouldReceive(enabled: enabled, botToken: botToken, channelId: savedChannelId) else {
             return .ignore
         }
-        guard channelMatches(saved: savedChannelId, incoming: update.channelId) else {
+        guard channelMatches(saved: savedChannelId, incoming: update.channelId),
+              BotCommandSender.allowed(savedUserId: savedUserId, senderId: update.senderId) else {
             return .ignore
         }
         guard let text = update.text else { return .ignore }

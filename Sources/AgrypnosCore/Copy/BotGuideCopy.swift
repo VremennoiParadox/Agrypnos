@@ -174,8 +174,8 @@ public enum BotGuide {
                 "Paste that number into Notif → Telegram → Chat id."
             ),
             BotGuideStep(
-                "Copy your user id (for question answers)",
-                "In the same getUpdates result, copy the number after \"from\":{\"id\":. Paste it into Notif → Telegram → Telegram user id. Only needed to answer agent questions from Telegram. Skip it if you only want messages and commands."
+                "Copy your user id (answers and commands)",
+                "In the same getUpdates result, copy the number after \"from\":{\"id\":. Paste it into Notif → Telegram → Telegram user id. Once it is saved, only you can answer agent questions and send commands. Without it, anyone in the chat can send commands."
             ),
         ]
     )
@@ -228,8 +228,8 @@ public enum BotGuide {
                 image: "guide-discord-copy-channel-id"
             ),
             BotGuideStep(
-                "Copy your user id (for question answers)",
-                "Right-click your own name → Copy User ID. Paste it into Notif → Discord → Discord user id. Only needed to answer agent questions from Discord. Skip it if you only want messages and commands."
+                "Copy your user id (answers and commands)",
+                "Right-click your own name → Copy User ID. Paste it into Notif → Discord → Discord user id. Once it is saved, only you can answer agent questions and send commands. Without it, anyone in the channel can send commands."
             ),
             BotGuideStep(
                 "Get a message when Keep awake turns off",

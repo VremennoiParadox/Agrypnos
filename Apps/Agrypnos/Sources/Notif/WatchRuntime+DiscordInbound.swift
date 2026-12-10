@@ -173,6 +173,7 @@ extension WatchRuntime {
             enabled: enabled,
             botToken: secrets.discordBotToken,
             savedChannelId: secrets.discordChannelId,
+            savedUserId: secrets.discordQuestionUserId,
             update: update
         )
         let effect = TelegramInboundDispatch.effect(drain: capturedDrain, intent: intent)
