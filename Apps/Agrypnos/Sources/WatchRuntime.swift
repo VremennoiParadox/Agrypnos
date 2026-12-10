@@ -100,6 +100,8 @@ final class WatchRuntime {
     var armNeedsGrant = false
     /// The end that just failed to clear the hold. It repeats every poll; its banners show once.
     var failedClearReason: DisengageReason?
+    /// Logout, restart, or shutdown is quitting the app. Quit clears the hold but must not ask the Mac to sleep.
+    var systemPoweringOff = false
 
     init(
         store: PreferencesStore = PreferencesStore(),
