@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		F4BE753F9231A57CF7300F1A /* AgentEnvironment.swift in Sources */ = {isa = PBXBuildFile; fileRef = CF361B41C7B48FA1FA6280A7 /* AgentEnvironment.swift */; };
 		45A1276B1F4DD217A323DE4F /* AgentProbeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BBF2CB7D5165F5AC6740623A /* AgentProbeService.swift */; };
 		514C76ED0DB9CC93ED528F15 /* AppDelegate.swift in Sources */ = {isa = PBXBuildFile; fileRef = 83A43E56C10CD6D41E834FFE /* AppDelegate.swift */; };
 		E7745E8B7473D56F15599102 /* AppMain.swift in Sources */ = {isa = PBXBuildFile; fileRef = AD5204D1B4D62DE6D2D8B414 /* AppMain.swift */; };
@@ -78,6 +79,7 @@
 
 /* Begin PBXFileReference section */
 		294174BE4BF2511F5691ABCD /* Agrypnos.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Agrypnos.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		CF361B41C7B48FA1FA6280A7 /* AgentEnvironment.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentEnvironment.swift; sourceTree = "<group>"; };
 		BBF2CB7D5165F5AC6740623A /* AgentProbeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AgentProbeService.swift; sourceTree = "<group>"; };
 		83A43E56C10CD6D41E834FFE /* AppDelegate.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppDelegate.swift; sourceTree = "<group>"; };
 		AD5204D1B4D62DE6D2D8B414 /* AppMain.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AppMain.swift; sourceTree = "<group>"; };
@@ -189,6 +191,7 @@
 		7BC2CAB9094C6A3F6E6AF09E /* Agent */ = {
 			isa = PBXGroup;
 			children = (
+				CF361B41C7B48FA1FA6280A7 /* AgentEnvironment.swift */,
 				BBF2CB7D5165F5AC6740623A /* AgentProbeService.swift */,
 			);
 			path = Agent;
@@ -403,6 +406,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				F4BE753F9231A57CF7300F1A /* AgentEnvironment.swift in Sources */,
 				45A1276B1F4DD217A323DE4F /* AgentProbeService.swift in Sources */,
 				514C76ED0DB9CC93ED528F15 /* AppDelegate.swift in Sources */,
 				E7745E8B7473D56F15599102 /* AppMain.swift in Sources */,

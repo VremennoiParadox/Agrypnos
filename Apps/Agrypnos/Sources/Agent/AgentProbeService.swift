@@ -103,8 +103,18 @@ enum SessionFileWalker {
         included: Set<AgentKind>, now: Date, freshness: TimeInterval,
         access: SessionFileAccess = SessionFileAccess()
     ) -> ProbeCollection<SessionFileSignal> {
+        signals(home: home, environments: [env], countTerminalSessions: countTerminalSessions,
+                included: included, now: now, freshness: freshness, access: access)
+    }
+
+    /// Walks every session folder any of these environments points at (Agrypnos's own, then each agent's).
+    static func signals(
+        home: URL, environments: [[String: String]], countTerminalSessions: Bool,
+        included: Set<AgentKind>, now: Date, freshness: TimeInterval,
+        access: SessionFileAccess = SessionFileAccess()
+    ) -> ProbeCollection<SessionFileSignal> {
         var collected = ProbeCollection<SessionFileSignal>()
-        for (kind, urls) in SessionFileLayout.roots(home: home, env: env, included: included) {
+        for (kind, urls) in SessionFileLayout.roots(home: home, environments: environments, included: included) {
             var kindSignals = ProbeCollection<SessionFileSignal>()
             rootLoop: for root in urls {
                 var walkRoots = [root]
@@ -238,7 +248,8 @@ enum AgentProbeService {
         let processes = ProcessListReader.records()
         let walkIncluded = SessionWalkBudget.kindsToWalk(included: included, processes: processes.values)
         let files = SessionFileWalker.signals(
-            home: FileManager.default.homeDirectoryForCurrentUser, env: ProcessInfo.processInfo.environment,
+            home: FileManager.default.homeDirectoryForCurrentUser,
+            environments: [ProcessInfo.processInfo.environment] + AgentEnvironment.environments(for: processes.values),
             countTerminalSessions: countTerminalSessions, included: walkIncluded, now: now, freshness: freshness
         )
         let completed = Date()
