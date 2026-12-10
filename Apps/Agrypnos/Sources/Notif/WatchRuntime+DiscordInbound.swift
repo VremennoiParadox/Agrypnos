@@ -12,7 +12,7 @@ extension WatchRuntime {
 
     func discordInboundIsReceiving() -> Bool {
         guard engine.preferences.discordInboundEnabled else { return false }
-        let secrets = NotifSecretsStore.load()
+        let secrets = readNotifSecrets()
         return DiscordInboundPolicy.shouldReceive(
             enabled: engine.preferences.discordInboundEnabled,
             botToken: secrets.discordBotToken,
@@ -29,7 +29,7 @@ extension WatchRuntime {
     }
 
     func discordInboundSnapshot() -> DiscordInboundSnapshot {
-        let secrets = NotifSecretsStore.load()
+        let secrets = readNotifSecrets()
         return DiscordInboundSnapshot(
             enabled: engine.preferences.discordInboundEnabled,
             token: secrets.discordBotToken,
@@ -44,7 +44,7 @@ extension WatchRuntime {
         socketToken: String?
     ) -> [DiscordGatewayEffect] {
         guard discordGateway.accepts(generation: generation) else { return [] }
-        let secrets = NotifSecretsStore.load()
+        let secrets = readNotifSecrets()
         guard DiscordInboundPolicy.sameBot(
             fetchedToken: socketToken,
             currentToken: secrets.discordBotToken
@@ -56,7 +56,7 @@ extension WatchRuntime {
     }
 
     func registerDiscordBotCommands(applicationId: String?) {
-        let secrets = NotifSecretsStore.load()
+        let secrets = readNotifSecrets()
         guard discordInboundIsReceiving(), let token = secrets.discordBotToken else { return }
         if let applicationId {
             discordApplicationId = applicationId
@@ -85,7 +85,7 @@ extension WatchRuntime {
     func applyDiscordQuestionInteraction(_ click: DiscordQuestionInteraction,
                                          generation: UInt64, socketToken: String?) {
         let drain = store.loadDiscordInboundCursor().drain
-        let secrets = NotifSecretsStore.load()
+        let secrets = readNotifSecrets()
         guard DiscordInboundPolicy.sameBot(fetchedToken: socketToken, currentToken: secrets.discordBotToken) else { return }
         if let request = DiscordQuestionMessage.deferInteraction(interactionID: click.interactionID,
             token: click.interactionToken) {
@@ -132,7 +132,7 @@ extension WatchRuntime {
                         self.sendDiscordInboundReply(
                             DiscordInboundCopy.missedWhileAsleep,
                             update: update,
-                            token: NotifSecretsStore.load().discordBotToken,
+                            token: readNotifSecrets().discordBotToken,
                             slashDeferred: true
                         )
                     } else {
@@ -161,7 +161,7 @@ extension WatchRuntime {
         socketToken: String?,
         capturedDrain: TelegramInboundDrain
     ) {
-        let secrets = NotifSecretsStore.load()
+        let secrets = readNotifSecrets()
         guard DiscordInboundPolicy.sameBot(
             fetchedToken: socketToken,
             currentToken: secrets.discordBotToken
