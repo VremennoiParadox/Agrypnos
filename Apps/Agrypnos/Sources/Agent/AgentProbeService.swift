@@ -48,18 +48,43 @@ struct SessionFileInfo {
 /// Small filesystem seam for exercising the real walker without permissions or pmset changes.
 struct SessionFileAccess {
     var info: (URL) throws -> SessionFileInfo = { url in
-        let values = try url.resourceValues(forKeys: [.isDirectoryKey, .contentModificationDateKey])
+        var values = try url.resourceValues(forKeys: [.isDirectoryKey, .contentModificationDateKey, .isSymbolicLinkKey])
+        // A symlinked root or project folder (dotfile manager, another disk) is read through.
+        if values.isSymbolicLink == true {
+            values = try url.resolvingSymlinksInPath()
+                .resourceValues(forKeys: [.isDirectoryKey, .contentModificationDateKey, .isSymbolicLinkKey])
+            // Still a link: dangling or a loop. Nothing is there.
+            if values.isSymbolicLink == true { throw CocoaError(.fileNoSuchFile) }
+        }
         guard let isDirectory = values.isDirectory else {
             throw CocoaError(.fileReadUnknown)
         }
         return SessionFileInfo(isDirectory: isDirectory, modified: values.contentModificationDate)
     }
     var children: (URL) throws -> [URL] = { url in
-        try FileManager.default.contentsOfDirectory(
-            at: url, includingPropertiesForKeys: [.isDirectoryKey, .contentModificationDateKey],
+        let isLink = (try? url.resourceValues(forKeys: [.isSymbolicLinkKey]))?.isSymbolicLink == true
+        let items = try FileManager.default.contentsOfDirectory(
+            at: isLink ? url.resolvingSymlinksInPath() : url,
+            includingPropertiesForKeys: [.isDirectoryKey, .contentModificationDateKey, .isSymbolicLinkKey],
             options: [.skipsHiddenFiles, .skipsPackageDescendants]
         )
+        // Under a symlink, keep the logical path: layout rules read path segments.
+        return isLink ? items.map { url.appendingPathComponent($0.lastPathComponent) } : items
     }
+
+    /// Gone (deleted, dangling link) or unreadable (a root-owned folder left by `sudo`). Neither can ever
+    /// become readable on its own, so it is skipped instead of making every probe unknown.
+    static func isSkippable(_ error: Error) -> Bool {
+        let error = error as NSError
+        if error.domain == NSCocoaErrorDomain, error.code == NSFileReadNoPermissionError { return true }
+        if error.domain == NSPOSIXErrorDomain, error.code == Int(EACCES) || error.code == Int(EPERM) { return true }
+        if let underlying = error.userInfo[NSUnderlyingErrorKey] as? Error, isSkippable(underlying) { return true }
+        return isMissing(error)
+    }
+
+    /// A file dated this far ahead is a restore or a bad sync, not a write from now. Closer future
+    /// dates can be a clock that stepped back, so they still keep a probe from reading idle.
+    static let farFuture: TimeInterval = 86_400
 
     static func isMissing(_ error: Error) -> Bool {
         let error = error as NSError
@@ -112,6 +137,7 @@ enum SessionFileWalker {
             if !countTerminalSessions {
                 kindSignals.values.removeAll { SessionFileLayout.isTerminalSessionPath($0.url) }
             }
+            kindSignals.values.removeAll { $0.modified.timeIntervalSince(now) > SessionFileAccess.farFuture }
             if kindSignals.values.contains(where: { $0.modified > now }) {
                 kindSignals.complete = false
             }
@@ -158,21 +184,21 @@ enum SessionFileWalker {
     ) -> ProbeCollection<SessionFileSignal> {
         var collected = ProbeCollection<SessionFileSignal>()
         var visited = 0
-        func visit(_ dir: URL, depth: Int, optionalRoot: Bool = false) -> Bool {
-            if depth > 6 { collected.complete = false; return false }
+        func visit(_ dir: URL, depth: Int) -> Bool {
+            if depth > 8 { collected.complete = false; return false }
             let items: [URL]
             do {
                 guard try access.info(dir).isDirectory else { collected.complete = false; return false }
                 items = try access.children(dir)
             } catch {
-                if !optionalRoot || !SessionFileAccess.isMissing(error) { collected.complete = false }
+                if !SessionFileAccess.isSkippable(error) { collected.complete = false }
                 return false
             }
             let ranked = items.compactMap { url -> (URL, SessionFileInfo)? in
                 if SessionFileLayout.shouldSkipDirectory(url.lastPathComponent,
                                                         countTerminalSessions: countTerminalSessions) { return nil }
                 do { return (url, try access.info(url)) }
-                catch { collected.complete = false; return nil }
+                catch { if !SessionFileAccess.isSkippable(error) { collected.complete = false }; return nil }
             }.sorted { ($0.1.modified ?? .distantPast) > ($1.1.modified ?? .distantPast) }
             for (url, info) in ranked {
                 visited += 1
@@ -183,6 +209,7 @@ enum SessionFileWalker {
                 }
                 guard SessionFileLayout.isRelevantFile(url, kind: kind) else { continue }
                 guard let modified = info.modified else { collected.complete = false; continue }
+                if modified.timeIntervalSince(now) > SessionFileAccess.farFuture { continue }
                 let signal = SessionFileSignal(url: url, modified: modified, kind: kind)
                 collected.values.append(signal)
                 if modified > now { collected.complete = false }
@@ -194,7 +221,7 @@ enum SessionFileWalker {
             }
             return false
         }
-        _ = visit(root, depth: 0, optionalRoot: true)
+        _ = visit(root, depth: 0)
         return collected
     }
 }
