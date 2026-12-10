@@ -158,11 +158,12 @@ extension WatchRuntime {
 
     func applyTelegramArm(token: String?, chatId: String?) {
         if TelegramInboundIntent.arm.shouldSetEngaged(currentlyEngaged: engine.engaged) == true {
-            setEngaged(true)
+            // Nobody is at the Mac for an admin prompt, and its modal would stall every bot reply.
+            setEngaged(true, allowInstall: false)
         }
         let text = engine.engaged
             ? TelegramInboundCopy.armed(duration: engine.preferences.duration)
-            : TelegramInboundCopy.armFailed
+            : armNeedsGrant ? TelegramInboundCopy.armNeedsGrant : TelegramInboundCopy.armFailed
         sendTelegramInboundReply(text, token: token, chatId: chatId)
     }
 
