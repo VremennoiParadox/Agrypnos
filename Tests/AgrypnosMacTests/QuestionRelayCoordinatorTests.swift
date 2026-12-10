@@ -317,6 +317,31 @@ final class QuestionRelayCoordinatorTests: XCTestCase {
         fixture.delivery?.resume(returning: .unconfirmed); fixture.delivery = nil
     }
 
+    /// Clearing an answered question can end the watch in the same tick, which drops every record.
+    /// The answer still goes to the agent, and "Answer on Mac" still hands the question back.
+    func testWatchEndingAsTheQuestionClearsStillDeliversTheAnswer() async throws {
+        let fixture = QuestionRelayFixture()
+        XCTAssertTrue(fixture.receive())
+        await fixture.waitForEdits(1)
+        try fixture.click("1"); await fixture.waitForEdits(2)
+        try fixture.click("Review / next"); await fixture.waitForEdits(3)
+        fixture.onEvent = { [unowned fixture] event in if case .cleared = event { fixture.relay.invalidateAll() } }
+        try fixture.click("Send answers")
+        await fixture.waitForSubmissions(1)
+        XCTAssertEqual(fixture.localReturns, 0)
+        fixture.delivery?.resume(returning: .unconfirmed); fixture.delivery = nil
+    }
+
+    func testWatchEndingAsTheQuestionClearsStillReturnsItToTheMac() async throws {
+        let fixture = QuestionRelayFixture()
+        XCTAssertTrue(fixture.receive())
+        await fixture.waitForEdits(1)
+        fixture.onEvent = { [unowned fixture] event in if case .cleared = event { fixture.relay.invalidateAll() } }
+        try fixture.click("Answer on Mac")
+        await fixture.yieldTasks()
+        XCTAssertEqual(fixture.localReturns, 1)
+    }
+
     func testChangedProjectLabelReturnsOriginalQuestionLocally() async {
         let fixture = QuestionRelayFixture()
         XCTAssertTrue(fixture.receive())
@@ -391,6 +416,7 @@ private final class QuestionRelayFixture {
     var localReturns = 0
     var interactionCounter = 500
     var events: [QuestionRelayEvent] = []
+    var onEvent: ((QuestionRelayEvent) -> Void)?
     var holdCreate = false
     var holdNextEdit = false
     var editing: CheckedContinuation<QuestionHTTPResponse, Never>?
@@ -417,7 +443,7 @@ private final class QuestionRelayFixture {
             return QuestionHTTPResponse(statusCode: 200, body: Data(#"{"ok":true}"#.utf8))
         }, uptime: { [weak self] in self?.now ?? 0 },
         retryWait: { [weak self] seconds in self?.retryDelays.append(seconds); await Task.yield() },
-        onChange: { [weak self] in self?.events.append($0) })
+        onChange: { [weak self] in self?.events.append($0); self?.onEvent?($0) })
 
     func isEdit(_ request: NotifOutboundRequest) -> Bool {
         request.url.path.hasSuffix("/editMessageText") || request.httpMethod == "PATCH"
