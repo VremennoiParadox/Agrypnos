@@ -8,7 +8,8 @@ public enum AgrypnosCopy: Sendable {
     public static let minutesPlaceholder = "33"
     public static let shortcutLabel = "Shortcut"
     public static let hotkeyRecording = "Listening…"
-    public static let hotkeyRecordingHint = "Press a chord. Esc cancels."
+    public static let hotkeyRecordingHint = "Press a chord with two of ⌥ ⌘ ⌃. Esc cancels."
+    public static let hotkeyNeedsTwoModifiers = "Use two of ⌥ ⌘ ⌃, so it can't take over another shortcut."
     public static let keyboardDark = "Keyboard backlight off"
     public static let brightnessFloor = "Brightness floor"
     public static let brightnessFloorHelp =

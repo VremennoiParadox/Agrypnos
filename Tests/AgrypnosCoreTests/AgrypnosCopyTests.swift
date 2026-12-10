@@ -408,6 +408,10 @@ final class AgrypnosCopyTests: XCTestCase {
         )
     }
 
+    func testTwoModifierHintFits() {
+        assertFitsHotkeyHint(AgrypnosCopy.hotkeyNeedsTwoModifiers)
+    }
+
     func testRemapFailedHintFits() {
         assertFitsHotkeyHint(AgrypnosCopy.hotkeyRemapFailed(HotkeyChord(keyCode: 1, option: true, command: true, shift: true, control: true),
                                                             kept: .defaultToggle))

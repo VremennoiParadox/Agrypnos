@@ -27,6 +27,13 @@ public struct HotkeyChord: Equatable, Sendable, Codable {
         option || command || control
     }
 
+    /// What the recorder accepts for a new shortcut: two of Option, Command, Control. One modifier
+    /// collides with app shortcuts (⌘C, ⌘Q) or, with Option, types a character on many layouts.
+    /// A shortcut saved before this rule still loads through `isBindable`.
+    public var isConflictSafe: Bool {
+        [option, command, control].filter { $0 }.count >= 2
+    }
+
     public var carbonModifiers: UInt32 {
         var value: UInt32 = 0
         if command { value |= 1 << 8 }

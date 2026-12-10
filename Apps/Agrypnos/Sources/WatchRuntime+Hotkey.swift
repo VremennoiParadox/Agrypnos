@@ -9,7 +9,8 @@ extension WatchRuntime {
         lastFailedHotkey = nil
         hotkeySuspendedForRecord = false
         let previous = engine.preferences.hotkey
-        let registered = chord.isBindable ? (bindHotkey?(chord) ?? false) : false
+        // Never register a chord the recorder refuses, even for a moment: ⌘C would steal Copy.
+        let registered = chord.isConflictSafe ? (bindHotkey?(chord) ?? false) : false
         let plan = HotkeyRemapPlan.make(
             attempted: chord,
             previous: previous,
