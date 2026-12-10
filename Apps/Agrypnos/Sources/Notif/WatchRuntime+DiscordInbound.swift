@@ -21,7 +21,9 @@ extension WatchRuntime {
     }
 
     func beginDiscordInboundSession() {
-        store.saveDiscordInboundCursor(store.loadDiscordInboundCursor().startingSession())
+        // A wake-miss stored by a run that ended asleep stays wake-miss, as Telegram's does.
+        let cursor = store.loadDiscordInboundCursor()
+        store.saveDiscordInboundCursor(cursor.wakeMiss ? cursor.startingWakeMiss() : cursor.startingSession())
     }
 
     func beginDiscordInboundWakeMissSession() {
