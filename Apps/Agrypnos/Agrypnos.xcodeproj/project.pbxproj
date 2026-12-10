@@ -32,6 +32,7 @@
 		8DA2AF8DFDB960B9DF98724A /* NotifSecretsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = ECD41C9A6FD60A6E47BE3AFC /* NotifSecretsStore.swift */; };
 		74189A8A7BDBD266D792FCE0 /* TelegramInboundPoller.swift in Sources */ = {isa = PBXBuildFile; fileRef = 013219EDBCB9C28115D79007 /* TelegramInboundPoller.swift */; };
 		D3AFC913CE5D2778E0FD4327 /* WatchRuntime+DiscordInbound.swift in Sources */ = {isa = PBXBuildFile; fileRef = D985ED4DEFB9BD742BCA8ADE /* WatchRuntime+DiscordInbound.swift */; };
+		9C6429E9497178C8563BD2F4 /* WatchRuntime+NotifSecrets.swift in Sources */ = {isa = PBXBuildFile; fileRef = E1FCED8CCD05C7218734BEED /* WatchRuntime+NotifSecrets.swift */; };
 		FACF7AB4E66AFD37CCE4A152 /* WatchRuntime+TelegramInbound.swift in Sources */ = {isa = PBXBuildFile; fileRef = D9C149123F4E7CCF53624D71 /* WatchRuntime+TelegramInbound.swift */; };
 		B54A11BE04F7B909BA1DAA45 /* BrightnessFloorController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 664053E9C3461C2FA95B19F5 /* BrightnessFloorController.swift */; };
 		B90D244D2FCD3BF4C0C2FA52 /* BrightnessRampController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AEA59356C52ACE1D2FD1C57 /* BrightnessRampController.swift */; };
@@ -61,6 +62,7 @@
 		E62F9714A04AB0D4F946A4FE /* ProcessRunner.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1D433AFEE00C6137709B3A3C /* ProcessRunner.swift */; };
 		66D3B1D5907FD0E006894BA9 /* WatchDiagnostics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 22DDF74CDCF0EF7E7F8CCA9C /* WatchDiagnostics.swift */; };
 		EB078F6A179E932B0CD776D1 /* WatchRuntime+AutoArm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 94EC0A66F6579B8788724E95 /* WatchRuntime+AutoArm.swift */; };
+		5B6C9C1961057D6191AFD135 /* WatchRuntime+Hotkey.swift in Sources */ = {isa = PBXBuildFile; fileRef = E333665CA014503D666F8F73 /* WatchRuntime+Hotkey.swift */; };
 		EEE09B48690E2B1F79A7547C /* WatchRuntime+Kernel.swift in Sources */ = {isa = PBXBuildFile; fileRef = ED750E218B81FEF5B2711348 /* WatchRuntime+Kernel.swift */; };
 		B61701CD7A9C7B8B971BBE35 /* WatchRuntime+Lid.swift in Sources */ = {isa = PBXBuildFile; fileRef = BE46E54106185894B8859E55 /* WatchRuntime+Lid.swift */; };
 		E3E9E97E96936C3A956AAC68 /* WatchRuntime+Poll.swift in Sources */ = {isa = PBXBuildFile; fileRef = 779C1801A09C9D65CD3D4E70 /* WatchRuntime+Poll.swift */; };
@@ -99,6 +101,7 @@
 		ECD41C9A6FD60A6E47BE3AFC /* NotifSecretsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotifSecretsStore.swift; sourceTree = "<group>"; };
 		013219EDBCB9C28115D79007 /* TelegramInboundPoller.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TelegramInboundPoller.swift; sourceTree = "<group>"; };
 		D985ED4DEFB9BD742BCA8ADE /* WatchRuntime+DiscordInbound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+DiscordInbound.swift"; sourceTree = "<group>"; };
+		E1FCED8CCD05C7218734BEED /* WatchRuntime+NotifSecrets.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+NotifSecrets.swift"; sourceTree = "<group>"; };
 		D9C149123F4E7CCF53624D71 /* WatchRuntime+TelegramInbound.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+TelegramInbound.swift"; sourceTree = "<group>"; };
 		664053E9C3461C2FA95B19F5 /* BrightnessFloorController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessFloorController.swift; sourceTree = "<group>"; };
 		2AEA59356C52ACE1D2FD1C57 /* BrightnessRampController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BrightnessRampController.swift; sourceTree = "<group>"; };
@@ -128,6 +131,7 @@
 		1D433AFEE00C6137709B3A3C /* ProcessRunner.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ProcessRunner.swift; sourceTree = "<group>"; };
 		22DDF74CDCF0EF7E7F8CCA9C /* WatchDiagnostics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WatchDiagnostics.swift; sourceTree = "<group>"; };
 		94EC0A66F6579B8788724E95 /* WatchRuntime+AutoArm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+AutoArm.swift"; sourceTree = "<group>"; };
+		E333665CA014503D666F8F73 /* WatchRuntime+Hotkey.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Hotkey.swift"; sourceTree = "<group>"; };
 		ED750E218B81FEF5B2711348 /* WatchRuntime+Kernel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Kernel.swift"; sourceTree = "<group>"; };
 		BE46E54106185894B8859E55 /* WatchRuntime+Lid.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Lid.swift"; sourceTree = "<group>"; };
 		779C1801A09C9D65CD3D4E70 /* WatchRuntime+Poll.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "WatchRuntime+Poll.swift"; sourceTree = "<group>"; };
@@ -159,6 +163,7 @@
 				AD5204D1B4D62DE6D2D8B414 /* AppMain.swift */,
 				22DDF74CDCF0EF7E7F8CCA9C /* WatchDiagnostics.swift */,
 				94EC0A66F6579B8788724E95 /* WatchRuntime+AutoArm.swift */,
+				E333665CA014503D666F8F73 /* WatchRuntime+Hotkey.swift */,
 				ED750E218B81FEF5B2711348 /* WatchRuntime+Kernel.swift */,
 				BE46E54106185894B8859E55 /* WatchRuntime+Lid.swift */,
 				779C1801A09C9D65CD3D4E70 /* WatchRuntime+Poll.swift */,
@@ -231,6 +236,7 @@
 				ECD41C9A6FD60A6E47BE3AFC /* NotifSecretsStore.swift */,
 				013219EDBCB9C28115D79007 /* TelegramInboundPoller.swift */,
 				D985ED4DEFB9BD742BCA8ADE /* WatchRuntime+DiscordInbound.swift */,
+				E1FCED8CCD05C7218734BEED /* WatchRuntime+NotifSecrets.swift */,
 				D9C149123F4E7CCF53624D71 /* WatchRuntime+TelegramInbound.swift */,
 			);
 			path = Notif;
@@ -416,6 +422,7 @@
 				8DA2AF8DFDB960B9DF98724A /* NotifSecretsStore.swift in Sources */,
 				74189A8A7BDBD266D792FCE0 /* TelegramInboundPoller.swift in Sources */,
 				D3AFC913CE5D2778E0FD4327 /* WatchRuntime+DiscordInbound.swift in Sources */,
+				9C6429E9497178C8563BD2F4 /* WatchRuntime+NotifSecrets.swift in Sources */,
 				FACF7AB4E66AFD37CCE4A152 /* WatchRuntime+TelegramInbound.swift in Sources */,
 				B54A11BE04F7B909BA1DAA45 /* BrightnessFloorController.swift in Sources */,
 				B90D244D2FCD3BF4C0C2FA52 /* BrightnessRampController.swift in Sources */,
@@ -445,6 +452,7 @@
 				E62F9714A04AB0D4F946A4FE /* ProcessRunner.swift in Sources */,
 				66D3B1D5907FD0E006894BA9 /* WatchDiagnostics.swift in Sources */,
 				EB078F6A179E932B0CD776D1 /* WatchRuntime+AutoArm.swift in Sources */,
+				5B6C9C1961057D6191AFD135 /* WatchRuntime+Hotkey.swift in Sources */,
 				EEE09B48690E2B1F79A7547C /* WatchRuntime+Kernel.swift in Sources */,
 				B61701CD7A9C7B8B971BBE35 /* WatchRuntime+Lid.swift in Sources */,
 				E3E9E97E96936C3A956AAC68 /* WatchRuntime+Poll.swift in Sources */,

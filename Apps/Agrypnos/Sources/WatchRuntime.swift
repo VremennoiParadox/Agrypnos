@@ -77,7 +77,7 @@ final class WatchRuntime {
     var adoptedLeftover: Bool { engine.leftoverAdopted }
     var bindHotkey: ((HotkeyChord) -> Bool)?
     var unbindHotkey: (() -> Void)?
-    private(set) var lastFailedHotkey: HotkeyChord?
+    var lastFailedHotkey: HotkeyChord?
     var hotkeySuspendedForRecord = false
     var idleOutbound = NotifIdleOutboundCoordinator()
     var idlePostTask: Task<Void, Never>?
@@ -245,131 +245,6 @@ final class WatchRuntime {
         clearQuestionWatch()
         dropQuestionForwardingWithoutBot()
         pollLid()
-        delegate?.watchRuntimeDidChange(self)
-    }
-
-    func notifSecrets() -> NotifSecrets {
-        readNotifSecrets()
-    }
-
-    @discardableResult
-    func setNotifTelegramBotToken(_ value: String?) -> Bool {
-        guard NotifSecretsPayload.present(value) != readNotifSecrets().telegramBotToken else { return true }
-        questionRelay.invalidateAll()
-        store.resetTelegramInboundCursor()
-        inboundPoller.invalidate()
-        let saved = NotifSecretsStore.setTelegramBotToken(value)
-        inboundPoller.sync()
-        clearQuestionWatch()
-        dropQuestionForwardingWithoutBot()
-        return saved
-    }
-
-    @discardableResult
-    func setNotifTelegramChatId(_ value: String?) -> Bool {
-        guard NotifSecretsPayload.present(value) != readNotifSecrets().telegramChatId else { return true }
-        questionRelay.invalidateAll()
-        let saved = NotifSecretsStore.setTelegramChatId(value)
-        inboundPoller.sync()
-        clearQuestionWatch()
-        dropQuestionForwardingWithoutBot()
-        return saved
-    }
-
-    @discardableResult
-    func setNotifDiscordBotToken(_ value: String?) -> Bool {
-        guard NotifSecretsPayload.present(value) != readNotifSecrets().discordBotToken else { return true }
-        questionRelay.invalidateAll()
-        store.resetDiscordInboundCursor()
-        discordGateway.invalidate()
-        let saved = NotifSecretsStore.setDiscordBotToken(value)
-        discordGateway.sync()
-        clearQuestionWatch()
-        dropQuestionForwardingWithoutBot()
-        return saved
-    }
-
-    @discardableResult
-    func setNotifDiscordChannelId(_ value: String?) -> Bool {
-        guard NotifSecretsPayload.present(value) != readNotifSecrets().discordChannelId else { return true }
-        questionRelay.invalidateAll()
-        let saved = NotifSecretsStore.setDiscordChannelId(value)
-        discordGateway.sync()
-        clearQuestionWatch()
-        dropQuestionForwardingWithoutBot()
-        return saved
-    }
-
-    @discardableResult
-    func setNotifTelegramQuestionUserId(_ value: String?) -> Bool {
-        guard NotifSecretsPayload.present(value) != readNotifSecrets().telegramQuestionUserId else { return true }
-        questionRelay.invalidateAll()
-        let saved = NotifSecretsStore.setTelegramQuestionUserId(value)
-        clearQuestionWatch()
-        dropQuestionForwardingWithoutBot()
-        return saved
-    }
-
-    @discardableResult
-    func setNotifDiscordQuestionUserId(_ value: String?) -> Bool {
-        guard NotifSecretsPayload.present(value) != readNotifSecrets().discordQuestionUserId else { return true }
-        questionRelay.invalidateAll()
-        let saved = NotifSecretsStore.setDiscordQuestionUserId(value)
-        clearQuestionWatch()
-        dropQuestionForwardingWithoutBot()
-        return saved
-    }
-
-    func clearNotifSecrets() {
-        questionRelay.invalidateAll()
-        store.resetTelegramInboundCursor()
-        store.resetDiscordInboundCursor()
-        inboundPoller.invalidate()
-        discordGateway.invalidate()
-        NotifSecretsStore.clear()
-        clearQuestionWatch()
-        dropQuestionForwardingWithoutBot()
-        inboundPoller.sync()
-        discordGateway.sync()
-    }
-
-    func setHotkey(_ chord: HotkeyChord) {
-        lastFailedHotkey = nil
-        hotkeySuspendedForRecord = false
-        let previous = engine.preferences.hotkey
-        let registered = chord.isBindable ? (bindHotkey?(chord) ?? false) : false
-        let plan = HotkeyRemapPlan.make(
-            attempted: chord,
-            previous: previous,
-            osRegistered: registered
-        )
-        if plan.persist {
-            _ = engine.preferences.applyHotkeyRemap(plan.chordToRegister)
-            store.save(engine.preferences)
-            hotkeyRegistered = true
-        } else {
-            lastFailedHotkey = plan.failedAttempt
-            hotkeyRegistered = bindHotkey?(plan.chordToRegister) ?? false
-            if let hint = plan.hint {
-                notify(hint)
-            }
-        }
-        delegate?.watchRuntimeDidChange(self)
-    }
-
-    func prepareHotkeyRemap() {
-        lastFailedHotkey = nil
-        if !hotkeySuspendedForRecord {
-            unbindHotkey?()
-            hotkeySuspendedForRecord = true
-        }
-        delegate?.watchRuntimeDidChange(self)
-    }
-
-    func restoreSuspendedHotkey() {
-        guard hotkeySuspendedForRecord else { return }
-        hotkeySuspendedForRecord = false
-        hotkeyRegistered = bindHotkey?(engine.preferences.hotkey) ?? false
         delegate?.watchRuntimeDidChange(self)
     }
 
