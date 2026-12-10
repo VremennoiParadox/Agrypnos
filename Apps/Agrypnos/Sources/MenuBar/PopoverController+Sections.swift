@@ -101,7 +101,12 @@ extension PopoverController {
         let popH = CGFloat(height)
         popoverRoot.frame.size.height = popH
         popoverScroll.frame = popoverRoot.bounds
+        // NSPopover animates contentSize changes while `animates` is on; this one must be instant
+        // (Reduce Motion relies on it).
+        let animates = popover.animates
+        popover.animates = false
         popover.contentSize = NSSize(width: width, height: popH)
+        popover.animates = animates
     }
 
     private func applyDocumentScroll(_ intent: PopoverScrollIntent, origin: NSPoint) {
