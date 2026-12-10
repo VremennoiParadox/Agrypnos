@@ -69,6 +69,34 @@ final class QuestionTimeoutRuntimeTests: XCTestCase {
         }
     }
 
+    /// Every other poll tick only starts a probe. Those ticks must not restart the quiet wait,
+    /// or a question that timed out while agents looked busy keeps Keep awake on for good.
+    func testDeferredTimeoutEndsAfterTheQuietWaitAcrossProbeTicks() async {
+        let fixture = RuntimeFixture()
+        fixture.beginQuestionWatch()
+        fixture.runtime.questionRelayDidChange(.observed(key, 600))
+        fixture.questionUptime = 600
+        fixture.runtime.questionRelayDidChange(.expired(key))
+        let busy = AgentSnapshot(reports: [AgentReport(kind: .codex, processRunning: true,
+            cpuBusy: false, recentSessionWrite: true, isBusy: true)])
+        fixture.runtime.finishPollTick(now: Date(timeIntervalSince1970: 600), safety: safe,
+            agents: busy, kernel: true, observeAgents: true)
+        await fixture.waitForQuestionNotice()
+        fixture.completeQuestionNotice()
+        XCTAssertTrue(fixture.runtime.engine.engaged)
+        for step in 1...80 where fixture.runtime.engine.engaged {
+            fixture.questionUptime = 600 + Double(step) * 5
+            let probeOnly = step % 2 == 1
+            fixture.runtime.finishPollTick(now: Date(timeIntervalSince1970: fixture.questionUptime), safety: safe,
+                agents: AgentSnapshot(reports: []), kernel: true, observeAgents: !probeOnly, probePending: probeOnly)
+        }
+        XCTAssertFalse(fixture.runtime.engine.engaged)
+        XCTAssertEqual(fixture.runtime.engine.preferences.lastWatchEnd?.reason, .questionUnanswered)
+        await fixture.waitForQuestionNotice()
+        fixture.completeQuestionNotice()
+        await fixture.waitForCompletion()
+    }
+
     func testRearmDuringMessageCancelsOldSleepAndLidOpeningSkipsSleep() async {
         for rearm in [true, false] {
             let fixture = RuntimeFixture()

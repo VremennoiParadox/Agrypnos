@@ -53,7 +53,8 @@ extension WatchRuntime {
                 safety: safety,
                 agents: AgentSnapshot(reports: []),
                 kernel: kernel,
-                observeAgents: false
+                observeAgents: false,
+                probePending: true
             )
             return
         }
@@ -79,7 +80,8 @@ extension WatchRuntime {
                 safety: safety,
                 agents: AgentSnapshot(reports: []),
                 kernel: kernel,
-                observeAgents: false
+                observeAgents: false,
+                probePending: true
             )
             return
         }
@@ -106,7 +108,8 @@ extension WatchRuntime {
             safety: safety,
             agents: AgentSnapshot(reports: []),
             kernel: kernel,
-            observeAgents: false
+            observeAgents: false,
+            probePending: true
         )
     }
 
@@ -163,7 +166,8 @@ extension WatchRuntime {
         safety: SafetyInputs,
         agents: AgentSnapshot,
         kernel: Bool,
-        observeAgents: Bool
+        observeAgents: Bool,
+        probePending: Bool = false
     ) {
         // Only Auto-on reaches here while off (cached snapshot or probe still in flight).
         guard engine.engaged else {
@@ -180,7 +184,8 @@ extension WatchRuntime {
                 WatchDiagnostics.event("observation gap=\(gap); restarting quiet wait")
             }
         }
-        let (questionWait, questionNotices) = questionWaitDecision(agents: agents, observeAgents: observeAgents)
+        let (questionWait, questionNotices) = questionWaitDecision(
+            agents: agents, observeAgents: observeAgents, probePending: probePending)
         let commands = engine.tick(
             now: now,
             safety: safety,
