@@ -11,9 +11,14 @@ if [ -z "$IDENTITY" ]; then
   exit 1
 fi
 
-./Scripts/build-macos.sh
 APP=dist/Agrypnos.app
 DMG=dist/Agrypnos.dmg
+# A failed run must not leave the previous release's DMG behind to be attached by mistake.
+rm -f "$DMG" dist/Agrypnos.zip
+STAGE=$(mktemp -d)
+trap 'status=$?; rm -rf "$STAGE" dist/Agrypnos.zip; [ "$status" -eq 0 ] || rm -f "$DMG"' EXIT
+
+./Scripts/build-macos.sh
 
 # MIT asks for the notice in every copy.
 cp LICENSE "$APP/Contents/Resources/LICENSE"
@@ -23,18 +28,15 @@ codesign --force --options runtime --timestamp \
 
 # Staple the app itself, so the copy in Applications also opens offline.
 ditto -c -k --keepParent "$APP" dist/Agrypnos.zip
-xcrun notarytool submit dist/Agrypnos.zip --keychain-profile "$PROFILE" --wait
+xcrun notarytool submit dist/Agrypnos.zip --keychain-profile "$PROFILE" --wait --timeout 1h
 rm dist/Agrypnos.zip
 xcrun stapler staple "$APP"
 
-STAGE=$(mktemp -d)
 cp -R "$APP" "$STAGE/"
 ln -s /Applications "$STAGE/Applications"
-rm -f "$DMG"
 hdiutil create -volname Agrypnos -srcfolder "$STAGE" -format UDZO "$DMG"
-rm -rf "$STAGE"
 codesign --sign "$IDENTITY" --timestamp "$DMG"
-xcrun notarytool submit "$DMG" --keychain-profile "$PROFILE" --wait
+xcrun notarytool submit "$DMG" --keychain-profile "$PROFILE" --wait --timeout 1h
 xcrun stapler staple "$DMG"
 
 spctl -a -vv "$APP"
