@@ -15,6 +15,7 @@
 		6A127293227361B149E1B62A /* BotGuideWindow.swift in Sources */ = {isa = PBXBuildFile; fileRef = FCDCFD91BC90B6276207D28E /* BotGuideWindow.swift */; };
 		31713455EC90405270582CED /* HotkeyRecorderControl.swift in Sources */ = {isa = PBXBuildFile; fileRef = A71AB415778ADE64BF7D1B20 /* HotkeyRecorderControl.swift */; };
 		EE4DE2012E8891D5E35D9C27 /* PopoverChrome.swift in Sources */ = {isa = PBXBuildFile; fileRef = F94178055CD17CB0C1E4EBE4 /* PopoverChrome.swift */; };
+		D56B6607B8EDF744629D8AA3 /* PopoverController+Actions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3FF0BACBD6ED010E6B88357A /* PopoverController+Actions.swift */; };
 		F67343A6324193501D6C2EF8 /* PopoverController+AutoArm.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9BCEA11DB55C430770F44D62 /* PopoverController+AutoArm.swift */; };
 		87299C24812BC138E73D77BC /* PopoverController+Canvas.swift in Sources */ = {isa = PBXBuildFile; fileRef = 50D9BE7A9730D85A15B6E96E /* PopoverController+Canvas.swift */; };
 		83E9538CE09AAA2166595788 /* PopoverController+Cards.swift in Sources */ = {isa = PBXBuildFile; fileRef = C9704B117A23E378C79A3883 /* PopoverController+Cards.swift */; };
@@ -85,6 +86,7 @@
 		FCDCFD91BC90B6276207D28E /* BotGuideWindow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = BotGuideWindow.swift; sourceTree = "<group>"; };
 		A71AB415778ADE64BF7D1B20 /* HotkeyRecorderControl.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HotkeyRecorderControl.swift; sourceTree = "<group>"; };
 		F94178055CD17CB0C1E4EBE4 /* PopoverChrome.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PopoverChrome.swift; sourceTree = "<group>"; };
+		3FF0BACBD6ED010E6B88357A /* PopoverController+Actions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PopoverController+Actions.swift"; sourceTree = "<group>"; };
 		9BCEA11DB55C430770F44D62 /* PopoverController+AutoArm.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PopoverController+AutoArm.swift"; sourceTree = "<group>"; };
 		50D9BE7A9730D85A15B6E96E /* PopoverController+Canvas.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PopoverController+Canvas.swift"; sourceTree = "<group>"; };
 		C9704B117A23E378C79A3883 /* PopoverController+Cards.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "PopoverController+Cards.swift"; sourceTree = "<group>"; };
@@ -214,6 +216,7 @@
 				FCDCFD91BC90B6276207D28E /* BotGuideWindow.swift */,
 				A71AB415778ADE64BF7D1B20 /* HotkeyRecorderControl.swift */,
 				F94178055CD17CB0C1E4EBE4 /* PopoverChrome.swift */,
+				3FF0BACBD6ED010E6B88357A /* PopoverController+Actions.swift */,
 				9BCEA11DB55C430770F44D62 /* PopoverController+AutoArm.swift */,
 				50D9BE7A9730D85A15B6E96E /* PopoverController+Canvas.swift */,
 				C9704B117A23E378C79A3883 /* PopoverController+Cards.swift */,
@@ -408,6 +411,7 @@
 				6A127293227361B149E1B62A /* BotGuideWindow.swift in Sources */,
 				31713455EC90405270582CED /* HotkeyRecorderControl.swift in Sources */,
 				EE4DE2012E8891D5E35D9C27 /* PopoverChrome.swift in Sources */,
+				D56B6607B8EDF744629D8AA3 /* PopoverController+Actions.swift in Sources */,
 				F67343A6324193501D6C2EF8 /* PopoverController+AutoArm.swift in Sources */,
 				87299C24812BC138E73D77BC /* PopoverController+Canvas.swift in Sources */,
 				83E9538CE09AAA2166595788 /* PopoverController+Cards.swift in Sources */,
