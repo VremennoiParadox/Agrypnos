@@ -14,11 +14,15 @@ final class ClaudeQuestionHookSource {
     private let receive: Receive
     /// The hook process went away while its question waited on the bot (Claude Code killed it).
     private let lost: @MainActor (QuestionKey) -> Void
+    /// An AskUserQuestion the bot can't show (too long, too many options). It stays on the Mac.
+    private let unforwardable: @MainActor () -> Void
     private var listener: DispatchSourceRead?
     private var bound = false
     init(socketURL: URL, uptime: @escaping () -> TimeInterval, receive: @escaping Receive,
-         lost: @escaping @MainActor (QuestionKey) -> Void = { _ in }) {
+         lost: @escaping @MainActor (QuestionKey) -> Void = { _ in },
+         unforwardable: @escaping @MainActor () -> Void = {}) {
         self.socketURL = socketURL; self.uptime = uptime; self.receive = receive; self.lost = lost
+        self.unforwardable = unforwardable
     }
     func start() throws {
         let fd: Int32
@@ -47,6 +51,7 @@ final class ClaudeQuestionHookSource {
         // Off the main actor: a stalled client must not freeze the safety checks that run there.
         guard let stdin = await Task.detached(operation: { LocalHookSocket.readRequest(fd) }).value else { return }
         guard let batch = try? ClaudeAskUserQuestionPayload.decode(stdin, receivedUptime: uptime()) else {
+            if ClaudeAskUserQuestionPayload.isAskUserQuestion(stdin) { unforwardable() }
             _ = Darwin.write(fd, (ClaudeAskUserQuestionPayload.nativeFallback as NSData).bytes,
                 ClaudeAskUserQuestionPayload.nativeFallback.count)
             return

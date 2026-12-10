@@ -8,6 +8,13 @@ public enum ClaudeAskUserQuestionPayload {
     public static let commandTimeoutSeconds = 630
     public static let unavailableFallbackSeconds: TimeInterval = 2
 
+    /// An AskUserQuestion hook request, whether or not the bot can show it.
+    public static func isAskUserQuestion(_ data: Data) -> Bool {
+        guard data.count <= 256 * 1024,
+              let root = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else { return false }
+        return root["tool_name"] as? String == "AskUserQuestion"
+    }
+
     public static func decode(_ data: Data, receivedUptime: TimeInterval) throws -> QuestionBatch {
         let request = try request(data, receivedUptime: receivedUptime)
         return request.batch

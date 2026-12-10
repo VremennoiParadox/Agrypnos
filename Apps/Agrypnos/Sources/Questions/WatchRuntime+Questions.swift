@@ -133,6 +133,14 @@ extension WatchRuntime {
         }
     }
 
+    /// A question the bot can't show stays on the Mac. Say so on the bot, so nobody waits on it there.
+    func noticeUnforwardableQuestion(from provider: AgentKind) {
+        guard engine.engaged, preferences.forwardAgentQuestions, preferences.includedAgentKinds.contains(provider),
+              questionBotReady else { return }
+        let text = "A \(provider.displayName) question was too long or had too many options for the bot, so it stayed on your Mac."
+        Task { await attemptQuestionNotice(text) }
+    }
+
     func cancelQuestionSleep() {
         questionSleepGeneration &+= 1
         questionSleepTask?.cancel()

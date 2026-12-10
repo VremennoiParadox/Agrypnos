@@ -52,4 +52,22 @@ final class ClaudeHookLivenessTests: XCTestCase {
         }
         XCTAssertEqual(ticks, 20)
     }
+
+    /// A question the bot can't show stays on the Mac. The bot hears about it, so nobody waits there.
+    func testQuestionTooBigForTheBotIsReportedUnforwardable() async throws {
+        let (dir, sock) = socketURL()
+        defer { try? FileManager.default.removeItem(at: dir) }
+        let reported = expectation(description: "unforwardable")
+        let source = ClaudeQuestionHookSource(socketURL: sock, uptime: { 1000 }, receive: { _, _, _ in true },
+                                              unforwardable: { reported.fulfill() })
+        try source.start()
+        defer { source.stop() }
+        let options = (1...25).map { #"{"label":"O\#($0)","description":"d"}"# }.joined(separator: ",")
+        let big = Data(#"{"session_id":"s","cwd":"/p","hook_event_name":"PreToolUse","tool_name":"AskUserQuestion","tool_use_id":"t","tool_input":{"questions":[{"question":"Q?","header":"Q","options":[\#(options)],"multiSelect":false}]}}"#.utf8)
+        let reply = try await Task.detached {
+            try ClaudeQuestionHookProcess.exchange(big, socketURL: sock, connectTimeout: 2)
+        }.value
+        XCTAssertEqual(reply, ClaudeAskUserQuestionPayload.nativeFallback)
+        await fulfillment(of: [reported], timeout: 5)
+    }
 }
