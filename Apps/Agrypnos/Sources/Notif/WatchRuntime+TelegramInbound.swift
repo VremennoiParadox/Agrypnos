@@ -89,7 +89,7 @@ extension WatchRuntime {
             ? TelegramInboundCursor(offset: cursor.offset, seeded: false, wakeMiss: true)
             : cursor
         let acked = basis.acknowledging(updates)
-        if acked.wakeMiss, inboundPoller.takePostWakePromotion() {
+        if acked.wakeMiss, updates.count < TelegramInboundPoll.batchLimit, inboundPoller.takePostWakePromotion() {
             store.saveTelegramInboundCursor(acked.promotedAfterWake())
         } else {
             store.saveTelegramInboundCursor(acked)

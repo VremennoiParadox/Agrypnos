@@ -120,6 +120,8 @@ public enum TelegramInboundOffset: Sendable {
 public enum TelegramInboundPoll: Sendable {
     public static let drainSeconds = 0
     public static let longPollSeconds = 25
+    /// Telegram's most updates per call. A drain batch this full may have more behind it.
+    public static let batchLimit = 100
 }
 
 /// `getUpdates` offset plus a one-shot backlog drain. Unseeded first poll acks without running commands.
@@ -168,7 +170,9 @@ public struct TelegramInboundCursor: Equatable, Sendable {
         if wakeMiss {
             return TelegramInboundCursor(offset: next, seeded: false, wakeMiss: true)
         }
-        return TelegramInboundCursor(offset: next, seeded: true, wakeMiss: false)
+        // A full drain batch: keep draining, or the queue past it would run live.
+        let drainedAll = seeded || updates.count < TelegramInboundPoll.batchLimit
+        return TelegramInboundCursor(offset: next, seeded: drainedAll, wakeMiss: false)
     }
 
     /// After the wake-miss drain has been acked, the next poll is live.
