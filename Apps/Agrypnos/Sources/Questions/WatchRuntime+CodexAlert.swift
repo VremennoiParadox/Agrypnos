@@ -32,6 +32,8 @@ extension WatchRuntime {
     }
 
     private func writeCodexHooks(_ data: Data, to url: URL) throws {
+        // A symlinked file (dotfile managers) is written through, not replaced.
+        let url = url.resolvingSymlinksInPath()
         let directory = url.deletingLastPathComponent()
         try FileManager.default.createDirectory(at: directory, withIntermediateDirectories: true)
         let temp = directory.appendingPathComponent(".\(url.lastPathComponent).tmp")
