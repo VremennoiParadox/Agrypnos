@@ -13,7 +13,7 @@ enum PopoverMetrics {
 }
 
 @MainActor
-final class PopoverController: NSObject, NSTextFieldDelegate {
+final class PopoverController: NSObject, NSTextFieldDelegate, NSPopoverDelegate {
     let popover = NSPopover()
     weak var runtime: WatchRuntime?
     private var clickMonitor: Any?
@@ -126,6 +126,12 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
         super.init()
         popover.behavior = .applicationDefined
         popover.animates = true
+        popover.delegate = self
+        // Switching apps by keyboard (⌘Tab, Spotlight) sends no click to the monitor below.
+        NotificationCenter.default.addObserver(forName: NSApplication.didResignActiveNotification,
+                                               object: nil, queue: .main) { [weak self] _ in
+            MainActor.assumeIsolated { if self?.popover.isShown == true { self?.close() } }
+        }
         let layout = PopoverStackLayout.make()
         popover.contentSize = NSSize(
             width: CGFloat(PopoverStackLayout.width),
@@ -302,12 +308,24 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
         window?.makeFirstResponder(nil)
         refresh()
         popoverScroll?.documentView?.scroll(.zero)
+        if let clickMonitor { NSEvent.removeMonitor(clickMonitor) }
         clickMonitor = NSEvent.addGlobalMonitorForEvents(matching: [.leftMouseDown, .rightMouseDown]) { [weak self] _ in
             self?.close()
         }
     }
 
     func close() {
+        finishClose()
+        popover.performClose(nil)
+    }
+
+    /// AppKit can close the popover itself (a display change). Run the same cleanup then.
+    func popoverDidClose(_ notification: Notification) {
+        finishClose()
+    }
+
+    /// Safe to run twice: each step does nothing the second time.
+    private func finishClose() {
         countdownTimer?.invalidate()
         countdownTimer = nil
         commitMinutesIfChanged(onLeaveWatch: true)
@@ -316,7 +334,6 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
         }
         recorder.stop()
         runtime?.restoreSuspendedHotkey()
-        popover.performClose(nil)
         if let clickMonitor {
             NSEvent.removeMonitor(clickMonitor)
             self.clickMonitor = nil
@@ -397,9 +414,11 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
 
     private func commitMinutesIfChanged(onLeaveWatch: Bool = false) {
         guard let runtime else { return }
+        let typed = minutesTyped
         minutesTyped = false
         guard let minutes = DurationPickerChrome.parseMinutes(minutesField?.stringValue ?? "") else { return }
-        let should = onLeaveWatch
+        // Digits typed just now count; leftover digits never turn a preset into a custom duration.
+        let should = onLeaveWatch && !typed
             ? DurationPickerChrome.shouldCommitOnLeaveWatch(
                 minutes: minutes,
                 current: runtime.preferences.duration
