@@ -166,7 +166,9 @@ final class PopoverController: NSObject, NSTextFieldDelegate {
             floor: runtime.preferences.batteryFloorPercent,
             lidClosed: runtime.engine.lidClosed,
             panelPowerMode: runtime.preferences.panelPowerMode,
-            autoArmed: runtime.engine.autoArmed
+            autoArmed: runtime.engine.autoArmed,
+            keyboardOff: runtime.preferences.keyboardBacklightOff,
+            brightnessFloor: runtime.preferences.applyBrightnessFloor
         )
         caption?.stringValue = watchCaption
         let showWatchCaption = !watchCaption.isEmpty
