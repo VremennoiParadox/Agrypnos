@@ -42,20 +42,15 @@ enum UserNotify {
 enum GrantInstaller {
     @discardableResult
     static func installViaNativeAuth() -> Bool {
-        let grant: String
-        if let bundled = Bundle.main.path(forResource: "grant", ofType: "sh") {
-            grant = bundled
-        } else {
-            grant = FileManager.default.currentDirectoryPath + "/Scripts/grant.sh"
+        // The bundled script's text, read now: root runs this text, not a file that could change
+        // while the password prompt is up.
+        guard let path = Bundle.main.path(forResource: "grant", ofType: "sh"),
+              let script = try? String(contentsOfFile: path, encoding: .utf8) else {
+            fail("The installer script is missing from Agrypnos.app. Reinstall Agrypnos.")
+            return false
         }
-        guard let osa = GrantLaunch.osascriptSource(username: NSUserName(), scriptPath: grant) else {
-            let fail = NSAlert()
-            fail.alertStyle = .warning
-            fail.messageText = "Couldn't install the grant"
-            fail.informativeText = "This account name isn't safe for the installer. See SECURITY.md."
-            fail.addButton(withTitle: "OK")
-            NSApp.activate(ignoringOtherApps: true)
-            fail.runModal()
+        guard let osa = GrantLaunch.osascriptSource(username: NSUserName(), script: script) else {
+            fail("This account name isn't safe for the installer. See SECURITY.md.")
             return false
         }
 
@@ -71,5 +66,15 @@ enum GrantInstaller {
         // Room for a slow password entry; the system dialog closes if this times out.
         let result = ProcessRunner.run("/usr/bin/osascript", ["-e", osa], timeout: 300)
         return result.exit == 0
+    }
+
+    private static func fail(_ text: String) {
+        let alert = NSAlert()
+        alert.alertStyle = .warning
+        alert.messageText = "Couldn't install the grant"
+        alert.informativeText = text
+        alert.addButton(withTitle: "OK")
+        NSApp.activate(ignoringOtherApps: true)
+        alert.runModal()
     }
 }
