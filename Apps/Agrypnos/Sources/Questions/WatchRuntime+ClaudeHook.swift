@@ -116,7 +116,8 @@ extension WatchRuntime {
             uptime: { [weak self] in self?.questionUptime() ?? 0 },
             receive: { [weak self] batch, submit, local in
                 self?.questionRelay.receive(batch, submit: submit, returnLocal: local) ?? false
-            })
+            },
+            lost: { [weak self] key in self?.questionRelay.cancel(key: key) })
         do { try source.start(); claudeQuestionHookSource = source }
         catch { claudeSetupFailure = "Claude Code: couldn't listen for the question hook." }
     }
