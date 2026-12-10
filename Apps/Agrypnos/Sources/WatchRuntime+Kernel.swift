@@ -45,6 +45,7 @@ extension WatchRuntime {
         _ = setKernel(false)
         let state = readKernel()
         WatchDiagnostics.event("kernel disarm readback=\(state)")
+        if state == .clear { failedClearReason = nil }
         return state == .clear
     }
 

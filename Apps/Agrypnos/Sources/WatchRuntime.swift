@@ -98,6 +98,8 @@ final class WatchRuntime {
     var ownsWakeHold = false
     var installGrant: () -> Bool = GrantInstaller.installViaNativeAuth
     var armNeedsGrant = false
+    /// The end that just failed to clear the hold. It repeats every poll; its banners show once.
+    var failedClearReason: DisengageReason?
 
     init(
         store: PreferencesStore = PreferencesStore(),

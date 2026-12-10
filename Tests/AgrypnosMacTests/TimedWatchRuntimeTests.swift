@@ -64,6 +64,22 @@ final class TimedWatchRuntimeTests: XCTestCase {
         XCTAssertFalse(fixture.messages.contains { $0.contains("Keep awake is unchanged.") })
     }
 
+    /// The end repeats on every poll while the hold won't clear. Banners show once per failure streak.
+    func testRepeatedFailedClearShowsTheBannersOnce() {
+        let fixture = RuntimeFixture()
+        let start = arm(fixture)
+        fixture.kernelWriteSucceeds = false
+        expire(fixture, start: start)
+        expire(fixture, start: start)
+        expire(fixture, start: start)
+        XCTAssertEqual(fixture.messages.filter { $0 == "Couldn't verify the wake hold was cleared." }.count, 1)
+        XCTAssertEqual(fixture.messages.filter { $0 == AgrypnosCopy.notification(for: .timerExpired) }.count, 1)
+
+        fixture.kernelWriteSucceeds = true
+        expire(fixture, start: start)
+        XCTAssertFalse(fixture.runtime.engaged)
+    }
+
     /// A hold that will not clear makes the timer expire again on every poll. One message, not one per poll.
     func testTimerMessageIsNotRepeatedWhileKernelClearFails() async {
         let fixture = RuntimeFixture()
