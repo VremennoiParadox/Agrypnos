@@ -102,6 +102,8 @@ final class WatchRuntime {
     var failedClearReason: DisengageReason?
     /// Logout, restart, or shutdown is quitting the app. Quit clears the hold but must not ask the Mac to sleep.
     var systemPoweringOff = false
+    /// Uptime of the latest question that ran out unanswered on the bot.
+    var questionExpiredAt: TimeInterval?
 
     init(
         store: PreferencesStore = PreferencesStore(),
