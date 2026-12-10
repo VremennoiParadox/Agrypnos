@@ -347,6 +347,8 @@ public struct WatchEngine: Equatable, Sendable {
         userForcedThisSession = forcedByUser
         thermalSince = nil
         holdingForIdlePost = false
+        // Re-armed while the watch-end message was still sending: that end still happened.
+        if let pending = pendingLastWatchEnd { preferences.lastWatchEnd = pending }
         pendingLastWatchEnd = nil
         if resetPostedThisUserArm {
             postedThisUserArm = false
