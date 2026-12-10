@@ -30,6 +30,8 @@ final class HotkeyRecorderControl: NSObject {
     func apply(title: String) {
         button.title = title
         button.sizeToFit()
+        // The label replaces the title for VoiceOver, so name the chord (or "Listening…") in it.
+        button.setAccessibilityLabel("\(AgrypnosCopy.shortcutLabel): \(title)")
     }
 
     func stop() {

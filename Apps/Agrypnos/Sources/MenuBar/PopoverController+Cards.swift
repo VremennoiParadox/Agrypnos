@@ -268,6 +268,7 @@ extension PopoverController {
             target: self,
             action: #selector(durationChanged(_:))
         )
+        durationControl.setAccessibilityLabel(AgrypnosCopy.durationLabel)
         durationControl.segmentDistribution = .fillEqually
         durationControl.selectedSegment = 0
         durationControl.frame = NSRect(x: ci, y: 36, width: cw - fieldW - fieldGap, height: 24)
