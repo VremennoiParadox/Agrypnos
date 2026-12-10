@@ -24,6 +24,10 @@ final class DiscordInboundGatewayClient {
     private var urlSession: URLSession?
     private var socket: URLSessionWebSocketTask?
     private var reconnectSoon = false
+    /// Asleep: no connection until wake, like the Telegram poller. A reconnect during a dark
+    /// wake would otherwise mark the session live and run commands sent while the Mac slept.
+    private var heldForSleep = false
+    var isReceiving: Bool { task != nil }
 
     func sync() {
         if shouldReceive() {
@@ -34,6 +38,7 @@ final class DiscordInboundGatewayClient {
     }
 
     func restartForWakeMiss() {
+        heldForSleep = false
         invalidate()
         guard shouldReceive() else { return }
         runtime?.beginDiscordInboundWakeMissSession()
@@ -44,14 +49,20 @@ final class DiscordInboundGatewayClient {
         invalidate()
     }
 
-    func invalidate() {
+    /// Close with a code that keeps the Discord session resumable, so wake can replay what was missed.
+    func stopForSleep() {
+        heldForSleep = true
+        invalidate(closeCode: URLSessionWebSocketTask.CloseCode(rawValue: 4000) ?? .goingAway)
+    }
+
+    func invalidate(closeCode: URLSessionWebSocketTask.CloseCode = .goingAway) {
         generation &+= 1
         slashEpoch &+= 1
         heartbeatTask?.cancel()
         heartbeatTask = nil
         task?.cancel()
         task = nil
-        socket?.cancel(with: .goingAway, reason: nil)
+        socket?.cancel(with: closeCode, reason: nil)
         socket = nil
         urlSession?.invalidateAndCancel()
         urlSession = nil
@@ -62,11 +73,6 @@ final class DiscordInboundGatewayClient {
     }
 
     var currentSlashEpoch: UInt64 { slashEpoch }
-
-    /// Sleep: in-flight deferred slash must not apply. Do not drop the Gateway loop.
-    func bumpSlashEpoch() {
-        slashEpoch &+= 1
-    }
 
     private func shouldReceive() -> Bool {
         guard let runtime else { return false }
@@ -84,7 +90,7 @@ final class DiscordInboundGatewayClient {
     }
 
     private func startLoop(session: SessionStart) {
-        guard task == nil else { return }
+        guard !heldForSleep, task == nil else { return }
         switch session {
         case .leftover:
             runtime?.beginDiscordInboundSession()

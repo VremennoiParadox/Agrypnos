@@ -38,8 +38,8 @@ extension WatchRuntime {
         }
         if discordInboundIsReceiving() {
             store.saveDiscordInboundCursor(store.loadDiscordInboundCursor().startingWakeMiss())
-            discordGateway.bumpSlashEpoch()
         }
+        discordGateway.stopForSleep()
     }
 
     func noteMacDidWake() {
