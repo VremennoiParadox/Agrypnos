@@ -4,7 +4,7 @@ import AgrypnosCore
 
 @MainActor
 final class QuestionTimeoutRuntimeTests: XCTestCase {
-    private let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false)
+    private let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false)
     private let key = QuestionKey(provider: .cursor, instanceID: "app", sessionID: "test", requestID: "q")
 
     func testVerifiedReleasePrecedesNoticeAndClosedLidSleep() async {
@@ -174,7 +174,7 @@ final class QuestionTimeoutRuntimeTests: XCTestCase {
         fixture.questionUptime = 600
         fixture.runtime.questionRelayDidChange(.expired(key))
         let unsafe = SafetyInputs(batteryPercent: 1, onBatteryDischarging: true,
-            thermalSerious: false, lowPowerMode: false)
+            thermalSerious: false)
         fixture.runtime.finishPollTick(now: Date(timeIntervalSince1970: 600), safety: unsafe,
             agents: AgentSnapshot(reports: []), kernel: true, observeAgents: false)
         await fixture.waitForCompletion()

@@ -17,8 +17,7 @@ extension WatchRuntime {
         let safety = lastSafety ?? SafetyInputs(
             batteryPercent: lastBatteryReading?.percent,
             onBatteryDischarging: lastBatteryReading?.onBatteryDischarging ?? false,
-            thermalSerious: ThermalMonitor.isSerious(),
-            lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled
+            thermalSerious: ThermalMonitor.isSerious()
         )
         guard engine.autoArmDue(now: now, busy: busy, agents: agents, lidClosed: readLid(), safety: safety) else { return }
         WatchDiagnostics.event("auto-on arm")

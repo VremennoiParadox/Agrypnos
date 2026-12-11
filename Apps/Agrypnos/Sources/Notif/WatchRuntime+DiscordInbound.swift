@@ -195,7 +195,6 @@ extension WatchRuntime {
                 status: engine.telegramWatchStatus(
                     now: now,
                     agentsBusy: agentsBusy,
-                    lowPowerMode: safety.lowPowerMode,
                     safety: safety
                 ),
                 now: now

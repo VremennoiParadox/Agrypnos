@@ -277,7 +277,7 @@ final class WatchEngineTests: XCTestCase {
         XCTAssertEqual(
             engine.tick(
                 now: t0.addingTimeInterval(1),
-                safety: SafetyInputs(batteryPercent: 12, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: false),
+                safety: SafetyInputs(batteryPercent: 12, onBatteryDischarging: true, thermalSerious: false),
                 agents: .idle
             ),
             [.disengage(.batteryFloor)]
@@ -287,8 +287,8 @@ final class WatchEngineTests: XCTestCase {
     func testThermalNeedsAMinuteBeforeItDisengages() {
         var engine = WatchEngine(preferences: .default)
         _ = engine.userSetEngaged(true, now: t0)
-        let hot = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false)
-        let cool = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false)
+        let hot = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true)
+        let cool = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false)
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(1), safety: hot, agents: .idle).isEmpty)
         // A cool reading restarts the minute.
         XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(30), safety: cool, agents: .idle).isEmpty)
@@ -305,7 +305,7 @@ final class WatchEngineTests: XCTestCase {
         XCTAssertTrue(
             engine.tick(
                 now: t0.addingTimeInterval(1),
-                safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false),
+                safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true),
                 agents: .idle
             ).isEmpty
         )
@@ -313,41 +313,13 @@ final class WatchEngineTests: XCTestCase {
         XCTAssertEqual(
             engine.tick(
                 now: t0.addingTimeInterval(2),
-                safety: SafetyInputs(batteryPercent: 12, onBatteryDischarging: true, thermalSerious: true, lowPowerMode: false),
+                safety: SafetyInputs(batteryPercent: 12, onBatteryDischarging: true, thermalSerious: true),
                 agents: .idle
             ),
             [.disengage(.batteryFloor)]
         )
     }
 
-    func testUserForcedWatchDoesNotAutoOffOnLowPowerMode() {
-        var engine = WatchEngine(preferences: .default)
-        _ = engine.userSetEngaged(true, now: t0)
-        XCTAssertTrue(engine.userForcedThisSession)
-        XCTAssertTrue(
-            engine.tick(
-                now: t0.addingTimeInterval(1),
-                safety: .lowPowerDischarging,
-                agents: .idle
-            ).isEmpty
-        )
-        XCTAssertTrue(engine.engaged)
-    }
-
-    func testLeftoverWatchAutoOffsOnLowPowerMode() {
-        var engine = WatchEngine(preferences: .default)
-        _ = engine.adoptLeftoverKernel(now: t0)
-        XCTAssertFalse(engine.userForcedThisSession)
-        XCTAssertEqual(
-            engine.tick(
-                now: t0.addingTimeInterval(1),
-                safety: .lowPowerDischarging,
-                agents: .idle
-            ),
-            [.disengage(.lowPowerMode)]
-        )
-        XCTAssertFalse(engine.engaged)
-    }
 
     func testChangingDurationWhileOnResetsTimer() {
         var engine = WatchEngine(preferences: .default)
@@ -475,15 +447,7 @@ private extension SafetyInputs {
     static let acPower = SafetyInputs(
         batteryPercent: 90,
         onBatteryDischarging: false,
-        thermalSerious: false,
-        lowPowerMode: false
-    )
-
-    static let lowPowerDischarging = SafetyInputs(
-        batteryPercent: 50,
-        onBatteryDischarging: true,
-        thermalSerious: false,
-        lowPowerMode: true
+        thermalSerious: false
     )
 }
 

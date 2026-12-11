@@ -66,8 +66,6 @@ final class DiscordInboundHelpCopyTests: XCTestCase {
             lastWatchEnd: nil,
             batteryFloorPercent: 15,
             thermalAutoOff: true,
-            lowPowerMode: nil,
-            userForcedThisSession: true,
             liveBatteryPercent: 62,
             liveBatteryDischarging: true
         )

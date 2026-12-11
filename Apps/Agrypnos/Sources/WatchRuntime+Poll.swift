@@ -38,8 +38,7 @@ extension WatchRuntime {
         let safety = SafetyInputs(
             batteryPercent: battery.percent,
             onBatteryDischarging: battery.onBatteryDischarging,
-            thermalSerious: ThermalMonitor.isSerious(),
-            lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled
+            thermalSerious: ThermalMonitor.isSerious()
         )
         lastSafety = safety
         let kernel = engine.engaged && readKernel() == .held
@@ -151,8 +150,7 @@ extension WatchRuntime {
         let safety = lastSafety ?? SafetyInputs(
             batteryPercent: lastBatteryReading?.percent,
             onBatteryDischarging: lastBatteryReading?.onBatteryDischarging ?? false,
-            thermalSerious: ThermalMonitor.isSerious(),
-            lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled
+            thermalSerious: ThermalMonitor.isSerious()
         )
         finishPollTick(
             now: now,

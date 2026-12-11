@@ -101,7 +101,7 @@ final class RuntimeFixture {
         let busy = AgentSnapshot(reports: [AgentReport(kind: .cursor, processRunning: true, cpuBusy: false,
                                                     recentSessionWrite: true, isBusy: true)])
         let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false,
-                                thermalSerious: false, lowPowerMode: false)
+                                thermalSerious: false)
         runtime.finishPollTick(now: start, safety: safe, agents: busy, kernel: true, observeAgents: true)
         for seconds in stride(from: 5, through: 305, by: 5) {
             runtime.finishPollTick(now: start.addingTimeInterval(Double(seconds)), safety: safe,

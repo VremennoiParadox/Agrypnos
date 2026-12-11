@@ -3,7 +3,7 @@ import XCTest
 
 final class AutoArmTests: XCTestCase {
     private let t0 = Date(timeIntervalSince1970: 1_000_000)
-    private let calm = SafetyInputs(batteryPercent: 80, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false)
+    private let calm = SafetyInputs(batteryPercent: 80, onBatteryDischarging: false, thermalSerious: false)
 
     private func at(_ seconds: TimeInterval) -> Date { t0.addingTimeInterval(seconds) }
 
@@ -129,14 +129,21 @@ final class AutoArmTests: XCTestCase {
 
     func testDoesNotArmWhenSafetyWouldTurnItRightBackOff() {
         let cases = [
-            SafetyInputs(batteryPercent: 10, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: false),
-            SafetyInputs(batteryPercent: 80, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false),
-            SafetyInputs(batteryPercent: 80, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: true),
+            SafetyInputs(batteryPercent: 10, onBatteryDischarging: true, thermalSerious: false),
+            SafetyInputs(batteryPercent: 80, onBatteryDischarging: false, thermalSerious: true),
         ]
         for safety in cases {
             var engine = autoOnEngine()
             XCTAssertNil(feed(&engine, busy: true, from: 0, through: 60, safety: safety), "\(safety)")
         }
+    }
+
+    /// Human decision 2026-12-11: Low Power Mode no longer turns Keep awake off, so it no longer holds
+    /// Auto-on back. On battery above the floor, Auto-on arms like on AC.
+    func testArmsOnBatteryAboveTheFloor() {
+        var engine = autoOnEngine()
+        let battery = SafetyInputs(batteryPercent: 71, onBatteryDischarging: true, thermalSerious: false)
+        XCTAssertEqual(feed(&engine, busy: true, from: 0, through: 60, safety: battery), 30)
     }
 
     // MARK: Arm and settle
@@ -148,7 +155,6 @@ final class AutoArmTests: XCTestCase {
         XCTAssertTrue(engine.engaged)
         XCTAssertTrue(engine.autoArmed)
         XCTAssertEqual(engine.mode, .untilAgentsSettle)
-        XCTAssertFalse(engine.userForcedThisSession)
         XCTAssertTrue(engine.settle.sawBusy)
         XCTAssertEqual(engine.preferences.duration, .untilAgentsSettle)
 

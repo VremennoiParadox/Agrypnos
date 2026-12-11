@@ -24,7 +24,7 @@ Agrypnos may run `pmset sleepnow` as you. It is not covered by the sudoers grant
 
 - You turn Keep awake off (popover, hotkey, or `/disarm` from your bot) and the lid is **confirmed closed**. `/disarm` also sleeps the Mac when Keep awake was already off.
 - You quit Agrypnos with the lid confirmed closed.
-- Low battery, thermal pressure, Low Power Mode, an unanswered question, or the end of the wait after agent signals stop turns Keep awake off while the lid is confirmed closed.
+- Low battery, thermal pressure, an unanswered question, or the end of the wait after agent signals stop turns Keep awake off while the lid is confirmed closed.
 - A timer ends. The timer sleeps unless the lid is known to be open, so an unavailable lid reading still requests sleep.
 
 Lid open or unconfirmed: Agrypnos clears the hold and does not sleep the Mac. A single raw lid-sensor edge never counts as closed.
@@ -45,7 +45,7 @@ With **Watch-end POST** on and the matching token and id saved, Agrypnos sends o
 
 - a Keep awake timer ends;
 - in Agents mode, Agrypnos saw agents working since Keep awake turned on and the wait after agent signals stop ends;
-- (Discord only) this change will run `pmset sleepnow`: user-off, `/disarm`, battery, thermal, Low Power Mode, or an already-off `/disarm` with the lid confirmed closed.
+- (Discord only) this change will run `pmset sleepnow`: user-off, `/disarm`, battery, thermal, or an already-off `/disarm` with the lid confirmed closed.
 
 If the timer or the wait is also asking the Mac to sleep, that same message adds "Asking the Mac to sleep." With the lid open or unconfirmed, the timer and the wait still message and add no sleep sentence. Power B panel sleep sends nothing. Messages say Agrypnos is asking the Mac to sleep. They do not claim the Mac slept.
 

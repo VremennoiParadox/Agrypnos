@@ -19,8 +19,6 @@ public enum DiscordBotOutbound: Sendable {
             return willSleep ? "Agrypnos: battery auto-off. Asking the Mac to sleep." : nil
         case .thermal:
             return willSleep ? "Agrypnos: thermal pressure turned Keep awake off. Asking the Mac to sleep." : nil
-        case .lowPowerMode:
-            return willSleep ? "Agrypnos: Low Power Mode turned Keep awake off. Asking the Mac to sleep." : nil
         case nil:
             return willSleep ? "Agrypnos: asking the Mac to sleep." : nil
         case .questionUnanswered, .wakeHoldFailed:

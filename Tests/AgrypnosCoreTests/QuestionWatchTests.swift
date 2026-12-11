@@ -2,7 +2,7 @@ import XCTest
 @testable import AgrypnosCore
 
 final class QuestionWatchTests: XCTestCase {
-    private let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false)
+    private let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false)
     private var busy: AgentSnapshot { AgentSnapshot(reports: [AgentReport(kind: .cursor, processRunning: true, cpuBusy: false, recentSessionWrite: true, isBusy: true)]) }
     private var idle: AgentSnapshot { AgentSnapshot(reports: []) }
 
@@ -87,7 +87,7 @@ final class QuestionWatchTests: XCTestCase {
         let decision = QuestionWaitDecision(action: .deferTimeout, timeouts: [])
         XCTAssertEqual(engine.tick(now: Date(timeIntervalSince1970: 600), safety: safe, agents: idle,
             kernelSleepDisabled: false, questionWait: decision), [.assertSleepDisabled])
-        let hot = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false)
+        let hot = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true)
         _ = engine.tick(now: Date(timeIntervalSince1970: 541), safety: hot, agents: idle, questionWait: decision)
         XCTAssertTrue(engine.tick(now: Date(timeIntervalSince1970: 601), safety: hot, agents: idle,
             questionWait: QuestionWaitDecision(action: .endUnanswered, timeouts: [])).contains(.disengage(.thermal)))

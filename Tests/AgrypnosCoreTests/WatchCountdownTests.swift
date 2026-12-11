@@ -4,7 +4,7 @@ import XCTest
 final class WatchCountdownTests: XCTestCase {
     let start = Date(timeIntervalSince1970: 10_000)
     let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false,
-                            thermalSerious: false, lowPowerMode: false)
+                            thermalSerious: false)
     let idle = AgentSnapshot(reports: [])
 
     func testTimedChoicesExpireAtTheirDeadlineAndKeepTheSelection() {

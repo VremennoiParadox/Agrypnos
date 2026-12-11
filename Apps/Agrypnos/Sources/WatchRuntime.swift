@@ -450,8 +450,7 @@ final class WatchRuntime {
         let safety = SafetyInputs(
             batteryPercent: battery.percent,
             onBatteryDischarging: battery.onBatteryDischarging,
-            thermalSerious: ThermalMonitor.isSerious(),
-            lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled
+            thermalSerious: ThermalMonitor.isSerious()
         )
         lastSafety = safety
         return safety

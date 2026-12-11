@@ -11,8 +11,6 @@ public struct TelegramWatchStatus: Equatable, Sendable {
     public var lastWatchEnd: LastWatchEnd?
     public var batteryFloorPercent: Int
     public var thermalAutoOff: Bool
-    public var lowPowerMode: Bool?
-    public var userForcedThisSession: Bool
     /// Live charge from the same sensor as low-battery auto-off. Nil = omit.
     public var liveBatteryPercent: Int?
     public var liveBatteryDischarging: Bool?
@@ -29,8 +27,6 @@ public struct TelegramWatchStatus: Equatable, Sendable {
         lastWatchEnd: LastWatchEnd?,
         batteryFloorPercent: Int,
         thermalAutoOff: Bool,
-        lowPowerMode: Bool?,
-        userForcedThisSession: Bool,
         liveBatteryPercent: Int? = nil,
         liveBatteryDischarging: Bool? = nil,
         panelPowerMode: PanelPowerMode = .floor,
@@ -45,8 +41,6 @@ public struct TelegramWatchStatus: Equatable, Sendable {
         self.lastWatchEnd = lastWatchEnd
         self.batteryFloorPercent = batteryFloorPercent
         self.thermalAutoOff = thermalAutoOff
-        self.lowPowerMode = lowPowerMode
-        self.userForcedThisSession = userForcedThisSession
         self.liveBatteryPercent = liveBatteryPercent
         self.liveBatteryDischarging = liveBatteryDischarging
         self.panelPowerMode = panelPowerMode
@@ -90,9 +84,6 @@ public enum TelegramWatchStatusCopy: Sendable {
         lines.append(
             "Auto-off at \(status.batteryFloorPercent)% battery. Thermal auto-off is \(thermal)."
         )
-        if let lpm = lpmLine(status) {
-            lines.append(lpm)
-        }
         return lines.joined(separator: "\n")
     }
 
@@ -126,14 +117,6 @@ public enum TelegramWatchStatusCopy: Sendable {
         return "Battery \(percent)% · \(source)"
     }
 
-    /// Known LPM only. Forced watch still holding must not read as ended.
-    static func lpmLine(_ status: TelegramWatchStatus) -> String? {
-        guard status.lowPowerMode == true else { return nil }
-        if status.engaged, status.userForcedThisSession {
-            return "Low Power Mode is on. Keep awake is still on."
-        }
-        return "Low Power Mode is on."
-    }
 }
 
 extension WatchEngine {
@@ -141,7 +124,6 @@ extension WatchEngine {
     public func telegramWatchStatus(
         now: Date,
         agentsBusy: Bool? = nil,
-        lowPowerMode: Bool? = nil,
         safety: SafetyInputs? = nil
     ) -> TelegramWatchStatus {
         let agentsMode = preferences.duration == .untilAgentsSettle
@@ -165,8 +147,6 @@ extension WatchEngine {
             lastWatchEnd: holdingForIdlePost ? nil : preferences.lastWatchEnd,
             batteryFloorPercent: preferences.batteryFloorPercent,
             thermalAutoOff: preferences.thermalAutoOff,
-            lowPowerMode: lowPowerMode ?? safety?.lowPowerMode,
-            userForcedThisSession: userForcedThisSession,
             liveBatteryPercent: livePercent,
             liveBatteryDischarging: liveDischarging,
             panelPowerMode: preferences.panelPowerMode,

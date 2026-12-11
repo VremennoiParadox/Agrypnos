@@ -38,14 +38,10 @@ final class DiscordBotOutboundTests: XCTestCase {
             "Agrypnos: thermal pressure turned Keep awake off. Asking the Mac to sleep."
         )
         XCTAssertEqual(
-            DiscordBotOutbound.body(reason: .lowPowerMode, willSleep: true),
-            "Agrypnos: Low Power Mode turned Keep awake off. Asking the Mac to sleep."
-        )
-        XCTAssertEqual(
             DiscordBotOutbound.body(reason: nil, willSleep: true),
             "Agrypnos: asking the Mac to sleep."
         )
-        for reason in [DisengageReason.user, .batteryFloor, .thermal, .lowPowerMode] {
+        for reason in [DisengageReason.user, .batteryFloor, .thermal] {
             XCTAssertNil(DiscordBotOutbound.body(reason: reason, willSleep: false))
         }
         XCTAssertNil(DiscordBotOutbound.body(reason: nil, willSleep: false))
@@ -60,7 +56,7 @@ final class DiscordBotOutboundTests: XCTestCase {
 
     func testBodiesDoNotClaimTheMacSlept() {
         let reasons: [DisengageReason?] = [
-            .timerExpired, .agentsSettled, .user, .batteryFloor, .thermal, .lowPowerMode, nil
+            .timerExpired, .agentsSettled, .user, .batteryFloor, .thermal, nil
         ]
         for reason in reasons {
             for willSleep in [false, true] {

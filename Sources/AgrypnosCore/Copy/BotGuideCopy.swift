@@ -136,7 +136,7 @@ public enum BotGuide {
 
     static let watchAndExpiry = BotGuideStep(
         "Keep awake and expiry",
-        "Forwarding never turns Keep awake on. If it is already on, a waiting question stops Agents mode from turning it off for up to 10 minutes. If nobody answers in 10 minutes, Keep awake turns off once your selected agents look idle, and the Mac also sleeps if the lid is confirmed closed. Turning it off yourself, the timer, and the battery, thermal, and Low Power Mode limits still work at any time. If Agrypnos restarts or the Mac sleeps, questions already waiting stay on the Mac and new ones forward again once connected. Locking the screen doesn’t stop forwarding."
+        "Forwarding never turns Keep awake on. If it is already on, a waiting question stops Agents mode from turning it off for up to 10 minutes. If nobody answers in 10 minutes, Keep awake turns off once your selected agents look idle, and the Mac also sleeps if the lid is confirmed closed. Turning it off yourself, the timer, and the battery and thermal limits still work at any time. If Agrypnos restarts or the Mac sleeps, questions already waiting stay on the Mac and new ones forward again once connected. Locking the screen doesn’t stop forwarding."
     )
 
     static let telegramAsleep = "If the bot isn’t replying, the Mac is likely asleep / Agrypnos isn’t polling."

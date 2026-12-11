@@ -155,7 +155,6 @@ Agrypnos can't tell whether a model is "thinking". It only sees processes, files
 - **Wait after agent signals stop ended.** Only when How long is **Agents**.
 - **Low battery.** On battery, at the level you set (15% by default, 5–100%).
 - **Thermal pressure.** When macOS reports a serious or critical thermal state for a minute. You can turn this off in **Power**.
-- **Low Power Mode.** On battery with Low Power Mode on, Keep awake that Auto-on turned on, or that Agrypnos took over at launch (see below), turns off. Keep awake you turned on yourself, from the popover, the hotkey, or `/arm`, stays on.
 - **Unanswered question.** A forwarded agent question got no answer for 10 minutes. See [Question notifications](#question-notifications-beta).
 
 If the lid is confirmed closed when one of these happens, Agrypnos also asks the Mac to sleep. The timer asks unless the lid is known to be open. Agrypnos skips that sleep when someone seems to be using the Mac: there was keyboard or mouse input in the last minute, and the Mac has no lid or has an external display connected.
@@ -166,7 +165,7 @@ Keep awake also ends in these cases:
 - **Quit or crash.** Quitting Agrypnos turns the setting off. If the lid is confirmed closed, quitting also asks the Mac to sleep. If the app crashes or gets force-quit, a small helper it started at launch turns the setting off right after.
 - **Wake hold lost.** If macOS shows `disablesleep` cleared and Agrypnos can't set it again and read it back, it turns Keep awake off instead of showing it as on. A check that fails to read the setting doesn't count as lost.
 
-When the timer, the wait after agent signals stop, an unanswered question, low battery, thermal pressure, or Low Power Mode turns Keep awake off, Agrypnos also shows a macOS notification that says why. The **Watch** section always shows when Keep awake last ended and why.
+When the timer, the wait after agent signals stop, an unanswered question, low battery, or thermal pressure turns Keep awake off, Agrypnos also shows a macOS notification that says why. The **Watch** section always shows when Keep awake last ended and why.
 
 When Agrypnos starts and finds `disablesleep` still on from before, and Agrypnos turned it on, it turns it off. A `disablesleep` you or another tool turned on is left alone. If that fails, it takes the setting over as Keep awake and shows a notification, so you can turn it off the normal way.
 
@@ -191,7 +190,7 @@ There are two separate pieces:
 - **Watch-end message.** With **Watch-end POST** on, your bot messages you when:
   - **The timer ends.** "Agrypnos: your Keep awake timer ended."
   - **The wait ends in Agents mode.** "Agrypnos: the wait after agent signals stop ended." This only goes out if Agrypnos saw your agents working since you turned Keep awake on.
-  - **Discord only: Agrypnos asks the Mac to sleep** after you turn Keep awake off (popover, hotkey, or `/disarm`) or after low battery, thermal pressure, or Low Power Mode turns it off. This needs the lid confirmed closed. Telegram doesn't message for these.
+  - **Discord only: Agrypnos asks the Mac to sleep** after you turn Keep awake off (popover, hotkey, or `/disarm`) or after low battery or thermal pressure turns it off. This needs the lid confirmed closed. Telegram doesn't message for these.
 
   When the timer or the wait is also asking the Mac to sleep, its message ends with "Asking the Mac to sleep."
 - **Commands.** Send `/arm`, `/disarm`, `/status`, or `/help` to your own Telegram or Discord bot, and Agrypnos acts on them while the Mac is awake.
@@ -388,7 +387,7 @@ Question text stays in memory and on your messaging service. Agrypnos keeps no q
 
 ### Keep awake and unanswered questions
 
-Forwarding never turns Keep awake on, and it only happens while Keep awake is on. Turning Keep awake off hands any question still on your bot back to the agent, so you can answer it there. While Keep awake is on, a waiting question stops **Agents** mode from turning it off for up to 10 minutes. The timer, the battery, thermal, and Low Power Mode limits, and turning it off yourself still work at any time.
+Forwarding never turns Keep awake on, and it only happens while Keep awake is on. Turning Keep awake off hands any question still on your bot back to the agent, so you can answer it there. While Keep awake is on, a waiting question stops **Agents** mode from turning it off for up to 10 minutes. The timer, the battery and thermal limits, and turning it off yourself still work at any time.
 
 If nobody answers within 10 minutes, Keep awake turns off once your selected agents look idle, whatever How long is set to. Agrypnos tries to send your bot a short note first. With the lid confirmed closed, it then asks the Mac to sleep. If an agent still looks busy or Agrypnos can't check, the bot gets a note that Keep awake stays on, and Agrypnos waits for the usual wait after agent signals stop before turning it off. If another question is still waiting, Keep awake stays on while that one waits.
 

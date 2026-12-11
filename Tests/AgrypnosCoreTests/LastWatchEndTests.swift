@@ -33,7 +33,6 @@ final class LastWatchEndTests: XCTestCase {
             (.batteryFloor, "Keep awake ended at 23:04, because the battery was low."),
             (.thermal, "Keep awake ended at 23:04, because thermal pressure turned Keep awake off."),
             (.agentsSettled, "Keep awake ended at 23:04, because the wait after agent signals stop ended."),
-            (.lowPowerMode, "Keep awake ended at 23:04, because Low Power Mode was on."),
         ]
         for (reason, line) in expected {
             XCTAssertEqual(AgrypnosCopy.lastWatchEndCaption(when: "23:04", reason: reason), line)
@@ -108,10 +107,10 @@ final class LastWatchEndTests: XCTestCase {
         XCTAssertEqual(timer.preferences.lastWatchEnd?.reason, .timerExpired)
         XCTAssertFalse(timer.engaged)
 
-        let battery = record(.indefinite, safety: SafetyInputs(batteryPercent: 12, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: false), wait: 1)
+        let battery = record(.indefinite, safety: SafetyInputs(batteryPercent: 12, onBatteryDischarging: true, thermalSerious: false), wait: 1)
         XCTAssertEqual(battery.preferences.lastWatchEnd?.reason, .batteryFloor)
 
-        let thermal = record(.indefinite, safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false), wait: 61)
+        let thermal = record(.indefinite, safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true), wait: 61)
         XCTAssertEqual(thermal.preferences.lastWatchEnd?.reason, .thermal)
 
         let agents = record(.untilAgentsSettle, safety: .acPower, wait: 300, busyFirst: true)
@@ -125,12 +124,6 @@ final class LastWatchEndTests: XCTestCase {
         let neverBusy = record(.untilAgentsSettle, safety: .acPower, wait: 300)
         XCTAssertNil(neverBusy.preferences.lastWatchEnd)
         XCTAssertTrue(neverBusy.engaged)
-
-        var leftover = WatchEngine(preferences: .default)
-        _ = leftover.adoptLeftoverKernel(now: t0)
-        observeHealthyIdle(&leftover, before: t0.addingTimeInterval(1))
-        _ = leftover.tick(now: t0.addingTimeInterval(1), safety: .lowPowerDischarging, agents: .idle)
-        XCTAssertEqual(leftover.preferences.lastWatchEnd, LastWatchEnd(endedAt: t0.addingTimeInterval(1), reason: .lowPowerMode))
     }
 
     func testReArmKeepsLastWatchEndUntilTheNextRealEnd() {
@@ -147,14 +140,6 @@ final class LastWatchEndTests: XCTestCase {
         XCTAssertEqual(engine.preferences.lastWatchEnd?.endedAt, t0.addingTimeInterval(20))
     }
 
-    func testForcedLowPowerModeDoesNotRecordAnEnd() {
-        var engine = WatchEngine(preferences: .default)
-        _ = engine.userSetEngaged(true, now: t0)
-        XCTAssertTrue(engine.tick(now: t0.addingTimeInterval(1), safety: .lowPowerDischarging, agents: .idle).isEmpty)
-        XCTAssertTrue(engine.engaged)
-        XCTAssertNil(engine.preferences.lastWatchEnd)
-    }
-
     func testRollbackDisarmFailureRestoresPreviousLastWatchEnd() {
         var engine = WatchEngine(preferences: .default)
         _ = engine.userSetEngaged(true, now: t0)
@@ -167,8 +152,7 @@ final class LastWatchEndTests: XCTestCase {
                 safety: SafetyInputs(
                     batteryPercent: 12,
                     onBatteryDischarging: true,
-                    thermalSerious: false,
-                    lowPowerMode: false
+                    thermalSerious: false
                 ),
                 agents: .idle
             ),
@@ -183,12 +167,8 @@ final class LastWatchEndTests: XCTestCase {
 
 private extension SafetyInputs {
     static let acPower = SafetyInputs(
-        batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false
-    )
-    static let lowPowerDischarging = SafetyInputs(
-        batteryPercent: 50, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: true
-    )
-}
+        batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false
+    )}
 
 private extension AgentSnapshot {
     static let idle = AgentSnapshot(reports: [])

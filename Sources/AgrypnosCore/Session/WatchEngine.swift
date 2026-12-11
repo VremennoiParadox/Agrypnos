@@ -6,7 +6,6 @@ public struct WatchEngine: Equatable, Sendable {
     public private(set) var mode: WatchMode
     public private(set) var timerEnd: Date?
     public private(set) var settle: AgentSettleTracker
-    public private(set) var userForcedThisSession: Bool
     public private(set) var leftoverAdopted: Bool
     public private(set) var lidClosed: Bool
     public private(set) var lidHygieneApplied: Bool
@@ -33,7 +32,6 @@ public struct WatchEngine: Equatable, Sendable {
     private var thermalSince: Date?
     var lastWatchEndRollback: LastWatchEnd?
     private var timerEndRollback: Date?
-    private var userForcedRollback = false
     private var leftoverAdoptedRollback = false
     /// Busy seen this arm and Auto-on survive a failed clear, so the wait can end the watch again.
     private var settleRollback: AgentSettleTracker?
@@ -47,7 +45,6 @@ public struct WatchEngine: Equatable, Sendable {
         self.mode = .idle
         self.timerEnd = nil
         self.settle = AgentSettleTracker(grace: preferences.agentSettleGrace)
-        self.userForcedThisSession = false
         self.leftoverAdopted = false
         self.lidClosed = false
         self.lidHygieneApplied = false
@@ -64,7 +61,7 @@ public struct WatchEngine: Equatable, Sendable {
         leftoverAdopted = false
         self.lidClosed = lidClosed
         if on {
-            return engage(now: now, forcedByUser: true, resetPostedThisUserArm: true)
+            return engage(now: now, resetPostedThisUserArm: true)
         }
         return disengage(.user, at: now)
     }
@@ -85,7 +82,7 @@ public struct WatchEngine: Equatable, Sendable {
         leftoverAdopted = leftoverAdoptedRollback
         self.lidClosed = lastDisengageLidClosed
         let deadline = timerEndRollback
-        let commands = engage(now: now, forcedByUser: userForcedRollback, resetPostedThisUserArm: false)
+        let commands = engage(now: now, resetPostedThisUserArm: false)
         leftoverAdopted = leftoverAdoptedRollback
         timerEnd = deadline
         if let settleRollback { settle = settleRollback }
@@ -117,7 +114,7 @@ public struct WatchEngine: Equatable, Sendable {
             }
             return []
         }
-        return engage(now: now, forcedByUser: false, resetPostedThisUserArm: true)
+        return engage(now: now, resetPostedThisUserArm: true)
     }
 
     public mutating func userSetDuration(_ option: DurationOption, now: Date) -> [WatchCommand] {
@@ -181,7 +178,6 @@ public struct WatchEngine: Equatable, Sendable {
             timerEnd: nil,
             safety: safety,
             batteryFloorPercent: preferences.batteryFloorPercent,
-            userForcedThisSession: false,
             thermalAutoOff: preferences.thermalAutoOff,
             now: now
         ) == nil
@@ -192,7 +188,7 @@ public struct WatchEngine: Equatable, Sendable {
     public mutating func autoArm(now: Date) -> [WatchCommand] {
         leftoverAdopted = false
         lidClosed = false
-        let commands = engage(now: now, forcedByUser: false, resetPostedThisUserArm: true)
+        let commands = engage(now: now, resetPostedThisUserArm: true)
         autoArmed = true
         _ = settle.observe(busy: true, now: now)
         return commands
@@ -272,7 +268,6 @@ public struct WatchEngine: Equatable, Sendable {
             timerEnd: timerEnd,
             safety: safety,
             batteryFloorPercent: preferences.batteryFloorPercent,
-            userForcedThisSession: userForcedThisSession,
             thermalAutoOff: preferences.thermalAutoOff,
             now: now
         ), reason.turnsWatchOff {
@@ -340,11 +335,9 @@ public struct WatchEngine: Equatable, Sendable {
 
     mutating func engage(
         now: Date,
-        forcedByUser: Bool,
         resetPostedThisUserArm: Bool
     ) -> [WatchCommand] {
         engaged = true
-        userForcedThisSession = forcedByUser
         thermalSince = nil
         holdingForIdlePost = false
         // Re-armed while the watch-end message was still sending: that end still happened.
@@ -399,7 +392,6 @@ public struct WatchEngine: Equatable, Sendable {
         if wasEngaged {
             lastWatchEndRollback = preferences.lastWatchEnd
             timerEndRollback = timerEnd
-            userForcedRollback = userForcedThisSession
             leftoverAdoptedRollback = leftoverAdopted
             settleRollback = settle
             autoArmedRollback = autoArmed
@@ -415,7 +407,6 @@ public struct WatchEngine: Equatable, Sendable {
         autoArmed = false
         mode = .idle
         timerEnd = nil
-        userForcedThisSession = false
         leftoverAdopted = false
         lidHygieneApplied = false
         if !postWatchEnd {
