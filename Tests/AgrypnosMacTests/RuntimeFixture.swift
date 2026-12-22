@@ -14,6 +14,8 @@ final class RuntimeFixture {
     var kernelWriteHook: ((Bool) -> Void)?
     var kernelUnknown = false
     var kernelWriteSucceeds = true
+    /// `sudo pmset disablesleep 1` applied, but was cut off at its timeout.
+    var kernelSetTimesOut = false
     var grantMissing = false
     var grantInstalls = 0
     var sleepRequests = 0
@@ -39,6 +41,7 @@ final class RuntimeFixture {
             readKernel: { [unowned self] in self.kernelUnknown ? .unknown : (self.kernelHeld ? .held : .clear) },
             setKernel: { [unowned self] held in
                 if self.grantMissing { return .grantMissing }
+                if self.kernelSetTimesOut, held { self.kernelHeld = true; return .failed("timed out") }
                 guard self.kernelWriteSucceeds else { return .failed("fixture failure") }
                 self.kernelHeld = held; self.kernelWriteHook?(held); return .ok },
             runCommand: { [unowned self] _, args in
