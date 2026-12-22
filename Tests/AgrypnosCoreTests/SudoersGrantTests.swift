@@ -44,12 +44,14 @@ final class GrantLaunchTests: XCTestCase {
         XCTAssertEqual(try run("/bin/sh", ["-c", command]), "user=ada arg=--yes 'q' \\ done\n")
     }
 
+    #if os(macOS) // osascript does not exist on Linux, where CI runs the Core tests too.
     /// AppleScript must hand `do shell script` exactly that command.
     func testAppleScriptStringRoundTripsTheCommand() throws {
         let command = try XCTUnwrap(GrantLaunch.shellCommand(username: "ada", script: script))
         let literal = GrantLaunch.appleScriptString(command)
         XCTAssertEqual(try run("/usr/bin/osascript", ["-e", "return " + literal]), command + "\n")
     }
+    #endif
 
     private func run(_ path: String, _ arguments: [String]) throws -> String {
         let process = Process()
