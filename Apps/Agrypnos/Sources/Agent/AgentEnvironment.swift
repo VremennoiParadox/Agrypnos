@@ -42,7 +42,8 @@ enum AgentEnvironment {
         while index < size {
             let start = index
             skipString()
-            guard index > start else { break }
+            // A process that renamed itself leaves blanks here, in front of its environment.
+            guard index > start else { index += 1; continue }
             let entry = String(decoding: buffer[start..<index], as: UTF8.self)
             if let equals = entry.firstIndex(of: "="), keys.contains(String(entry[..<equals])) {
                 let value = String(entry[entry.index(after: equals)...])

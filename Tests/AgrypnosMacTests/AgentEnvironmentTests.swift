@@ -14,6 +14,17 @@ final class AgentEnvironmentTests: XCTestCase {
                        ["CLAUDE_CONFIG_DIR": "/Users/a/.claude-work"])
     }
 
+    /// `process.title = "claude"` (npm installs) blanks the argument area in front of the environment.
+    func testReadsPastTheBlanksARenamedProcessLeaves() {
+        var argc = Int32(2).littleEndian
+        var buffer = withUnsafeBytes(of: &argc) { Array($0) }
+        for part in ["/usr/local/bin/node", "", "claude", "", "", "", "", "HOME=/Users/a", "CLAUDE_CONFIG_DIR=/Users/a/work"] {
+            buffer += Array(part.utf8) + [0]
+        }
+        XCTAssertEqual(AgentEnvironment.variables(procargs: buffer, keys: SessionFileLayout.environmentKeys),
+                       ["CLAUDE_CONFIG_DIR": "/Users/a/work"])
+    }
+
     /// Live: the variable is read from the agent process itself, as its shell set it.
     func testReadsTheVariableAChildWasStartedWith() throws {
         // Apple's own binaries hide their environment; an agent-like one (node) shows it.
