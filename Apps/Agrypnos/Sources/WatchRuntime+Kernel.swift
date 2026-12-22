@@ -68,7 +68,8 @@ extension WatchRuntime {
         let kernelHeld = readKernel()
         let plan = idleOutbound.terminatePlan(
             engineEngaged: engine.engaged,
-            kernelSleepDisabled: kernelHeld != .clear
+            // `pmset -g` has no SleepDisabled line until it is first set: unknown is only ours if we set it.
+            kernelSleepDisabled: kernelHeld == .held || (kernelHeld == .unknown && store.wakeHoldOwned)
         )
         let userOffWillSleep = userOffSleepDecided
         idlePostTask?.cancel()
