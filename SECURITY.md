@@ -1,6 +1,6 @@
 # Security
 
-Agrypnos asks for one privileged trick: lid-close keep-awake via `pmset disablesleep`. Everything else (brightness floor, keyboard backlight, reading battery, polling processes in your account, reading session files in your home) runs as you.
+Agrypnos asks for one privileged trick: lid-close keep-awake via `pmset disablesleep`. Everything else (brightness floor, keyboard backlight, reading battery, reading the process list, checking session file times) runs as you.
 
 ## Sudoers grant
 
@@ -31,7 +31,9 @@ Lid open or unconfirmed: Agrypnos clears the hold and does not sleep the Mac. A 
 
 ## What we read
 
-Agent heuristics look at process names and modification times of known session paths under your home directory. Transcripts are plaintext. Agrypnos does not upload them and does not read message bodies, only modification times.
+Agent heuristics look at the process list (names, command lines, and CPU use) and at modification times of known session paths under your home directory. If a running agent was started with `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME`, or `XDG_CONFIG_HOME`, Agrypnos takes those four variables from that process and checks the session folders they point to. It keeps nothing else from the environment. None of this leaves your Mac.
+
+Transcripts are plaintext. Agrypnos does not upload them and does not read message bodies, only modification times.
 
 ## Opt-in messages and commands (Notif)
 
@@ -56,11 +58,11 @@ Empty fields skip that bot.
 
 ### Telegram commands
 
-With **Telegram inbound** on, Agrypnos polls `getUpdates` on your bot, registers `/arm`, `/disarm`, `/status`, and `/help` with `setMyCommands`, and replies on the same bot with the same token and chat id. Empty token or chat id: no inbound. Commands count only from the saved chat id. If that id is a group, anyone who can message the group can send commands.
+With **Telegram inbound** on, Agrypnos polls `getUpdates` on your bot, registers `/arm`, `/disarm`, `/status`, and `/help` with `setMyCommands`, and replies on the same bot with the same token and chat id. Empty token or chat id: no inbound. Commands count only from the saved chat id. If that id is a group, anyone who can message the group can send commands until your user id is saved.
 
 ### Discord commands
 
-With **Discord inbound** on, Agrypnos connects from your Mac to Discord's Gateway with your bot token, registers the same four application commands, and replies in the saved channel. Empty token or channel id: no inbound. Commands count only from the saved channel. If that is a server channel, anyone who can post there can send commands.
+With **Discord inbound** on, Agrypnos connects from your Mac to Discord's Gateway with your bot token, registers the same four application commands, and replies in the saved channel. Empty token or channel id: no inbound. Commands count only from the saved channel. If that is a server channel, anyone who can post there can send commands until your user id is saved.
 
 Agrypnos does not set Discord's Interactions Endpoint URL and does not open a listen port.
 

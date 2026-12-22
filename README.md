@@ -135,7 +135,7 @@ Commands a tool runs count too. When Claude Code, Codex, or OpenCode runs a comm
 
 | Tool | Processes it looks for | Session files it watches |
 |---|---|---|
-| Cursor | The Cursor app and `cursor-agent` | `~/.cursor/projects`, `~/.cursor/chats`, `~/.cursor/acp-sessions` (and the same folders under `$XDG_CONFIG_HOME/cursor`) |
+| Cursor | The Cursor app and its CLI (`cursor-agent` or `agent`) | `~/.cursor/projects`, `~/.cursor/chats`, `~/.cursor/acp-sessions` (and the same folders under `$XDG_CONFIG_HOME/cursor`) |
 | Claude Code | The `claude` command-line tool, and the Claude desktop app's Code tab (the app itself and the `claude` binary it launches). | `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR/projects`) |
 | Codex | The Codex CLI and the Codex desktop app. CPU use counts only for the CLI. | `~/.codex/sessions` (or `$CODEX_HOME/sessions`) |
 | OpenCode | The `opencode` command-line tool. The OpenCode desktop app doesn't count. | `~/.local/share/opencode` (or `$XDG_DATA_HOME/opencode`) |
@@ -230,7 +230,7 @@ If the bot doesn't answer, the Mac is probably asleep. Nothing relays commands w
 6. Paste your user id into **Notif → Telegram → Telegram user id**. You need it to answer agent questions from Telegram, and once it is saved only you can send commands. Without it, anyone in the chat can send commands.
 7. Turn on **Watch-end POST** for messages when the timer ends or the wait after agent signals stop ends. Turn on **Telegram inbound** for commands. They stay separate.
 
-Commands only count from the chat id you saved. If that's a group, anyone in the group can send them.
+Commands only count from the chat id you saved. If that's a group, anyone in it can send them until you save your user id.
 
 </details>
 
@@ -253,7 +253,7 @@ This one bot messages the channel and receives commands.
 7. Turn on **Watch-end POST**. Agrypnos messages this channel when the timer ends, when the wait after agent signals stop ends, or when it asks the Mac to sleep.
 8. Turn on **Discord inbound**, then type `/help` in that channel.
 
-Commands only count from that channel, so anyone who can post there can use them. Messages go out as your bot posting in that channel. There's no webhook to set up. Agrypnos talks to Discord from your Mac over the normal bot connection. It doesn't open a port or use an Interactions Endpoint URL.
+Commands only count from that channel. Anyone who can post there can use them until you save your user id. Messages go out as your bot posting in that channel. There's no webhook to set up. Agrypnos talks to Discord from your Mac over the normal bot connection. It doesn't open a port or use an Interactions Endpoint URL.
 
 </details>
 
@@ -373,7 +373,7 @@ Codex alerts tell you Codex is waiting. They don't forward or answer the questio
 
 Setup adds a hook to `~/.codex/hooks.json` for questions (`request_user_input`) and approvals (`Bash`, `apply_patch`). It keeps your other hooks. There's nothing to approve in Codex. The bot message is "Codex is waiting on you." with the question text (left out if Codex marks it secret), or "Codex is waiting for an approval." If Agrypnos isn't running, Codex works as usual. **Disable** removes the Agrypnos hook.
 
-The Claude Code and Codex hooks run Agrypnos from where it is now. If you move `Agrypnos.app`, click the Enable button again.
+The Claude Code and Codex hooks run Agrypnos from where it is now. If you move `Agrypnos.app`, open it once from the new place and it updates both hooks.
 
 ### How answering works
 
@@ -463,4 +463,6 @@ Security details, including exactly what the sudoers rule allows, are in [SECURI
 
 ### Custom agent session directories
 
-Agrypnos reads session locations from its own launch environment: `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME`, and `XDG_CONFIG_HOME` (for Cursor and the OpenCode plugin). A variable you set only in the terminal where an agent runs doesn't reach a menu-bar app launched from Finder or at login. To watch custom locations, launch Agrypnos with the same variables. Agrypnos doesn't read other processes' environments.
+If an agent is running with `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME`, or `XDG_CONFIG_HOME` set, Agrypnos also watches the session folders those point to. It takes only these four variables from the agent processes it recognizes and keeps nothing else from their environment.
+
+Question setup doesn't follow variables you set in a terminal. It writes to `~/.claude/settings.json`, `~/.codex/hooks.json`, and `~/.config/opencode`. Only the OpenCode folder can move, and only if Agrypnos itself was launched with `XDG_CONFIG_HOME`.

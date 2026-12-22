@@ -186,7 +186,7 @@ public enum BotGuide {
         numbered: true,
         steps: [
             BotGuideStep(
-                "Get a message when Keep awake turns off",
+                "Turn on watch-end messages",
                 "Switch on Watch-end POST. Agrypnos messages your Telegram bot when the timer ends or the wait after agent signals stop ends."
             ),
             BotGuideStep(
@@ -232,7 +232,7 @@ public enum BotGuide {
                 "Right-click your own name → Copy User ID. Paste it into Notif → Discord → Discord user id. Once it is saved, only you can answer agent questions and send commands. Without it, anyone in the channel can send commands."
             ),
             BotGuideStep(
-                "Get a message when Keep awake turns off",
+                "Turn on watch-end messages",
                 "Switch on Watch-end POST. Agrypnos messages this channel when the timer ends, when the wait after agent signals stop ends, or when it asks the Mac to sleep."
             ),
             BotGuideStep(
