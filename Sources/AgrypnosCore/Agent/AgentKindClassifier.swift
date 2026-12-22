@@ -6,6 +6,8 @@ public enum AgentKindClassifier: Sendable {
         let exe = executable?.lowercased() ?? lowered
         let n = executable.map { String($0.split(separator: "/").last ?? "").lowercased() } ?? basename(processName)
         if n.hasPrefix("cursor-agent") { return .cursor }
+        // The same CLI installed as `agent`; its script still lives in the cursor-agent folder.
+        if n == "agent", lowered.contains("/cursor-agent/") { return .cursor }
         // Cursor and its helpers. Not macOS's own CursorUIViewService.
         if n == "cursor" || n.hasPrefix("cursor ") { return .cursor }
 
@@ -71,14 +73,15 @@ public enum AgentKindClassifier: Sendable {
     }
 
     /// The Claude Code binary the desktop app launches for each Code-tab session. A real agent process.
+    /// The folder under the app's data changes (`claude-code/2.1.354`, `claude-code-fixed/b`), so match the parent.
     static func isClaudeBundledAgent(_ lowered: String) -> Bool {
-        isClaudeAppBinary(lowered) && lowered.contains("/claude-code/")
+        isClaudeAppBinary(lowered) && lowered.contains("/application support/claude")
     }
 
     /// The Claude desktop app's main process. It hosts the Code tab, so it stands in for the
     /// `claude` CLI when no bundled agent shows up. Helpers and updater processes do not match.
     static func isClaudeDesktopMain(_ lowered: String) -> Bool {
-        isClaudeAppBinary(lowered) && !lowered.contains("/claude-code/")
+        isClaudeAppBinary(lowered) && !isClaudeBundledAgent(lowered)
     }
 
     static func isClaudeDesktop(_ lowered: String) -> Bool {
