@@ -163,6 +163,8 @@ final class TelegramInboundPoller {
         guard task == nil else { return }
         switch session {
         case .leftover:
+            // Started from settings, not a wake: a new token that is rejected too must say so again.
+            shownFailure = nil
             runtime?.beginTelegramInboundPollSession()
         case .keepCursor:
             break
