@@ -101,8 +101,9 @@ public enum ClaudeAskUserQuestionPayload {
     }
 
     public static func helperStdout(stdin: Data, exchange: (Data) throws -> Data) -> Data {
+        // One the bot can't show still goes to the app, which says on the bot that it stayed on the Mac.
+        guard isAskUserQuestion(stdin) else { return nativeFallback }
         do {
-            _ = try decode(stdin, receivedUptime: 0)
             let reply = try exchange(stdin)
             return isSufficientAskUserQuestionOutput(reply) ? reply : nativeFallback
         } catch {
