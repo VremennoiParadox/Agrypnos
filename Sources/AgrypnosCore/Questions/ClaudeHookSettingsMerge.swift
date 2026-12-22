@@ -18,7 +18,7 @@ public enum ClaudeHookSettingsMerge {
         ])
         hooks["PreToolUse"] = pre
         root["hooks"] = hooks
-        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
+        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
     }
 
     public static func disable(settingsJSON: Data) throws -> Data {
@@ -27,7 +27,7 @@ public enum ClaudeHookSettingsMerge {
         let pre = HookGroups.strippingAgrypnos(HookGroups.list(hooks["PreToolUse"]), flag: ClaudeAskUserQuestionPayload.flag)
         if pre.isEmpty { hooks.removeValue(forKey: "PreToolUse") } else { hooks["PreToolUse"] = pre }
         root["hooks"] = hooks
-        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
+        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
     }
 
     private static func object(_ data: Data) throws -> [String: Any] {

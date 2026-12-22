@@ -115,7 +115,7 @@ struct OpenCodePluginInstaller {
         entries.removeAll { ($0 as? String) == pluginURL.absoluteString }
         if adding { entries.append(pluginURL.absoluteString) }
         object["plugin"] = entries
-        return try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys])
+        return try JSONSerialization.data(withJSONObject: object, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
     }
 
     private func digest(_ data: Data) -> String {

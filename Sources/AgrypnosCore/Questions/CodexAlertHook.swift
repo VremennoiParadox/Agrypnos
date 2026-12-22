@@ -35,7 +35,7 @@ public enum CodexAlertHook {
         hooks["PreToolUse"] = stripped(hooks["PreToolUse"]) + [questionGroup(command)]
         hooks["PermissionRequest"] = stripped(hooks["PermissionRequest"]) + [approvalGroup(command)]
         root["hooks"] = hooks
-        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
+        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
     }
 
     public static func disable(hooksJSON: Data) throws -> Data {
@@ -46,7 +46,7 @@ public enum CodexAlertHook {
             if kept.isEmpty { hooks.removeValue(forKey: key) } else { hooks[key] = kept }
         }
         root["hooks"] = hooks
-        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys])
+        return try JSONSerialization.data(withJSONObject: root, options: [.prettyPrinted, .sortedKeys, .withoutEscapingSlashes])
     }
 
     private static func questionGroup(_ command: String) -> [String: Any] {
