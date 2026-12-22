@@ -34,8 +34,11 @@ public struct DiscordQuestionInteraction: Equatable, Sendable {
 }
 
 public enum DiscordQuestionMessage {
+    /// A notice has no choices to lose, so one that escaping makes too long is shortened, not dropped.
     public static func notice(_ content: String, botToken: String, channelID: String) -> NotifOutboundRequest? {
-        request(method: "POST", botToken: botToken, channelID: channelID, messageID: nil,
+        var content = content
+        while escaped(content).utf16.count > maxContentUnits { content = content.dropLast(20) + "…" }
+        return request(method: "POST", botToken: botToken, channelID: channelID, messageID: nil,
             body: ["content": content, "allowed_mentions": noMentions])
     }
 
@@ -81,6 +84,13 @@ public enum DiscordQuestionMessage {
             path: "/api/v10/interactions/\(interactionID)/\(encoded)/callback", body: body)
     }
 
+    private static let maxContentUnits = 2000
+
+    private static func escaped(_ text: String) -> String {
+        let markers = Set("\\`*_~|<>[]()#+-.!".unicodeScalars)
+        return text.unicodeScalars.map { markers.contains($0) ? "\\" + String($0) : String($0) }.joined()
+    }
+
     private static var noMentions: [String: Any] {
         ["parse": [String](), "users": [String](), "roles": [String](), "replied_user": false]
     }
@@ -114,9 +124,8 @@ public enum DiscordQuestionMessage {
                                 messageID: String?, body: [String: Any]) -> NotifOutboundRequest? {
         var body = body
         if let text = body["content"] as? String {
-            let markers = Set("\\`*_~|<>[]()#+-.!".unicodeScalars)
-            let escaped = text.unicodeScalars.map { markers.contains($0) ? "\\" + String($0) : String($0) }.joined()
-            guard escaped.utf16.count <= 2000 else { return nil }
+            let escaped = escaped(text)
+            guard escaped.utf16.count <= maxContentUnits else { return nil }
             body["content"] = escaped
             body["flags"] = 4 // SUPPRESS_EMBEDS, including previews of local question URLs.
         }
