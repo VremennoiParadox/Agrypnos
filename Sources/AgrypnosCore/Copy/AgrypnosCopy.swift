@@ -44,7 +44,6 @@ public enum AgrypnosCopy: Sendable {
         "When the timer ends, Keep awake turns off and Agrypnos sends the Mac to sleep unless the lid is open."
     public static let userOffSleepHint =
         "Turning Keep awake off with the lid confirmed closed sends the Mac to sleep. With the lid open it turns Keep awake off and does not sleep the Mac."
-    // User-armed watches do not auto-off on Low Power Mode, so it is not listed here.
     public static let indefiniteHint =
         "Stays on until you turn it off (battery / thermal still apply)."
 
@@ -70,7 +69,6 @@ public enum AgrypnosCopy: Sendable {
     public static let batteryEnded = "Low battery. Keep awake turned off."
     public static let thermalEnded = "Thermal pressure. Keep awake turned off."
     public static let agentsEnded = "The wait after agent signals stop ended. Keep awake turned off."
-    public static let lpmEnded = "Low Power Mode. Keep awake turned off."
 
     public static func captionPrepared(floor: Int, panelPowerMode: PanelPowerMode = .default) -> String {
         switch panelPowerMode {
@@ -147,7 +145,6 @@ public enum AgrypnosCopy: Sendable {
         case .thermal: return thermalEnded
         case .agentsSettled: return agentsEnded
         case .questionUnanswered: return "Keep awake turned off after an agent question went unanswered for 10 minutes."
-        case .lowPowerMode: return lpmEnded
         case .wakeHoldFailed: return "Wake protection could not be verified. Keep awake turned off."
         }
     }
@@ -162,7 +159,6 @@ public enum AgrypnosCopy: Sendable {
         case .thermal: return "thermal pressure turned Keep awake off"
         case .agentsSettled: return "the wait after agent signals stop ended"
         case .questionUnanswered: return "a question went unanswered for 10 minutes"
-        case .lowPowerMode: return "Low Power Mode was on"
         case .wakeHoldFailed: return "wake protection could not be verified"
         }
     }

@@ -135,7 +135,7 @@ Commands a tool runs count too. When Claude Code, Codex, or OpenCode runs a comm
 
 | Tool | Processes it looks for | Session files it watches |
 |---|---|---|
-| Cursor | The Cursor app and `cursor-agent` | `~/.cursor/projects`, `~/.cursor/chats`, `~/.cursor/acp-sessions` (and the same folders under `$XDG_CONFIG_HOME/cursor`) |
+| Cursor | The Cursor app and its CLI (`cursor-agent` or `agent`) | `~/.cursor/projects`, `~/.cursor/chats`, `~/.cursor/acp-sessions` (and the same folders under `$XDG_CONFIG_HOME/cursor`) |
 | Claude Code | The `claude` command-line tool, and the Claude desktop app's Code tab (the app itself and the `claude` binary it launches). | `~/.claude/projects` (or `$CLAUDE_CONFIG_DIR/projects`) |
 | Codex | The Codex CLI and the Codex desktop app. CPU use counts only for the CLI. | `~/.codex/sessions` (or `$CODEX_HOME/sessions`) |
 | OpenCode | The `opencode` command-line tool. The OpenCode desktop app doesn't count. | `~/.local/share/opencode` (or `$XDG_DATA_HOME/opencode`) |
@@ -155,7 +155,6 @@ Agrypnos can't tell whether a model is "thinking". It only sees processes, files
 - **Wait after agent signals stop ended.** Only when How long is **Agents**.
 - **Low battery.** On battery, at the level you set (15% by default, 5–100%).
 - **Thermal pressure.** When macOS reports a serious or critical thermal state for a minute. You can turn this off in **Power**.
-- **Low Power Mode.** On battery with Low Power Mode on, Keep awake that Auto-on turned on, or that Agrypnos took over at launch (see below), turns off. Keep awake you turned on yourself, from the popover, the hotkey, or `/arm`, stays on.
 - **Unanswered question.** A forwarded agent question got no answer for 10 minutes. See [Question notifications](#question-notifications-beta).
 
 If the lid is confirmed closed when one of these happens, Agrypnos also asks the Mac to sleep. The timer asks unless the lid is known to be open. Agrypnos skips that sleep when someone seems to be using the Mac: there was keyboard or mouse input in the last minute, and the Mac has no lid or has an external display connected.
@@ -166,7 +165,7 @@ Keep awake also ends in these cases:
 - **Quit or crash.** Quitting Agrypnos turns the setting off. If the lid is confirmed closed, quitting also asks the Mac to sleep. If the app crashes or gets force-quit, a small helper it started at launch turns the setting off right after.
 - **Wake hold lost.** If macOS shows `disablesleep` cleared and Agrypnos can't set it again and read it back, it turns Keep awake off instead of showing it as on. A check that fails to read the setting doesn't count as lost.
 
-When the timer, the wait after agent signals stop, an unanswered question, low battery, thermal pressure, or Low Power Mode turns Keep awake off, Agrypnos also shows a macOS notification that says why. The **Watch** section always shows when Keep awake last ended and why.
+When the timer, the wait after agent signals stop, an unanswered question, low battery, or thermal pressure turns Keep awake off, Agrypnos also shows a macOS notification that says why. The **Watch** section always shows when Keep awake last ended and why.
 
 When Agrypnos starts and finds `disablesleep` still on from before, and Agrypnos turned it on, it turns it off. A `disablesleep` you or another tool turned on is left alone. If that fails, it takes the setting over as Keep awake and shows a notification, so you can turn it off the normal way.
 
@@ -191,7 +190,7 @@ There are two separate pieces:
 - **Watch-end message.** With **Watch-end POST** on, your bot messages you when:
   - **The timer ends.** "Agrypnos: your Keep awake timer ended."
   - **The wait ends in Agents mode.** "Agrypnos: the wait after agent signals stop ended." This only goes out if Agrypnos saw your agents working since you turned Keep awake on.
-  - **Discord only: Agrypnos asks the Mac to sleep** after you turn Keep awake off (popover, hotkey, or `/disarm`) or after low battery, thermal pressure, or Low Power Mode turns it off. This needs the lid confirmed closed. Telegram doesn't message for these.
+  - **Discord only: Agrypnos asks the Mac to sleep** after you turn Keep awake off (popover, hotkey, or `/disarm`) or after low battery or thermal pressure turns it off. This needs the lid confirmed closed. Telegram doesn't message for these.
 
   When the timer or the wait is also asking the Mac to sleep, its message ends with "Asking the Mac to sleep."
 - **Commands.** Send `/arm`, `/disarm`, `/status`, or `/help` to your own Telegram or Discord bot, and Agrypnos acts on them while the Mac is awake.
@@ -231,7 +230,7 @@ If the bot doesn't answer, the Mac is probably asleep. Nothing relays commands w
 6. Paste your user id into **Notif → Telegram → Telegram user id**. You need it to answer agent questions from Telegram, and once it is saved only you can send commands. Without it, anyone in the chat can send commands.
 7. Turn on **Watch-end POST** for messages when the timer ends or the wait after agent signals stop ends. Turn on **Telegram inbound** for commands. They stay separate.
 
-Commands only count from the chat id you saved. If that's a group, anyone in the group can send them.
+Commands only count from the chat id you saved. If that's a group, anyone in it can send them until you save your user id.
 
 </details>
 
@@ -254,7 +253,7 @@ This one bot messages the channel and receives commands.
 7. Turn on **Watch-end POST**. Agrypnos messages this channel when the timer ends, when the wait after agent signals stop ends, or when it asks the Mac to sleep.
 8. Turn on **Discord inbound**, then type `/help` in that channel.
 
-Commands only count from that channel, so anyone who can post there can use them. Messages go out as your bot posting in that channel. There's no webhook to set up. Agrypnos talks to Discord from your Mac over the normal bot connection. It doesn't open a port or use an Interactions Endpoint URL.
+Commands only count from that channel. Anyone who can post there can use them until you save your user id. Messages go out as your bot posting in that channel. There's no webhook to set up. Agrypnos talks to Discord from your Mac over the normal bot connection. It doesn't open a port or use an Interactions Endpoint URL.
 
 </details>
 
@@ -374,7 +373,7 @@ Codex alerts tell you Codex is waiting. They don't forward or answer the questio
 
 Setup adds a hook to `~/.codex/hooks.json` for questions (`request_user_input`) and approvals (`Bash`, `apply_patch`). It keeps your other hooks. There's nothing to approve in Codex. The bot message is "Codex is waiting on you." with the question text (left out if Codex marks it secret), or "Codex is waiting for an approval." If Agrypnos isn't running, Codex works as usual. **Disable** removes the Agrypnos hook.
 
-The Claude Code and Codex hooks run Agrypnos from where it is now. If you move `Agrypnos.app`, click the Enable button again.
+The Claude Code and Codex hooks run Agrypnos from where it is now. If you move `Agrypnos.app`, open it once from the new place and it updates both hooks.
 
 ### How answering works
 
@@ -388,7 +387,7 @@ Question text stays in memory and on your messaging service. Agrypnos keeps no q
 
 ### Keep awake and unanswered questions
 
-Forwarding never turns Keep awake on, and it only happens while Keep awake is on. Turning Keep awake off hands any question still on your bot back to the agent, so you can answer it there. While Keep awake is on, a waiting question stops **Agents** mode from turning it off for up to 10 minutes. The timer, the battery, thermal, and Low Power Mode limits, and turning it off yourself still work at any time.
+Forwarding never turns Keep awake on, and it only happens while Keep awake is on. Turning Keep awake off hands any question still on your bot back to the agent, so you can answer it there. While Keep awake is on, a waiting question stops **Agents** mode from turning it off for up to 10 minutes. The timer, the battery and thermal limits, and turning it off yourself still work at any time.
 
 If nobody answers within 10 minutes, Keep awake turns off once your selected agents look idle, whatever How long is set to. Agrypnos tries to send your bot a short note first. With the lid confirmed closed, it then asks the Mac to sleep. If an agent still looks busy or Agrypnos can't check, the bot gets a note that Keep awake stays on, and Agrypnos waits for the usual wait after agent signals stop before turning it off. If another question is still waiting, Keep awake stays on while that one waits.
 
@@ -464,4 +463,6 @@ Security details, including exactly what the sudoers rule allows, are in [SECURI
 
 ### Custom agent session directories
 
-Agrypnos reads session locations from its own launch environment: `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME`, and `XDG_CONFIG_HOME` (for Cursor and the OpenCode plugin). A variable you set only in the terminal where an agent runs doesn't reach a menu-bar app launched from Finder or at login. To watch custom locations, launch Agrypnos with the same variables. Agrypnos doesn't read other processes' environments.
+If an agent is running with `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME`, or `XDG_CONFIG_HOME` set, Agrypnos also watches the session folders those point to. It takes only these four variables from the agent processes it recognizes and keeps nothing else from their environment.
+
+Question setup doesn't follow variables you set in a terminal. It writes to `~/.claude/settings.json`, `~/.codex/hooks.json`, and `~/.config/opencode`. Only the OpenCode folder can move, and only if Agrypnos itself was launched with `XDG_CONFIG_HOME`.

@@ -8,6 +8,7 @@ import AgrypnosCore
 extension WatchRuntime {
     @discardableResult
     func armKernel(allowInstall: Bool = true, grantMissingNote: String = AgrypnosCopy.grantMissing) -> Bool {
+        let heldBefore = readKernel() == .held
         var result = setKernel(true)
         if result == .grantMissing, allowInstall, !installingGrant {
             installingGrant = true
@@ -18,7 +19,8 @@ extension WatchRuntime {
         }
         armNeedsGrant = result == .grantMissing
         guard result == .ok, readKernel() == .held else {
-            if result == .ok {
+            // `.failed` can be a timeout after pmset already applied it. A hold from before stays.
+            if result == .ok || (result != .grantMissing && !heldBefore) {
                 _ = setKernel(false)
             }
             if case .failed(let message) = result {
@@ -66,7 +68,8 @@ extension WatchRuntime {
         let kernelHeld = readKernel()
         let plan = idleOutbound.terminatePlan(
             engineEngaged: engine.engaged,
-            kernelSleepDisabled: kernelHeld != .clear
+            // `pmset -g` has no SleepDisabled line until it is first set: unknown is only ours if we set it.
+            kernelSleepDisabled: kernelHeld == .held || (kernelHeld == .unknown && store.wakeHoldOwned)
         )
         let userOffWillSleep = userOffSleepDecided
         idlePostTask?.cancel()

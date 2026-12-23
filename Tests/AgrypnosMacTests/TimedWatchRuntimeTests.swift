@@ -5,7 +5,7 @@ import AgrypnosCore
 @MainActor
 final class TimedWatchRuntimeTests: XCTestCase {
     let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false,
-                            thermalSerious: false, lowPowerMode: false)
+                            thermalSerious: false)
 
     func expire(_ fixture: RuntimeFixture, start: Date) {
         fixture.runtime.finishPollTick(now: start.addingTimeInterval(60), safety: safe,
@@ -291,7 +291,7 @@ final class TimedWatchRuntimeTests: XCTestCase {
             try telegramText(idleSleep),
             "Agrypnos: the wait after agent signals stop ended. Asking the Mac to sleep."
         )
-        for reason in [DisengageReason.user, .batteryFloor, .thermal, .lowPowerMode] {
+        for reason in [DisengageReason.user, .batteryFloor, .thermal] {
             let posted = NotifIdlePoster.requests(secrets: secrets, reason: reason, willSleep: true)
             XCTAssertNil(posted.first { $0.url.path.contains("/bot") })
         }

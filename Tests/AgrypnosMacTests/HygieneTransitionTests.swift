@@ -171,4 +171,19 @@ final class HygieneTransitionTests: XCTestCase {
         XCTAssertEqual(f.runtime.savedKeyboard, 0.6)
         XCTAssertTrue(f.runtime.wakeRestorePending)
     }
+
+    /// Clamshell: the last watch ended with the lid closed, so its levels are still waiting to be put back.
+    /// Turning Keep awake on again must not replace them with the closed-lid ones.
+    func testArmingWithTheLidClosedKeepsLevelsStillWaitingToBeRestored() {
+        let f = RuntimeFixture()
+        f.kernelHeld = false
+        f.runtime.hygieneDevices = HygieneDevices(canSetBrightness: { true }, brightness: { 0.15 },
+            setBrightness: { _ in }, keyboard: { 0 }, setKeyboard: { _ in }, wakeDisplay: {})
+        f.runtime.savedBrightness = 0.8
+        f.runtime.savedKeyboard = 0.6
+        f.runtime.setEngaged(true)
+        XCTAssertTrue(f.runtime.engaged)
+        XCTAssertEqual(f.runtime.savedBrightness, 0.8)
+        XCTAssertEqual(f.runtime.savedKeyboard, 0.6)
+    }
 }

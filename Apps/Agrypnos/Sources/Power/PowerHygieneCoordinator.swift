@@ -54,7 +54,7 @@ enum PowerHygieneCoordinator {
                 let missingLidStillSleeps = timerExpired || commands.contains { command in
                     if case .disengage(let reason) = command {
                         return reason == .batteryFloor || reason == .thermal
-                            || reason == .lowPowerMode || reason == .agentsSettled
+                            || reason == .agentsSettled
                     }
                     return false
                 }

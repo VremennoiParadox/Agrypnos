@@ -30,11 +30,9 @@ final class SettingsSliceTests: XCTestCase {
             safety: SafetyInputs(
                 batteryPercent: 100,
                 onBatteryDischarging: true,
-                thermalSerious: false,
-                lowPowerMode: false
+                thermalSerious: false
             ),
-            batteryFloorPercent: 100,
-            userForcedThisSession: true
+            batteryFloorPercent: 100
         )
         XCTAssertEqual(atFloor, .batteryFloor)
 
@@ -44,11 +42,9 @@ final class SettingsSliceTests: XCTestCase {
             safety: SafetyInputs(
                 batteryPercent: 10,
                 onBatteryDischarging: false,
-                thermalSerious: false,
-                lowPowerMode: false
+                thermalSerious: false
             ),
-            batteryFloorPercent: 100,
-            userForcedThisSession: true
+            batteryFloorPercent: 100
         )
         XCTAssertNil(onAC)
     }
@@ -229,8 +225,7 @@ private extension SafetyInputs {
     static let acPower = SafetyInputs(
         batteryPercent: 90,
         onBatteryDischarging: false,
-        thermalSerious: false,
-        lowPowerMode: false
+        thermalSerious: false
     )
 }
 

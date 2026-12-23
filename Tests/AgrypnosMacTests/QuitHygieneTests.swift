@@ -46,4 +46,23 @@ final class QuitHygieneTests: XCTestCase {
         XCTAssertEqual(panel, 0.8)
         XCTAssertFalse(f.runtime.wakeRestorePending)
     }
+
+    /// `pmset -g` has no SleepDisabled line on a Mac where it was never set, and a new user has no grant yet.
+    func testFirstQuitOnACleanMacDoesNotWarnAboutAHoldThatNeverExisted() {
+        let f = RuntimeFixture()
+        f.runtime.ownsWakeHold = true
+        f.kernelUnknown = true
+        f.grantMissing = true
+        f.runtime.prepareForTermination()
+        XCTAssertEqual(f.messages, [])
+    }
+
+    func testQuitStillClearsItsOwnHoldWhenPmsetIsUnreadable() {
+        let f = RuntimeFixture()
+        f.runtime.ownsWakeHold = true
+        f.runtime.store.wakeHoldOwned = true
+        f.kernelUnknown = true
+        f.runtime.prepareForTermination()
+        XCTAssertFalse(f.kernelHeld)
+    }
 }

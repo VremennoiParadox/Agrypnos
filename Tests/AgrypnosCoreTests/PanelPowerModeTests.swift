@@ -273,8 +273,7 @@ final class PanelPowerWatchEngineTests: XCTestCase {
                 safety: SafetyInputs(
                     batteryPercent: 12,
                     onBatteryDischarging: true,
-                    thermalSerious: false,
-                    lowPowerMode: false
+                    thermalSerious: false
                 ),
                 agents: .idle
             ),
@@ -381,8 +380,7 @@ private extension SafetyInputs {
     static let acPower = SafetyInputs(
         batteryPercent: 90,
         onBatteryDischarging: false,
-        thermalSerious: false,
-        lowPowerMode: false
+        thermalSerious: false
     )
 }
 

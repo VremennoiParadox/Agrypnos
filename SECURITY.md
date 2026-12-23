@@ -1,6 +1,6 @@
 # Security
 
-Agrypnos asks for one privileged trick: lid-close keep-awake via `pmset disablesleep`. Everything else (brightness floor, keyboard backlight, reading battery, polling processes in your account, reading session files in your home) runs as you.
+Agrypnos asks for one privileged trick: lid-close keep-awake via `pmset disablesleep`. Everything else (brightness floor, keyboard backlight, reading battery, reading the process list, checking session file times) runs as you.
 
 ## Sudoers grant
 
@@ -24,14 +24,16 @@ Agrypnos may run `pmset sleepnow` as you. It is not covered by the sudoers grant
 
 - You turn Keep awake off (popover, hotkey, or `/disarm` from your bot) and the lid is **confirmed closed**. `/disarm` also sleeps the Mac when Keep awake was already off.
 - You quit Agrypnos with the lid confirmed closed.
-- Low battery, thermal pressure, Low Power Mode, an unanswered question, or the end of the wait after agent signals stop turns Keep awake off while the lid is confirmed closed.
+- Low battery, thermal pressure, an unanswered question, or the end of the wait after agent signals stop turns Keep awake off while the lid is confirmed closed.
 - A timer ends. The timer sleeps unless the lid is known to be open, so an unavailable lid reading still requests sleep.
 
 Lid open or unconfirmed: Agrypnos clears the hold and does not sleep the Mac. A single raw lid-sensor edge never counts as closed.
 
 ## What we read
 
-Agent heuristics look at process names and modification times of known session paths under your home directory. Transcripts are plaintext. Agrypnos does not upload them and does not read message bodies, only modification times.
+Agent heuristics look at the process list (names, command lines, and CPU use) and at modification times of known session paths under your home directory. If a running agent was started with `CLAUDE_CONFIG_DIR`, `CODEX_HOME`, `XDG_DATA_HOME`, or `XDG_CONFIG_HOME`, Agrypnos takes those four variables from that process and checks the session folders they point to. It keeps nothing else from the environment. None of this leaves your Mac.
+
+Transcripts are plaintext. Agrypnos does not upload them and does not read message bodies, only modification times.
 
 ## Opt-in messages and commands (Notif)
 
@@ -45,7 +47,7 @@ With **Watch-end POST** on and the matching token and id saved, Agrypnos sends o
 
 - a Keep awake timer ends;
 - in Agents mode, Agrypnos saw agents working since Keep awake turned on and the wait after agent signals stop ends;
-- (Discord only) this change will run `pmset sleepnow`: user-off, `/disarm`, battery, thermal, Low Power Mode, or an already-off `/disarm` with the lid confirmed closed.
+- (Discord only) this change will run `pmset sleepnow`: user-off, `/disarm`, battery, thermal, or an already-off `/disarm` with the lid confirmed closed.
 
 If the timer or the wait is also asking the Mac to sleep, that same message adds "Asking the Mac to sleep." With the lid open or unconfirmed, the timer and the wait still message and add no sleep sentence. Power B panel sleep sends nothing. Messages say Agrypnos is asking the Mac to sleep. They do not claim the Mac slept.
 
@@ -56,11 +58,11 @@ Empty fields skip that bot.
 
 ### Telegram commands
 
-With **Telegram inbound** on, Agrypnos polls `getUpdates` on your bot, registers `/arm`, `/disarm`, `/status`, and `/help` with `setMyCommands`, and replies on the same bot with the same token and chat id. Empty token or chat id: no inbound. Commands count only from the saved chat id. If that id is a group, anyone who can message the group can send commands.
+With **Telegram inbound** on, Agrypnos polls `getUpdates` on your bot, registers `/arm`, `/disarm`, `/status`, and `/help` with `setMyCommands`, and replies on the same bot with the same token and chat id. Empty token or chat id: no inbound. Commands count only from the saved chat id. If that id is a group, anyone who can message the group can send commands until your user id is saved.
 
 ### Discord commands
 
-With **Discord inbound** on, Agrypnos connects from your Mac to Discord's Gateway with your bot token, registers the same four application commands, and replies in the saved channel. Empty token or channel id: no inbound. Commands count only from the saved channel. If that is a server channel, anyone who can post there can send commands.
+With **Discord inbound** on, Agrypnos connects from your Mac to Discord's Gateway with your bot token, registers the same four application commands, and replies in the saved channel. Empty token or channel id: no inbound. Commands count only from the saved channel. If that is a server channel, anyone who can post there can send commands until your user id is saved.
 
 Agrypnos does not set Discord's Interactions Endpoint URL and does not open a listen port.
 

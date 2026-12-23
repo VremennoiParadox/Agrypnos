@@ -290,8 +290,7 @@ final class NotifWatchEngineTests: XCTestCase {
                 safety: SafetyInputs(
                     batteryPercent: 12,
                     onBatteryDischarging: true,
-                    thermalSerious: false,
-                    lowPowerMode: false
+                    thermalSerious: false
                 ),
                 agents: .idle
             ),
@@ -300,7 +299,7 @@ final class NotifWatchEngineTests: XCTestCase {
 
         var thermal = WatchEngine(preferences: prefs)
         _ = thermal.userSetEngaged(true, now: t0)
-        let hot = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false)
+        let hot = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true)
         XCTAssertTrue(thermal.tick(now: t0.addingTimeInterval(1), safety: hot, agents: .idle).isEmpty)
         XCTAssertEqual(
             thermal.tick(
@@ -308,8 +307,7 @@ final class NotifWatchEngineTests: XCTestCase {
                 safety: SafetyInputs(
                     batteryPercent: 90,
                     onBatteryDischarging: false,
-                    thermalSerious: true,
-                    lowPowerMode: false
+                    thermalSerious: true
                 ),
                 agents: .idle
             ),
@@ -321,22 +319,6 @@ final class NotifWatchEngineTests: XCTestCase {
         XCTAssertEqual(
             manual.userSetEngaged(false, now: t0.addingTimeInterval(1)),
             [.disengage(.user)]
-        )
-
-        var leftover = WatchEngine(preferences: prefs)
-        _ = leftover.adoptLeftoverKernel(now: t0)
-        XCTAssertEqual(
-            leftover.tick(
-                now: t0.addingTimeInterval(1),
-                safety: SafetyInputs(
-                    batteryPercent: 50,
-                    onBatteryDischarging: true,
-                    thermalSerious: false,
-                    lowPowerMode: true
-                ),
-                agents: .idle
-            ),
-            [.disengage(.lowPowerMode)]
         )
     }
 
@@ -527,8 +509,7 @@ private extension SafetyInputs {
     static let acPower = SafetyInputs(
         batteryPercent: 90,
         onBatteryDischarging: false,
-        thermalSerious: false,
-        lowPowerMode: false
+        thermalSerious: false
     )
 }
 

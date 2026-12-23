@@ -148,25 +148,15 @@ final class TelegramStatusCopyTests: XCTestCase {
         XCTAssertFalse(none.contains(AgrypnosCopy.lastWatchEndNone))
     }
 
-    func testSafetyPrefsAndLpmHonesty() {
+    func testSafetyPrefs() {
         let thermalOff = TelegramWatchStatusCopy.reply(
             base(batteryFloorPercent: 22, thermalAutoOff: false),
             now: now
         )
         XCTAssertTrue(thermalOff.contains("Auto-off at 22% battery."))
         XCTAssertTrue(thermalOff.contains("Thermal auto-off is off."))
+        // Low Power Mode no longer turns Keep awake off, so /status doesn't mention it.
         XCTAssertFalse(thermalOff.contains("Low Power Mode"))
-
-        let forced = TelegramWatchStatusCopy.reply(
-            base(lowPowerMode: true, userForcedThisSession: true),
-            now: now
-        )
-        XCTAssertTrue(forced.contains("Low Power Mode is on. Keep awake is still on."))
-        XCTAssertFalse(forced.lowercased().contains("ended"))
-        XCTAssertFalse(forced.lowercased().contains("standing down"))
-
-        let unknown = TelegramWatchStatusCopy.reply(base(lowPowerMode: nil), now: now)
-        XCTAssertFalse(unknown.contains("Low Power Mode"))
     }
 
     func testInboundStatusHelperUsesTheFactsDump() {
@@ -282,8 +272,6 @@ final class TelegramStatusCopyTests: XCTestCase {
         lastWatchEnd: LastWatchEnd? = nil,
         batteryFloorPercent: Int = 15,
         thermalAutoOff: Bool = true,
-        lowPowerMode: Bool? = nil,
-        userForcedThisSession: Bool = true,
         liveBatteryPercent: Int? = nil,
         liveBatteryDischarging: Bool? = nil,
         panelPowerMode: PanelPowerMode = .floor
@@ -298,8 +286,6 @@ final class TelegramStatusCopyTests: XCTestCase {
             lastWatchEnd: lastWatchEnd,
             batteryFloorPercent: batteryFloorPercent,
             thermalAutoOff: thermalAutoOff,
-            lowPowerMode: lowPowerMode,
-            userForcedThisSession: userForcedThisSession,
             liveBatteryPercent: liveBatteryPercent,
             liveBatteryDischarging: liveBatteryDischarging,
             panelPowerMode: panelPowerMode
@@ -326,8 +312,7 @@ final class TelegramStatusSnapshotTests: XCTestCase {
 
         let snapshot = engine.telegramWatchStatus(
             now: t0.addingTimeInterval(2),
-            agentsBusy: false,
-            lowPowerMode: true
+            agentsBusy: false
         )
         XCTAssertTrue(snapshot.engaged)
         XCTAssertEqual(snapshot.duration, .untilAgentsSettle)
@@ -338,8 +323,6 @@ final class TelegramStatusSnapshotTests: XCTestCase {
         XCTAssertEqual(snapshot.lastWatchEnd?.reason, .user)
         XCTAssertEqual(snapshot.batteryFloorPercent, 18)
         XCTAssertFalse(snapshot.thermalAutoOff)
-        XCTAssertEqual(snapshot.lowPowerMode, true)
-        XCTAssertTrue(snapshot.userForcedThisSession)
         XCTAssertEqual(snapshot.panelPowerMode, .floor)
         XCTAssertNil(snapshot.liveBatteryPercent)
         XCTAssertNil(snapshot.liveBatteryDischarging)
@@ -353,8 +336,7 @@ final class TelegramStatusSnapshotTests: XCTestCase {
             safety: SafetyInputs(
                 batteryPercent: 62,
                 onBatteryDischarging: true,
-                thermalSerious: false,
-                lowPowerMode: false
+                thermalSerious: false
             )
         )
         XCTAssertEqual(discharging.liveBatteryPercent, 62)
@@ -368,8 +350,7 @@ final class TelegramStatusSnapshotTests: XCTestCase {
             safety: SafetyInputs(
                 batteryPercent: nil,
                 onBatteryDischarging: true,
-                thermalSerious: false,
-                lowPowerMode: false
+                thermalSerious: false
             )
         )
         XCTAssertNil(unknown.liveBatteryPercent)
@@ -394,7 +375,6 @@ final class TelegramStatusSnapshotTests: XCTestCase {
         let snapshot = engine.telegramWatchStatus(now: t0, agentsBusy: nil)
         XCTAssertEqual(snapshot.sawBusyThisArm, false)
         XCTAssertNil(snapshot.settlingAfterBusy)
-        XCTAssertNil(snapshot.lowPowerMode)
     }
 
     func testLiveBusyWithoutTickCountsAsSeenThisArm() {
@@ -423,7 +403,7 @@ final class TelegramStatusSnapshotTests: XCTestCase {
         )
         _ = engine.userSetEngaged(true, now: t0)
         let text = TelegramWatchStatusCopy.reply(
-            engine.telegramWatchStatus(now: t0, agentsBusy: true, lowPowerMode: true),
+            engine.telegramWatchStatus(now: t0, agentsBusy: true),
             now: t0
         )
         XCTAssertTrue(text.contains("Keep awake is on."))
@@ -433,7 +413,7 @@ final class TelegramStatusSnapshotTests: XCTestCase {
         XCTAssertTrue(text.contains("Local busy signals seen this arm."))
         XCTAssertTrue(text.contains("Auto-off at 18% battery."))
         XCTAssertTrue(text.contains("Thermal auto-off is off."))
-        XCTAssertTrue(text.contains("Low Power Mode is on. Keep awake is still on."))
+        XCTAssertFalse(text.contains("Low Power Mode"))
         XCTAssertTrue(text.contains("Keep awake ended"))
         XCTAssertFalse(text.lowercased().contains("remaining"))
         XCTAssertFalse(text.lowercased().contains("still thinking"))
@@ -456,7 +436,7 @@ final class TelegramStatusSnapshotTests: XCTestCase {
 
 private extension SafetyInputs {
     static let acPower = SafetyInputs(
-        batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false
+        batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false
     )
 }
 

@@ -66,7 +66,7 @@ final class NilLidRuntimeTests: XCTestCase {
         f.runtime.finishPollTick(
             now: start.addingTimeInterval(60),
             safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false,
-                                  thermalSerious: false, lowPowerMode: false),
+                                  thermalSerious: false),
             agents: AgentSnapshot(reports: []),
             kernel: true,
             observeAgents: false
@@ -90,7 +90,7 @@ final class NilLidRuntimeTests: XCTestCase {
         f.runtime.finishPollTick(
             now: Date().addingTimeInterval(2),
             safety: SafetyInputs(batteryPercent: 10, onBatteryDischarging: true,
-                                  thermalSerious: false, lowPowerMode: false),
+                                  thermalSerious: false),
             agents: AgentSnapshot(reports: []),
             kernel: true,
             observeAgents: false

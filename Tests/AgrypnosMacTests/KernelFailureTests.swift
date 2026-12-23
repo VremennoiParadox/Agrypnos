@@ -143,4 +143,23 @@ final class WakeHoldOwnershipTests: XCTestCase {
         f.runtime.setEngaged(false)
         XCTAssertFalse(f.runtime.store.wakeHoldOwned)
     }
+
+    /// `sudo pmset` can time out after it already set the hold. A failed arm must not leave it on.
+    func testArmThatReportsFailureAfterSettingTheHoldClearsIt() {
+        let f = RuntimeFixture()
+        f.kernelHeld = false
+        f.kernelSetTimesOut = true
+        f.runtime.setEngaged(true)
+        XCTAssertFalse(f.runtime.engaged)
+        XCTAssertFalse(f.kernelHeld)
+    }
+
+    func testFailedArmLeavesAHoldThatWasAlreadyOn() {
+        let f = RuntimeFixture()
+        f.kernelHeld = true
+        f.kernelSetTimesOut = true
+        f.runtime.setEngaged(true)
+        XCTAssertFalse(f.runtime.engaged)
+        XCTAssertTrue(f.kernelHeld, "someone's own pmset disablesleep 1 stays")
+    }
 }

@@ -1,6 +1,6 @@
 # Agrypnos: notes for contributors and coding agents
 
-Agrypnos is a native Swift menu-bar app for macOS. It keeps a Mac awake with the lid closed while coding agents work. It lets the Mac sleep again when the user turns Keep awake off, a timer ends, the agents' activity has stopped for the user's idle wait, or a safety limit trips (low battery, heat, Low Power Mode).
+Agrypnos is a native Swift menu-bar app for macOS. It keeps a Mac awake with the lid closed while coding agents work. It lets the Mac sleep again when the user turns Keep awake off, a timer ends, the agents' activity has stopped for the user's idle wait, or a safety limit trips (low battery or heat).
 
 If an `AGENTS.local.md` file sits next to this one, read it too. It holds the maintainer's fuller rules and wins where the two differ.
 

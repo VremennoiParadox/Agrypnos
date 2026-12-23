@@ -246,55 +246,10 @@ final class AgrypnosCopyTests: XCTestCase {
             "Thermal pressure. Keep awake turned off."
         )
         XCTAssertEqual(AgrypnosCopy.notification(for: .agentsSettled), "The wait after agent signals stop ended. Keep awake turned off.")
-        XCTAssertEqual(AgrypnosCopy.notification(for: .lowPowerMode), "Low Power Mode. Keep awake turned off.")
-        XCTAssertEqual(AgrypnosCopy.notification(for: .lowPowerMode), AgrypnosCopy.lpmEnded)
         XCTAssertEqual(AgrypnosCopy.timerEnded, "Timer ended. Keep awake turned off.")
         XCTAssertEqual(AgrypnosCopy.batteryEnded, "Low battery. Keep awake turned off.")
         XCTAssertEqual(AgrypnosCopy.thermalEnded, "Thermal pressure. Keep awake turned off.")
         XCTAssertEqual(AgrypnosCopy.agentsEnded, "The wait after agent signals stop ended. Keep awake turned off.")
-    }
-
-    func testLowPowerModeEndedCopyOnlyMatchesWhenEvaluatorWouldDisengage() {
-        let lpmDischarging = SafetyInputs(
-            batteryPercent: 50,
-            onBatteryDischarging: true,
-            thermalSerious: false,
-            lowPowerMode: true
-        )
-        XCTAssertNil(
-            AutoOffEvaluator.reason(
-                engaged: true,
-                timerEnd: nil,
-                safety: lpmDischarging,
-                batteryFloorPercent: 15,
-                userForcedThisSession: true
-            )
-        )
-        XCTAssertEqual(
-            AutoOffEvaluator.reason(
-                engaged: true,
-                timerEnd: nil,
-                safety: lpmDischarging,
-                batteryFloorPercent: 15,
-                userForcedThisSession: false
-            ),
-            .lowPowerMode
-        )
-        let engagedCaptions = [
-            AgrypnosCopy.watchCaption(engaged: true, leftover: false, floor: 15, lidClosed: false),
-            AgrypnosCopy.watchCaption(engaged: true, leftover: false, floor: 15, lidClosed: true),
-            AgrypnosCopy.watchCaption(engaged: true, leftover: true, floor: 15, lidClosed: false),
-            AgrypnosCopy.watchCaption(engaged: true, leftover: true, floor: 15, lidClosed: true),
-            AgrypnosCopy.durationHint(option: .indefinite, engaged: true, remainingSeconds: nil),
-            AgrypnosCopy.durationHint(option: .oneHour, engaged: true, remainingSeconds: 125),
-        ]
-        for caption in engagedCaptions {
-            XCTAssertFalse(
-                caption.contains("Keep awake turned off."),
-                "engaged copy must not claim ended: \(caption)"
-            )
-            XCTAssertFalse(caption.lowercased().contains("stands down"))
-        }
     }
 
     func testLeftoverAdoptCopyIsVisibleAndDoesNotClaimWatts() {

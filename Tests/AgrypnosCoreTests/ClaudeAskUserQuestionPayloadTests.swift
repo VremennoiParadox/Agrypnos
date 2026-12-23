@@ -108,6 +108,18 @@ final class ClaudeAskUserQuestionPayloadTests: XCTestCase {
         XCTAssertEqual(out, ClaudeAskUserQuestionPayload.nativeFallback)
     }
 
+    /// The app must see a question the bot can't show, or it can't say that it stayed on the Mac.
+    func testHelperStdoutStillTellsAgrypnosAboutAQuestionTooBigForTheBot() throws {
+        let question = #"{"question":"Q%","options":[{"label":"A"},{"label":"B"}]}"#
+        let five = (1...5).map { question.replacingOccurrences(of: "%", with: "\($0)") }.joined(separator: ",")
+        let stdin = Data(#"{"hook_event_name":"PreToolUse","tool_name":"AskUserQuestion","session_id":"s","cwd":"/p","tool_use_id":"t","tool_input":{"questions":[\#(five)]}}"#.utf8)
+        XCTAssertThrowsError(try ClaudeAskUserQuestionPayload.decode(stdin, receivedUptime: 0))
+        var sent: Data?
+        let out = ClaudeAskUserQuestionPayload.helperStdout(stdin: stdin) { sent = $0; return ClaudeAskUserQuestionPayload.nativeFallback }
+        XCTAssertEqual(sent, stdin)
+        XCTAssertEqual(out, ClaudeAskUserQuestionPayload.nativeFallback)
+    }
+
     func testHelperStdoutFallsBackOnUnparseableStdin() {
         let out = ClaudeAskUserQuestionPayload.helperStdout(stdin: Data("not-json".utf8)) { _ in
             XCTFail("must not contact Agrypnos")

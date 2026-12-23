@@ -389,9 +389,7 @@ final class TelegramInboundCopyTests: XCTestCase {
                     settlingAfterBusy: nil,
                     lastWatchEnd: nil,
                     batteryFloorPercent: 15,
-                    thermalAutoOff: true,
-                    lowPowerMode: nil,
-                    userForcedThisSession: true
+                    thermalAutoOff: true
                 ),
                 now: Date(timeIntervalSince1970: 0)
             ),
@@ -405,9 +403,7 @@ final class TelegramInboundCopyTests: XCTestCase {
                     settlingAfterBusy: nil,
                     lastWatchEnd: nil,
                     batteryFloorPercent: 15,
-                    thermalAutoOff: true,
-                    lowPowerMode: nil,
-                    userForcedThisSession: true
+                    thermalAutoOff: true
                 ),
                 now: Date(timeIntervalSince1970: 0)
             ),

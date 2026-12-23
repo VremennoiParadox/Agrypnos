@@ -6,7 +6,7 @@ import AgrypnosCore
 /// laptop driving an external display. User off and `/disarm` keep the confirmed-lid rule.
 @MainActor
 final class UserAtMacSleepTests: XCTestCase {
-    private let calm = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false)
+    private let calm = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false)
 
     private func expireTimer(_ f: RuntimeFixture) {
         f.runtime.engine.preferences.notifEnabled = false

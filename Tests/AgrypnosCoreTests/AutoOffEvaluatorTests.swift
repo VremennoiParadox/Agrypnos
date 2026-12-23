@@ -8,9 +8,8 @@ final class AutoOffEvaluatorTests: XCTestCase {
         let reason = AutoOffEvaluator.reason(
             engaged: true,
             timerEnd: now.addingTimeInterval(-1),
-            safety: SafetyInputs(batteryPercent: 80, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false),
+            safety: SafetyInputs(batteryPercent: 80, onBatteryDischarging: false, thermalSerious: false),
             batteryFloorPercent: 15,
-            userForcedThisSession: true,
             now: now
         )
         XCTAssertEqual(reason, .timerExpired)
@@ -20,18 +19,16 @@ final class AutoOffEvaluatorTests: XCTestCase {
         let discharging = AutoOffEvaluator.reason(
             engaged: true,
             timerEnd: nil,
-            safety: SafetyInputs(batteryPercent: 10, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: false),
-            batteryFloorPercent: 15,
-            userForcedThisSession: true
+            safety: SafetyInputs(batteryPercent: 10, onBatteryDischarging: true, thermalSerious: false),
+            batteryFloorPercent: 15
         )
         XCTAssertEqual(discharging, .batteryFloor)
 
         let onAC = AutoOffEvaluator.reason(
             engaged: true,
             timerEnd: nil,
-            safety: SafetyInputs(batteryPercent: 10, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false),
-            batteryFloorPercent: 15,
-            userForcedThisSession: true
+            safety: SafetyInputs(batteryPercent: 10, onBatteryDischarging: false, thermalSerious: false),
+            batteryFloorPercent: 15
         )
         XCTAssertNil(onAC)
     }
@@ -40,9 +37,8 @@ final class AutoOffEvaluatorTests: XCTestCase {
         let reason = AutoOffEvaluator.reason(
             engaged: true,
             timerEnd: nil,
-            safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false),
+            safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true),
             batteryFloorPercent: 15,
-            userForcedThisSession: true,
             thermalAutoOff: true
         )
         XCTAssertEqual(reason, .thermal)
@@ -52,9 +48,8 @@ final class AutoOffEvaluatorTests: XCTestCase {
         let reason = AutoOffEvaluator.reason(
             engaged: true,
             timerEnd: nil,
-            safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false),
+            safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true),
             batteryFloorPercent: 15,
-            userForcedThisSession: true,
             thermalAutoOff: false
         )
         XCTAssertNil(reason)
@@ -64,9 +59,8 @@ final class AutoOffEvaluatorTests: XCTestCase {
         let battery = AutoOffEvaluator.reason(
             engaged: true,
             timerEnd: nil,
-            safety: SafetyInputs(batteryPercent: 10, onBatteryDischarging: true, thermalSerious: true, lowPowerMode: false),
+            safety: SafetyInputs(batteryPercent: 10, onBatteryDischarging: true, thermalSerious: true),
             batteryFloorPercent: 15,
-            userForcedThisSession: true,
             thermalAutoOff: false
         )
         XCTAssertEqual(battery, .batteryFloor)
@@ -74,43 +68,12 @@ final class AutoOffEvaluatorTests: XCTestCase {
         let timer = AutoOffEvaluator.reason(
             engaged: true,
             timerEnd: now.addingTimeInterval(-1),
-            safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false),
+            safety: SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true),
             batteryFloorPercent: 15,
-            userForcedThisSession: true,
             thermalAutoOff: false,
             now: now
         )
         XCTAssertEqual(timer, .timerExpired)
-
-        let lpm = AutoOffEvaluator.reason(
-            engaged: true,
-            timerEnd: nil,
-            safety: SafetyInputs(batteryPercent: 50, onBatteryDischarging: true, thermalSerious: true, lowPowerMode: true),
-            batteryFloorPercent: 15,
-            userForcedThisSession: false,
-            thermalAutoOff: false
-        )
-        XCTAssertEqual(lpm, .lowPowerMode)
-    }
-
-    func testLowPowerModeHonorsUserForceExceptBatteryFloor() {
-        let lpm = AutoOffEvaluator.reason(
-            engaged: true,
-            timerEnd: nil,
-            safety: SafetyInputs(batteryPercent: 50, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: true),
-            batteryFloorPercent: 15,
-            userForcedThisSession: false
-        )
-        XCTAssertEqual(lpm, .lowPowerMode)
-
-        let forced = AutoOffEvaluator.reason(
-            engaged: true,
-            timerEnd: nil,
-            safety: SafetyInputs(batteryPercent: 50, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: true),
-            batteryFloorPercent: 15,
-            userForcedThisSession: true
-        )
-        XCTAssertNil(forced)
     }
 
     func testIdleEngineNeverAutoOffs() {
@@ -118,9 +81,8 @@ final class AutoOffEvaluatorTests: XCTestCase {
             AutoOffEvaluator.reason(
                 engaged: false,
                 timerEnd: now,
-                safety: SafetyInputs(batteryPercent: 1, onBatteryDischarging: true, thermalSerious: true, lowPowerMode: true),
-                batteryFloorPercent: 15,
-                userForcedThisSession: false
+                safety: SafetyInputs(batteryPercent: 1, onBatteryDischarging: true, thermalSerious: true),
+                batteryFloorPercent: 15
             )
         )
     }

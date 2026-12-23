@@ -30,6 +30,17 @@ final class ClaudeHookSettingsMergeTests: XCTestCase {
         XCTAssertTrue(command.contains(ClaudeAskUserQuestionPayload.flag))
     }
 
+    /// People keep this file in git: `Read(/a/b)` must not come back as `Read(\/a\/b)`.
+    func testSlashesInTheUsersSettingsAreNotEscaped() throws {
+        let settings = Data(#"{"permissions":{"allow":["Read(/a/b)"]}}"#.utf8)
+        let enabled = try ClaudeHookSettingsMerge.enable(settingsJSON: settings, command: "'/A/x' --claude-question-hook", timeoutSeconds: 1)
+        for data in [enabled, try ClaudeHookSettingsMerge.disable(settingsJSON: enabled),
+                     try CodexAlertHook.enable(hooksJSON: settings, command: "'/A/x' --codex-alert-hook"),
+                     try CodexAlertHook.disable(hooksJSON: try CodexAlertHook.enable(hooksJSON: settings, command: "x --codex-alert-hook"))] {
+            XCTAssertTrue(String(decoding: data, as: UTF8.self).contains("Read(/a/b)"))
+        }
+    }
+
     func testDisableRemovesOnlyAgrypnosHook() throws {
         let command = "/tmp/Agrypnos --claude-question-hook"
         let withBash = try ClaudeHookSettingsMerge.enable(settingsJSON: existing, command: command, timeoutSeconds: 630)

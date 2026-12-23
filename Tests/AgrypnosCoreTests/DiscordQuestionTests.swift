@@ -24,6 +24,18 @@ final class DiscordQuestionTests: XCTestCase {
         }
     }
 
+    /// Escaping adds a backslash per markdown character. A long notice is shortened, not dropped.
+    func testLongNoticeStillFitsAfterEscaping() throws {
+        let text = "Codex is waiting on you.\n\n" + String(repeating: "Use `a_b.c(d)`? ", count: 115)
+        let request = try XCTUnwrap(DiscordQuestionMessage.notice(text, botToken: "fixture", channelID: "9"))
+        let body = try XCTUnwrap(JSONSerialization.jsonObject(with: request.body) as? [String: Any])
+        let content = try XCTUnwrap(body["content"] as? String)
+        XCTAssertLessThanOrEqual(content.utf16.count, 2000)
+        XCTAssertGreaterThan(content.utf16.count, 1800)
+        XCTAssertTrue(content.hasPrefix("Codex is waiting on you"))
+        XCTAssertTrue(content.hasSuffix("…"))
+    }
+
     func testEscapingOverTheDiscordLimitReturnsLocalWithoutTruncatingChoices() {
         let batch = QuestionBatch(key: QuestionKey(provider: .openCode, instanceID: "i", sessionID: "s", requestID: "r"),
             questions: [AgentQuestion(id: "q", prompt: String(repeating: "*", count: 1600),

@@ -76,7 +76,7 @@ final class CodexDesktopBusyTests: XCTestCase {
                 url: URL(fileURLWithPath: "/Users/ada/.cursor/projects/p/agent-transcripts/parent/subagents/child.jsonl"),
                 modified: now, kind: .cursor)]
             let safety = SafetyInputs(batteryPercent: 90, onBatteryDischarging: true,
-                                      thermalSerious: false, lowPowerMode: false)
+                                      thermalSerious: false)
             var commands: [WatchCommand] = []
             for seconds in stride(from: 0, through: 165, by: 5) {
                 let time = now.addingTimeInterval(Double(seconds))

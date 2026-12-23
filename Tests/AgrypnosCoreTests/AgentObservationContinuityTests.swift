@@ -3,7 +3,7 @@ import XCTest
 
 final class AgentObservationContinuityTests: XCTestCase {
     let t0 = Date(timeIntervalSince1970: 10_000)
-    let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false, lowPowerMode: false)
+    let safe = SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: false)
     let busy = AgentSnapshot(reports: [
         AgentReport(kind: .cursor, processRunning: true, cpuBusy: false, recentSessionWrite: true, isBusy: true)
     ])
@@ -62,8 +62,8 @@ final class AgentObservationContinuityTests: XCTestCase {
 
     func testSafetyStillWinsAfterObservationGap() {
         for (safety, reason) in [
-            (SafetyInputs(batteryPercent: 2, onBatteryDischarging: true, thermalSerious: false, lowPowerMode: false), DisengageReason.batteryFloor),
-            (SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true, lowPowerMode: false), .thermal)
+            (SafetyInputs(batteryPercent: 2, onBatteryDischarging: true, thermalSerious: false), DisengageReason.batteryFloor),
+            (SafetyInputs(batteryPercent: 90, onBatteryDischarging: false, thermalSerious: true), .thermal)
         ] {
             var engine = armed()
             // Thermal must hold for a minute before it ends the watch.

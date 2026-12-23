@@ -290,7 +290,9 @@ final class WatchRuntime {
             userOffSleepDecided = false
             idleOutbound.noteUserArm()
             let rawClosed = readLid() == true
-            if LidCloseConfirm.shouldCaptureBeforeClosedHygiene(rawClosed: rawClosed) {
+            // Levels still saved here wait to be restored from a watch that ended with the lid closed.
+            if LidCloseConfirm.shouldCaptureBeforeClosedHygiene(rawClosed: rawClosed),
+               savedBrightness == nil, savedKeyboard == nil {
                 recaptureOpenLidHygiene()
             }
             apply(auto ? engine.autoArm(now: Date()) : engine.userSetEngaged(true, now: Date(), lidClosed: false))
@@ -450,8 +452,7 @@ final class WatchRuntime {
         let safety = SafetyInputs(
             batteryPercent: battery.percent,
             onBatteryDischarging: battery.onBatteryDischarging,
-            thermalSerious: ThermalMonitor.isSerious(),
-            lowPowerMode: ProcessInfo.processInfo.isLowPowerModeEnabled
+            thermalSerious: ThermalMonitor.isSerious()
         )
         lastSafety = safety
         return safety

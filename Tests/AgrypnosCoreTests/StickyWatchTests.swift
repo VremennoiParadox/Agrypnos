@@ -86,8 +86,7 @@ final class StickyWatchTests: XCTestCase {
                 safety: SafetyInputs(
                     batteryPercent: 12,
                     onBatteryDischarging: true,
-                    thermalSerious: false,
-                    lowPowerMode: false
+                    thermalSerious: false
                 ),
                 agents: .busy
             ),
@@ -148,35 +147,12 @@ final class StickyWatchTests: XCTestCase {
         )
     }
 
-    func testLeftoverTimedWatchStillAutoOffsOnLowPowerModeAfterTheClock() {
-        var prefs = UserPreferences.default
-        prefs.duration = .oneHour
-        var engine = WatchEngine(preferences: prefs)
-        _ = engine.adoptLeftoverKernel(now: t0)
-        XCTAssertFalse(engine.userForcedThisSession)
-        XCTAssertEqual(
-            engine.tick(
-                now: t0.addingTimeInterval(3600),
-                safety: SafetyInputs(
-                    batteryPercent: 50,
-                    onBatteryDischarging: true,
-                    thermalSerious: false,
-                    lowPowerMode: true
-                ),
-                agents: .idle
-            ),
-            [.disengage(.lowPowerMode)]
-        )
-        XCTAssertEqual(engine.preferences.duration, .oneHour)
-    }
-
     func testTimerAndAgentsIdleTurnTheWatchOff() {
         XCTAssertTrue(DisengageReason.timerExpired.turnsWatchOff)
         XCTAssertTrue(DisengageReason.agentsSettled.turnsWatchOff)
         XCTAssertFalse(DisengageReason.user.turnsWatchOff)
         XCTAssertTrue(DisengageReason.batteryFloor.turnsWatchOff)
         XCTAssertTrue(DisengageReason.thermal.turnsWatchOff)
-        XCTAssertTrue(DisengageReason.lowPowerMode.turnsWatchOff)
     }
 }
 
@@ -184,8 +160,7 @@ private extension SafetyInputs {
     static let acPower = SafetyInputs(
         batteryPercent: 90,
         onBatteryDischarging: false,
-        thermalSerious: false,
-        lowPowerMode: false
+        thermalSerious: false
     )
 }
 

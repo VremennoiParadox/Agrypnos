@@ -191,6 +191,25 @@ final class AgentKindClassifierTests: XCTestCase {
         XCTAssertTrue(AgentKindClassifier.cpuCountsTowardBusy(processName: codex + " exec", executable: codex))
     }
 
+    /// The desktop app also runs its Code-tab agents from `claude-code-fixed` (seen 2026-12-22).
+    func testBundledAgentCountsWhateverItsFolderIsCalled() {
+        for folder in ["Claude/claude-code/2.1.354", "Claude/claude-code-fixed/b", "Claude-3p/claude-code/2.1.354"] {
+            let agent = "/Users/a/Library/Application Support/\(folder)/claude.app/Contents/MacOS/claude"
+            XCTAssertEqual(AgentKindClassifier.classify(processName: agent, executable: agent), .claudeCode)
+            XCTAssertTrue(AgentKindClassifier.cpuCountsTowardBusy(processName: agent, executable: agent), folder)
+            XCTAssertTrue(AgentKindClassifier.commandsCountTowardBusy(processName: agent, executable: agent), folder)
+        }
+    }
+
+    /// Cursor's CLI installs as both `cursor-agent` and `agent`. The launcher keeps the typed name.
+    func testCursorCLIRunAsAgentIsCursor() {
+        let agent = "/Users/a/.local/bin/agent"
+        XCTAssertEqual(AgentKindClassifier.classify(
+            processName: agent + " --use-system-ca /Users/a/.local/share/cursor-agent/versions/2026.10.01/index.js",
+            executable: agent), .cursor)
+        XCTAssertNil(AgentKindClassifier.classify(processName: agent + " --port 80", executable: agent))
+    }
+
     /// macOS runs CursorUIViewService on every Mac. It is not Cursor.
     func testSystemCursorUIViewServiceIsNotCursor() {
         let service = "/System/Library/PrivateFrameworks/TextInputUIMacHelper.framework/Versions/A/XPCServices/CursorUIViewService.xpc/Contents/MacOS/CursorUIViewService"
